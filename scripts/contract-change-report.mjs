@@ -99,7 +99,7 @@ function checkInput(path) {
 
 function bundle(input, output) {
   checkInput(input);
-  run('npx', ['--yes', `@redocly/cli@${REDOCLY}`, 'bundle', input, '-o', output, '--ext', 'json', '--component-names-strategy', 'title']);
+  run('npx', ['--yes', `@redocly/cli@${REDOCLY}`, 'bundle', input, '-o', output, '--ext', 'json', '--component-names-strategy', 'basename']);
   return JSON.parse(readFileSync(output, 'utf8'));
 }
 
