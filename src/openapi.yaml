@@ -199,6 +199,8 @@ paths:
     $ref: './paths/invoices/invoices-issue-invoice.yaml'
   /invoices/{invoiceId}/cancel-invoice:
     $ref: './paths/invoices/invoices-invoiceId-cancel-invoice.yaml'
+  /invoices/{invoiceId}/cancel-requests/{requestId}:
+    $ref: './paths/invoices/invoice-cancel-request-status.yaml'
   /me/payments:
     $ref: './paths/payments/me-payments.yaml'
   /payments:
@@ -209,6 +211,32 @@ paths:
     $ref: './paths/payments/payments-record-cash-payment.yaml'
   /payments/webhooks/{provider}:
     $ref: './paths/payments/payments-webhooks-provider.yaml'
+  /payments/receiving-account:
+    $ref: './paths/payments/receiving-account.yaml'
+  /payments/invoices/{invoiceId}/summary:
+    $ref: './paths/payments/invoice-summary.yaml'
+  /payments/invoices/{invoiceId}/qr:
+    $ref: './paths/payments/invoice-qr.yaml'
+  /payments/invoices/{invoiceId}/history:
+    $ref: './paths/payments/invoice-history.yaml'
+  /payments/invoices/{invoiceId}/manual-receipts:
+    $ref: './paths/payments/invoice-manual-receipts.yaml'
+  /payments/manual-receipts/{receiptId}/adjustments:
+    $ref: './paths/payments/manual-adjustments.yaml'
+  /payments/invoices/{invoiceId}/refunds:
+    $ref: './paths/payments/invoice-refunds.yaml'
+  /payments/receipts/review:
+    $ref: './paths/payments/receipts-review.yaml'
+  /payments/receipts/{receiptId}/allocations:
+    $ref: './paths/payments/receipt-allocations.yaml'
+  /payments/webhooks/sepay:
+    $ref: './paths/payments/sepay-webhook.yaml'
+  /internal/payment/invoices/{invoiceId}:
+    $ref: './paths/payments/internal-invoice-context.yaml'
+  /internal/payments/invoices/{invoiceId}/void-reservation:
+    $ref: './paths/payments/internal-void-reservation.yaml'
+  /internal/payments/invoices/{invoiceId}/void-completion:
+    $ref: './paths/payments/internal-void-completion.yaml'
   /me/issues:
     $ref: './paths/issues/me-issues.yaml'
   /issues:
@@ -563,6 +591,20 @@ components:
       $ref: './responses/dtos/payments/payment-intent-create-response-dto.yaml'
     PaymentRecordCashResponseDto:
       $ref: './responses/dtos/payments/cash-payment-record-response-dto.yaml'
+    PaymentReceivingAccountResponseDto:
+      $ref: './responses/dtos/payments/receiving-account-response-dto.yaml'
+    InvoicePaymentSummaryResponseDto:
+      $ref: './responses/dtos/payments/invoice-payment-summary-response-dto.yaml'
+    InvoicePaymentQrResponseDto:
+      $ref: './responses/dtos/payments/invoice-payment-qr-response-dto.yaml'
+    PaymentHistoryItemDto:
+      $ref: './responses/dtos/payments/payment-history-item-dto.yaml'
+    PaymentReviewItemDto:
+      $ref: './responses/dtos/payments/payment-review-item-dto.yaml'
+    PaymentCancelOperationDto:
+      $ref: './responses/dtos/payments/payment-cancel-operation-dto.yaml'
+    PaymentReceiptResponseDto:
+      $ref: './responses/dtos/payments/payment-receipt-response-dto.yaml'
     # IssueReport DTOs
     IssueReportCreateRequestDto:
       $ref: './requests/operations/issue-create-request-dto.yaml'

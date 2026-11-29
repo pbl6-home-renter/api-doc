@@ -1,0 +1,60 @@
+get:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: getPaymentReceivingAccount
+  summary: Get the landlord's current verified receiving account
+  description: Landlord only. Locked landlords may read their own account. Payment owns this record; Identity payoutAccount is legacy and is not used to enable QR.
+  responses:
+    '200':
+      description: Current account or null when none is configured.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [200] }
+              code: { type: string, enum: [PAYMENT_RECEIVING_ACCOUNT_FETCHED] }
+              data:
+                nullable: true
+                allOf:
+                  - $ref: ../../openapi.yaml#/components/schemas/PaymentReceivingAccountResponseDto
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '403': { $ref: ../../openapi.yaml#/components/responses/ForbiddenError }
+put:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: putPaymentReceivingAccount
+  summary: Verify and activate one SePay Test Mode receiving account
+  description: Active landlord only. Payment verifies the account through SePay sandbox before changing its current connection. One active account per landlord; a provider account cannot belong to two landlords. The previous account is monitored under P14-D111.
+  x-error-codes: [ACCOUNT_LOCKED, PAYMENT_ACCOUNT_UNAVAILABLE, PAYMENT_ACCOUNT_ALREADY_ASSIGNED, DEPENDENCY_UNAVAILABLE, VALIDATION_FAILED]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [bankCode, accountNumber]
+          properties:
+            bankCode: { type: string, minLength: 1 }
+            accountNumber: { type: string, pattern: '^[0-9]{6,20}$' }
+  responses:
+    '200':
+      description: Verified account activated.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [200] }
+              code: { type: string, enum: [PAYMENT_RECEIVING_ACCOUNT_SAVED] }
+              data: { $ref: ../../openapi.yaml#/components/schemas/PaymentReceivingAccountResponseDto }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '403': { $ref: ../../openapi.yaml#/components/responses/ForbiddenError }
+    '409': { description: PAYMENT_ACCOUNT_ALREADY_ASSIGNED }
+    '422': { description: VALIDATION_FAILED or PAYMENT_ACCOUNT_UNAVAILABLE }
+    '503': { description: DEPENDENCY_UNAVAILABLE; current account remains unchanged }

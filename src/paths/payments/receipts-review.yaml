@@ -1,0 +1,36 @@
+get:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: getPaymentReceiptsReview
+  summary: List unmatched SePay transactions for the owning landlord
+  description: Active or locked landlord may read only receipts on their own connected accounts. Unknown-account quarantine is not exposed. Sorted by occurredAt DESC, id DESC; cursor is opaque.
+  parameters:
+    - in: query
+      name: cursor
+      schema: { type: string }
+    - in: query
+      name: limit
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+  responses:
+    '200':
+      description: Cursor page of receipts requiring review.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [200] }
+              code: { type: string, enum: [PAYMENT_RECEIPTS_REVIEW_FETCHED] }
+              data:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: ../../openapi.yaml#/components/schemas/PaymentReviewItemDto }
+                  nextCursor: { type: string, nullable: true }
+    '400': { description: INVALID_CURSOR }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '403': { description: FORBIDDEN }

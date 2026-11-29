@@ -1,0 +1,12 @@
+type: object
+additionalProperties: false
+required: [id, kind, amount, occurredAt]
+properties:
+  id: { type: string, format: uuid }
+  kind: { type: string, enum: [receipt, adjustment, refund] }
+  amount: { type: string, pattern: '^-?[1-9][0-9]*$', description: Signed VND for adjustments; positive for receipts/refunds }
+  method: { type: string, enum: [sepay, cash, external_transfer], description: Present for receipt items }
+  receiptId: { type: string, format: uuid, description: Present for adjustment items }
+  reason: { type: string, description: Present for adjustment/refund items }
+  note: { type: string, nullable: true, description: Present for receipt items }
+  occurredAt: { type: string, format: date-time }

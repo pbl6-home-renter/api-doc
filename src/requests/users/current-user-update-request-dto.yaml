@@ -1,8 +1,7 @@
 type: object
 x-apidog-folder: User/Request
 title: UserCurrentUpdateRequestDto
-description: 'Bắt buộc gửi name, phone và payoutAccount. Tenant/admin gửi payoutAccount: null; object chỉ dành cho
-  landlord. Không kiểm tra hóa đơn pending khi đổi tài khoản.'
+description: 'Bắt buộc gửi name và phone. payoutAccount là trường hồ sơ cũ; tài khoản nhận tiền SePay được cấu hình qua Payment Service.'
 additionalProperties: false
 properties:
   name:
@@ -21,6 +20,7 @@ properties:
   payoutAccount:
     type: object
     nullable: true
+    deprecated: true
     description: Tài khoản nhận tiền của landlord; null dùng để xoá tài khoản nhận tiền theo business rule. Ba trường
       con phải đi cùng nhau khi gửi object.
     example:
@@ -53,4 +53,3 @@ properties:
 required:
 - name
 - phone
-- payoutAccount

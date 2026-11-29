@@ -1,0 +1,49 @@
+post:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: postInvoiceManualReceipt
+  summary: Record money received outside the connected SePay account
+  description: Active owning landlord only. external_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account. Same key and payload returns original result; another payload returns 409 IDEMPOTENCY_KEY_REUSED.
+  parameters:
+    - in: path
+      name: invoiceId
+      required: true
+      schema: { type: string, format: uuid }
+    - in: header
+      name: Idempotency-Key
+      required: true
+      schema: { type: string, format: uuid }
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [amount, method, occurredAt, note]
+          properties:
+            amount: { type: string, pattern: '^[1-9][0-9]*$' }
+            method: { type: string, enum: [cash, external_transfer] }
+            occurredAt: { type: string, format: date-time }
+            note: { type: string, minLength: 1 }
+            acknowledgedOutsideSepay: { type: boolean, enum: [true], description: Required for external_transfer }
+  responses:
+    '201':
+      description: Receipt and allocation persisted.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [201] }
+              code: { type: string, enum: [PAYMENT_MANUAL_RECEIPT_RECORDED] }
+              data: { $ref: ../../openapi.yaml#/components/schemas/PaymentReceiptResponseDto }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '403': { description: FORBIDDEN or ACCOUNT_LOCKED }
+    '404': { description: INVOICE_NOT_FOUND }
+    '409':
+      description: INVOICE_NOT_ISSUED, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED
+    '422': { description: VALIDATION_FAILED }
+    '503': { description: DEPENDENCY_UNAVAILABLE }

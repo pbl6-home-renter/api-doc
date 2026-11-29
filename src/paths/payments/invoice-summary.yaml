@@ -1,0 +1,32 @@
+get:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: getInvoicePaymentSummary
+  summary: Read invoice collection summary
+  description: Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount.
+  x-error-codes: [INVOICE_NOT_FOUND, DEPENDENCY_UNAVAILABLE]
+  parameters:
+    - in: path
+      name: invoiceId
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    '200':
+      description: Summary from allocated ledger entries.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [200] }
+              code: { type: string, enum: [PAYMENT_SUMMARY_FETCHED] }
+              data: { $ref: ../../openapi.yaml#/components/schemas/InvoicePaymentSummaryResponseDto }
+          example:
+            statusCode: 200
+            code: PAYMENT_SUMMARY_FETCHED
+            data: { totalAmount: '3000000', collectedAmount: '1000000', remainingAmount: '2000000', excessAmount: '0', refundedAmount: '0', collectionStatus: partial }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '404': { description: INVOICE_NOT_FOUND; includes foreign invoices }
+    '503': { description: DEPENDENCY_UNAVAILABLE }

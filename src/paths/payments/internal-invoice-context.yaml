@@ -1,0 +1,42 @@
+get:
+  tags: [Billing]
+  x-apidog-folder: Payment/Internal
+  x-apidog-status: designing
+  operationId: getInternalPaymentInvoiceContext
+  servers:
+    - url: http://localhost:3002
+  summary: Tenancy invoice context for Payment
+  description: Service-to-service only. Payment supplies actor identity and intended action; Tenancy verifies invoice visibility or ownership. Payment never trusts invoice amount or landlord ID from the Web request.
+  security:
+    - ServiceTokenAuth: []
+  parameters:
+    - in: path
+      name: invoiceId
+      required: true
+      schema: { type: string, format: uuid }
+    - in: query
+      name: actorId
+      required: true
+      schema: { type: string, format: uuid }
+    - in: query
+      name: action
+      required: true
+      schema: { type: string, enum: [read, create_qr, write] }
+  responses:
+    '200':
+      description: Authorized immutable invoice context.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invoiceId, totalAmount, invoiceStatus, landlordId, tenantIds]
+            properties:
+              invoiceId: { type: string, format: uuid }
+              totalAmount: { type: string, pattern: '^[0-9]+$' }
+              invoiceStatus: { type: string, enum: [pending, issued, void] }
+              landlordId: { type: string, format: uuid }
+              tenantIds:
+                type: array
+                items: { type: string, format: uuid }
+    '401': { description: Invalid service token }
+    '404': { description: INVOICE_NOT_FOUND or actor has no visibility }

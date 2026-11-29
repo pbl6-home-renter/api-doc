@@ -1,0 +1,40 @@
+post:
+  tags: [Billing]
+  x-apidog-folder: Payment/Internal
+  x-apidog-status: designing
+  operationId: postInternalPaymentVoidCompletion
+  servers:
+    - url: http://localhost:3003
+  summary: Finalize or release invoice cancellation reservation
+  description: Tenancy only. Idempotent by invoiceId and cancellationId. When outcome is uncertain, reconciliation checks Tenancy before releasing reservation.
+  security:
+    - ServiceTokenAuth: []
+  parameters:
+    - in: path
+      name: invoiceId
+      required: true
+      schema: { type: string, format: uuid }
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [cancellationId, succeeded]
+          properties:
+            cancellationId: { type: string, format: uuid }
+            succeeded: { type: boolean }
+  responses:
+    '200':
+      description: Reservation finalized or released.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status: { type: string, enum: [completed, released] }
+    '401': { description: Invalid service token }
+    '409': { description: CANCELLATION_NOT_RESERVED or outcome conflicts with recorded result }
+    '503': { description: Payment unavailable; Tenancy must retry the same completion }

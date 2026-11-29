@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required: [id, amount, occurredAt, bankCode, content]
+properties:
+  id: { type: string, format: uuid }
+  amount: { type: string, pattern: '^[1-9][0-9]*$' }
+  occurredAt: { type: string, format: date-time }
+  bankCode: { type: string }
+  content: { type: string, nullable: true, description: Sanitized transfer description; raw provider payload is hidden }
