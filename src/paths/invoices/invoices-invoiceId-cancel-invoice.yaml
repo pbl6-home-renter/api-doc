@@ -2,12 +2,27 @@ post:
   tags:
   - Billing
   x-apidog-folder: Invoice
-  x-apidog-status: developing
+  x-apidog-status: designing
   operationId: postInvoicesInvoiceidCancelInvoice
   security:
   - BearerAuth: []
   summary: Void an invoice
-  description: "Landlord-only void operation. Requires reason of 1–500 characters, stores voidReason, and emits invoice.voided. A voided invoice cannot be voided again.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: POST /invoices/{invoiceId}/cancel-invoice\n    API->>API: Lock invoice and verify ownership\n    API->>API: Void invoice and persist reason plus event\n    API-->>User: 200 INVOICE_CANCELLED\n```"
+  description: |
+    Active owning landlord only. Requires a reason of 1–500 characters and a UUID Idempotency-Key, which Tenancy stores as requestId. The same key and reason returns the recorded outcome; a different reason returns 409. Tenancy must reserve cancellation with Payment before voiding. Payment unavailable means no void. A confirmed commit returns 200; uncertain cross-service outcome returns 202 with a requestId for polling. An invoice with any effective collection cannot be voided.
+
+    ```mermaid
+    sequenceDiagram
+      actor Web
+      participant T as Tenancy
+      participant P as Payment
+      Web->>T: POST cancel-invoice (Idempotency-Key)
+      T->>P: POST void-reservation
+      P-->>T: reserved or INVOICE_HAS_RECEIPTS
+      T->>T: Persist void + request outcome
+      T->>P: POST void-completion (succeeded=true)
+      T-->>Web: 200 confirmed or 202 pending
+      Web->>T: GET cancel-requests/{requestId} if pending
+    ```
   parameters:
   - name: invoiceId
     in: path
@@ -15,6 +30,10 @@ post:
     schema:
       type: string
       format: uuid
+  - name: Idempotency-Key
+    in: header
+    required: true
+    schema: { type: string, format: uuid }
   requestBody:
     required: true
     content:
@@ -22,6 +41,17 @@ post:
         schema:
           $ref: ../../openapi.yaml#/components/schemas/InvoiceCancelRequestDto
   responses:
+    '202':
+      description: Cancellation outcome is pending reconciliation. Poll the operation status endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [202] }
+              code: { type: string, enum: [INVOICE_CANCELLATION_PENDING] }
+              data: { $ref: ../../openapi.yaml#/components/schemas/PaymentCancelOperationDto }
     '200':
       description: INVOICE_CANCELLED
       content:
@@ -63,7 +93,7 @@ post:
                 enum:
                 - INVOICE_NOT_FOUND
     '409':
-      description: INVOICE_ALREADY_VOIDED
+      description: INVOICE_ALREADY_VOIDED, INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED
       content:
         application/json:
           schema:
@@ -80,6 +110,9 @@ post:
                 type: string
                 enum:
                 - INVOICE_ALREADY_VOIDED
+                - INVOICE_HAS_RECEIPTS
+                - INVOICE_PAYMENT_CLOSING
+                - IDEMPOTENCY_KEY_REUSED
     '422':
       description: VALIDATION_FAILED
       content:
@@ -109,4 +142,4 @@ post:
     '500':
       $ref: ../../openapi.yaml#/components/responses/InternalServerError
     '503':
-      $ref: ../../openapi.yaml#/components/responses/AuthUnavailableError
+      description: DEPENDENCY_UNAVAILABLE; invoice remains issued or cancellation remains pending reconciliation

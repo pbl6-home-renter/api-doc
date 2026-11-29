@@ -1,0 +1,10 @@
+type: object
+additionalProperties: false
+required: [code, amount, bankCode, accountNumber, accountName, qrUrl]
+properties:
+  code: { type: string, description: Stable per invoice after the first QR request, example: RF0123456789ABCDEF }
+  amount: { type: string, pattern: '^[1-9][0-9]*$', description: Current remaining VND, example: '2000000' }
+  bankCode: { type: string, example: VCB }
+  accountNumber: { type: string, example: '0123456789' }
+  accountName: { type: string, example: NGUYEN VAN A }
+  qrUrl: { type: string, format: uri, description: VietQR image URL for the sandbox account }

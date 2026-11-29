@@ -195,7 +195,7 @@ patch:
   description: |-
     **Lưu ý**
     
-    - Ngữ nghĩa thay toàn bộ: bắt buộc gửi `name`, `phone`, `payoutAccount`; gửi `payoutAccount: null` để xóa.
+    - Bắt buộc gửi `name`, `phone`. `payoutAccount` là trường hồ sơ cũ; tài khoản nhận tiền SePay được cấu hình qua Payment Service.
     - Chỉ landlord được có `payoutAccount`.
     - `landlord.payout_account_updated` chỉ mang `userId` (không gửi số tài khoản).
     
@@ -234,10 +234,6 @@ patch:
         example:
           name: Lê Văn An
           phone: '0901234567'
-          payoutAccount:
-            bankCode: '970415'
-            accountNumber: '102876543210'
-            accountName: LE VAN AN
   responses:
     '200':
       description: Profile updated

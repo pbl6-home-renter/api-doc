@@ -1,0 +1,42 @@
+post:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: postReviewedReceiptAllocation
+  summary: Allocate an unmatched transfer to one issued invoice
+  description: Active owning landlord only. Receipt and invoice must belong to the same landlord. One receipt may be allocated at most once; allocation and audit reason are persisted atomically.
+  parameters:
+    - in: path
+      name: receiptId
+      required: true
+      schema: { type: string, format: uuid }
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [invoiceId, reason]
+          properties:
+            invoiceId: { type: string, format: uuid }
+            reason: { type: string, minLength: 1 }
+  responses:
+    '201':
+      description: Transaction allocated with audit reason.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [201] }
+              code: { type: string, enum: [PAYMENT_RECEIPT_ALLOCATED] }
+              data: { $ref: ../../openapi.yaml#/components/schemas/PaymentReceiptResponseDto }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '403': { description: FORBIDDEN or ACCOUNT_LOCKED }
+    '404': { description: RECEIPT_NOT_FOUND or INVOICE_NOT_FOUND }
+    '409':
+      description: RECEIPT_ALREADY_ALLOCATED, INVOICE_NOT_ISSUED, or INVOICE_PAYMENT_CLOSING
+    '422': { description: VALIDATION_FAILED }
+    '503': { description: DEPENDENCY_UNAVAILABLE }

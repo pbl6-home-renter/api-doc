@@ -1,0 +1,42 @@
+get:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: getInvoicePaymentHistory
+  summary: Read receipt, adjustment, and excess refund history
+  description: Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed.
+  x-error-codes: [INVALID_CURSOR, INVOICE_NOT_FOUND, DEPENDENCY_UNAVAILABLE]
+  parameters:
+    - in: path
+      name: invoiceId
+      required: true
+      schema: { type: string, format: uuid }
+    - in: query
+      name: cursor
+      schema: { type: string }
+    - in: query
+      name: limit
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+  responses:
+    '200':
+      description: One cursor page, newest first.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [200] }
+              code: { type: string, enum: [PAYMENT_HISTORY_FETCHED] }
+              data:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: ../../openapi.yaml#/components/schemas/PaymentHistoryItemDto }
+                  nextCursor: { type: string, nullable: true }
+    '400': { description: INVALID_CURSOR }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '404': { description: INVOICE_NOT_FOUND; includes foreign invoices }
+    '503': { description: DEPENDENCY_UNAVAILABLE }

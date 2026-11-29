@@ -1,0 +1,10 @@
+type: object
+additionalProperties: false
+required: [totalAmount, collectedAmount, remainingAmount, excessAmount, refundedAmount, collectionStatus]
+properties:
+  totalAmount: { type: string, pattern: '^[0-9]+$', example: '3000000' }
+  collectedAmount: { type: string, pattern: '^[0-9]+$', example: '1000000' }
+  remainingAmount: { type: string, pattern: '^[0-9]+$', example: '2000000' }
+  excessAmount: { type: string, pattern: '^[0-9]+$', example: '0' }
+  refundedAmount: { type: string, pattern: '^[0-9]+$', example: '0' }
+  collectionStatus: { type: string, enum: [unpaid, partial, paid], example: partial }

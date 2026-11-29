@@ -1,0 +1,8 @@
+type: object
+additionalProperties: false
+required: [requestId, status, invoiceStatus]
+properties:
+  requestId: { type: string, format: uuid }
+  status: { type: string, enum: [pending, succeeded, failed] }
+  invoiceStatus: { type: string, enum: [issued, void] }
+  failureCode: { type: string, nullable: true, description: Set when status is failed }

@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required: [id, bankCode, accountNumber, accountName, status]
+properties:
+  id: { type: string, format: uuid }
+  bankCode: { type: string, example: VCB }
+  accountNumber: { type: string, description: Visible only to the owning landlord, example: '0123456789' }
+  accountName: { type: string, example: NGUYEN VAN A }
+  status: { type: string, enum: [active] }

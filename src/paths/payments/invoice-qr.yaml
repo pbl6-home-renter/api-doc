@@ -1,0 +1,30 @@
+get:
+  tags: [Billing]
+  x-apidog-folder: Payment
+  x-apidog-status: designing
+  operationId: getInvoicePaymentQr
+  summary: Create or refresh an invoice's SePay Test Mode VietQR
+  description: First request creates one stable invoice payment code. Later requests reuse it and use the current verified account and latest remaining VND. Each shown code-account pair is retained. No new QR for locked actors, void/unissued/fully paid invoices, or missing verified accounts.
+  x-error-codes: [ACCOUNT_LOCKED, INVOICE_NOT_FOUND, INVOICE_NOT_ISSUED, INVOICE_FULLY_PAID, INVOICE_PAYMENT_CLOSING, PAYMENT_ACCOUNT_NOT_CONFIGURED, DEPENDENCY_UNAVAILABLE]
+  parameters:
+    - in: path
+      name: invoiceId
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    '200':
+      description: QR for the latest outstanding amount.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [200] }
+              code: { type: string, enum: [PAYMENT_QR_FETCHED] }
+              data: { $ref: ../../openapi.yaml#/components/schemas/InvoicePaymentQrResponseDto }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '403': { description: ACCOUNT_LOCKED or FORBIDDEN }
+    '404': { description: INVOICE_NOT_FOUND; includes foreign invoices }
+    '409': { description: INVOICE_NOT_ISSUED, INVOICE_FULLY_PAID, INVOICE_PAYMENT_CLOSING, or PAYMENT_ACCOUNT_NOT_CONFIGURED }
+    '503': { description: DEPENDENCY_UNAVAILABLE }
