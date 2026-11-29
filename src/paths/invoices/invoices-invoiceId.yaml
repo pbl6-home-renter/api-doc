@@ -7,7 +7,7 @@ get:
   security:
   - BearerAuth: []
   summary: Get invoice detail
-  description: "Landlords can view their own invoices in any status. Tenants can view only issued invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```"
+  description: "Landlords can view their own invoices in any status. Tenants can view issued or paid invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued-or-paid filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```"
   parameters:
   - name: invoiceId
     in: path
@@ -133,7 +133,7 @@ patch:
                 enum:
                 - INVOICE_NOT_FOUND
     '409':
-      description: INVOICE_ALREADY_ISSUED
+      description: INVOICE_ALREADY_ISSUED, INVOICE_ALREADY_PAID
       content:
         application/json:
           schema:
@@ -150,6 +150,7 @@ patch:
                 type: string
                 enum:
                 - INVOICE_ALREADY_ISSUED
+                - INVOICE_ALREADY_PAID
     '422':
       description: TOTAL_NEGATIVE, VALIDATION_FAILED
       content:

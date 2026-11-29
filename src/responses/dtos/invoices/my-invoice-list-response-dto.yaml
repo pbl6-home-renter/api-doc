@@ -16,6 +16,11 @@ properties:
   totalAmount:
     type: string
     pattern: ^(0|[1-9]\d*)(\.\d{1,4})?$
+  paidAt:
+    type: string
+    format: date-time
+    nullable: true
+    description: Server time of the P13-07 manual collection acknowledgement; null until paid.
   issuedAt:
     type: string
     format: date-time
@@ -24,6 +29,7 @@ properties:
     type: string
     enum:
     - issued
+    - paid
 required:
 - id
 - code
@@ -33,3 +39,4 @@ required:
 - totalAmount
 - issuedAt
 - invoiceStatus
+- paidAt

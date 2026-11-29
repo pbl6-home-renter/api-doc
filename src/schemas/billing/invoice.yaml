@@ -91,10 +91,15 @@ allOf:
         example: '4610000'
       status:
         type: string
-        enum: [pending, issued, void]
+        enum: [pending, issued, paid, void]
         default: pending
         description: Trạng thái hóa đơn (D39 bỏ overdue; hủy hóa đơn chuyển thành void)
         example: "pending"
+      paidAt:
+        type: string
+        format: date-time
+        nullable: true
+        description: P13-07 server collection acknowledgement time; null unless paid. paidBy is private.
       issuedAt:
         type: string
         format: date-time
@@ -125,3 +130,4 @@ allOf:
       - rentAmount
       - totalAmount
       - status
+      - paidAt

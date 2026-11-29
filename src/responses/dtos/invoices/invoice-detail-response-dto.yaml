@@ -103,7 +103,13 @@ properties:
     enum:
     - pending
     - issued
+    - paid
     - void
+  paidAt:
+    type: string
+    format: date-time
+    nullable: true
+    description: Server time of the P13-07 manual collection acknowledgement; null until paid.
   issuedAt:
     type: string
     format: date-time
@@ -137,3 +143,4 @@ required:
 - voidedInvoiceId
 - voidReason
 - note
+- paidAt
