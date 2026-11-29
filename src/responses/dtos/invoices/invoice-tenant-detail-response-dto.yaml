@@ -98,6 +98,12 @@ properties:
     type: string
     enum:
     - issued
+    - paid
+  paidAt:
+    type: string
+    format: date-time
+    nullable: true
+    description: Server time of the P13-07 manual collection acknowledgement; null until paid.
   issuedAt:
     type: string
     format: date-time
@@ -109,7 +115,7 @@ properties:
   note:
     type: string
     nullable: true
-description: Tenant detail contains only an issued invoice from a current contract.
+description: Tenant detail contains an issued or paid invoice from a current contract.
 required:
 - id
 - code
@@ -127,3 +133,4 @@ required:
 - issuedAt
 - voidedInvoiceId
 - note
+- paidAt

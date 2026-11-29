@@ -2242,7 +2242,7 @@
           }
         ],
         "summary": "Update current user",
-        "description": "**Lưu ý**\n\n- Ngữ nghĩa thay toàn bộ: bắt buộc gửi `name`, `phone`, `payoutAccount`; gửi `payoutAccount: null` để xóa.\n- Chỉ landlord được có `payoutAccount`.\n- `landlord.payout_account_updated` chỉ mang `userId` (không gửi số tài khoản).\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Identity-Service\n    participant Guard as JWT/access guards\n    participant C as UserController\n    participant Bus as CQRS CommandBus\n    participant H as Application handler\n    Client->>GW: PATCH /api/v1/me\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke updateCurrentUser\n    C->>Bus: Execute command for updateCurrentUser\n    Bus->>H: Dispatch command handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
+        "description": "**Lưu ý**\n\n- Bắt buộc gửi `name`, `phone`. `payoutAccount` là trường hồ sơ cũ; tài khoản nhận tiền SePay được cấu hình qua Payment Service.\n- Chỉ landlord được có `payoutAccount`.\n- `landlord.payout_account_updated` chỉ mang `userId` (không gửi số tài khoản).\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Identity-Service\n    participant Guard as JWT/access guards\n    participant C as UserController\n    participant Bus as CQRS CommandBus\n    participant H as Application handler\n    Client->>GW: PATCH /api/v1/me\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke updateCurrentUser\n    C->>Bus: Execute command for updateCurrentUser\n    Bus->>H: Dispatch command handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -2252,12 +2252,7 @@
               },
               "example": {
                 "name": "Lê Văn An",
-                "phone": "0901234567",
-                "payoutAccount": {
-                  "bankCode": "970415",
-                  "accountNumber": "102876543210",
-                  "accountName": "LE VAN AN"
-                }
+                "phone": "0901234567"
               }
             }
           }
@@ -17644,8 +17639,8 @@
             "BearerAuth": []
           }
         ],
-        "summary": "List my issued invoices",
-        "description": "Tenant-only paginated list of issued invoices. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /me/invoices\n    API->>API: Resolve current tenant from JWT\n    API->>API: Apply shared my-contracts predicate and issued-only filter\n    API-->>User: 200 INVOICES_MY_FETCHED\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🟢 NON_BREAKING | Thêm endpoint mới. | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n",
+        "summary": "List my issued or paid invoices",
+        "description": "Tenant-only paginated list of issued or paid invoices. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /me/invoices\n    API->>API: Resolve current tenant from JWT\n    API->>API: Apply shared my-contracts predicate and issued-or-paid filter\n    API-->>User: 200 INVOICES_MY_FETCHED\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🟢 NON_BREAKING | Thêm endpoint mới. | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n",
         "parameters": [
           {
             "name": "filter",
@@ -17848,7 +17843,7 @@
           }
         ],
         "summary": "List landlord invoices",
-        "description": "Landlord-only paginated list. Supported sort fields: period and createdAt. JSON responses only.\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🔴 BREAKING | removed the media type `application/pdf` for the response with the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` for the response with the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the media type `text/csv` for the response with the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the response property `data/items/tenantName` became nullable for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the response property `data/items/tenantPhone` became nullable for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_JSON` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_REQUEST_BODY` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/code` response property's maxLength was unset from `32` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/pageSize` response property's max was unset from `100.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/code` response property's minLength was unset from `1` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/totalAmount` response property's min was unset from `0.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/pageNo` response property's min was unset from `1.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/pageSize` response property's min was unset from `1.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/totalItems` response property's min was unset from `0.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/totalPages` response property's min was unset from `0.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/totalAmount` response's property `type` changed from `integer` to `string` for status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/items/dueDate` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/items/paidAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/items/remainingAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟡 NEEDS_REVIEW | deleted the `query` request parameter `format` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟡 NEEDS_REVIEW | the `data/items/period` response's property pattern was changed from `^[0-9]{4}-(0[1-9]\\|1[0-2])$` to `^\\d{4}-(0[1-9]\\|1[0-2])$` for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the new optional `query` request parameter `order` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the new optional `query` request parameter `sort` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the enum value `issued` to the property `status` of the `query` request parameter `filter` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the enum value `pending` to the property `status` of the `query` request parameter `filter` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the enum value `void` to the property `status` of the `query` request parameter `filter` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the response property `data/items/issuedAt` became required for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the response property `data/items/roomId` became required for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the response property `data/items/tenantPhone` became required for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVALID_QUERY_PARAMETER` enum value from the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the `data/items/totalAmount` response's property pattern `^(0\\|[1-9]\\d*)(\\.\\d{1,4})?$` was added for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-10-24 | 🔴 BREAKING | added the new `ACCOUNT_LOCKED` enum value to the `code` response property for the response status `403` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
+        "description": "Landlord-only paginated list. Supported sort fields: period and createdAt. JSON responses only. P13-07 supports GET /invoices?filter[status]=paid.\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🔴 BREAKING | removed the media type `application/pdf` for the response with the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` for the response with the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the media type `text/csv` for the response with the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the response property `data/items/tenantName` became nullable for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the response property `data/items/tenantPhone` became nullable for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_JSON` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_REQUEST_BODY` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/code` response property's maxLength was unset from `32` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/pageSize` response property's max was unset from `100.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/code` response property's minLength was unset from `1` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/totalAmount` response property's min was unset from `0.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/pageNo` response property's min was unset from `1.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/pageSize` response property's min was unset from `1.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/totalItems` response property's min was unset from `0.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `pagination/totalPages` response property's min was unset from `0.00` for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data/items/totalAmount` response's property `type` changed from `integer` to `string` for status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/items/dueDate` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/items/paidAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/items/remainingAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟡 NEEDS_REVIEW | deleted the `query` request parameter `format` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟡 NEEDS_REVIEW | the `data/items/period` response's property pattern was changed from `^[0-9]{4}-(0[1-9]\\|1[0-2])$` to `^\\d{4}-(0[1-9]\\|1[0-2])$` for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the new optional `query` request parameter `order` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the new optional `query` request parameter `sort` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the enum value `issued` to the property `status` of the `query` request parameter `filter` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the enum value `pending` to the property `status` of the `query` request parameter `filter` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the enum value `void` to the property `status` of the `query` request parameter `filter` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the response property `data/items/issuedAt` became required for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the response property `data/items/roomId` became required for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the response property `data/items/tenantPhone` became required for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVALID_QUERY_PARAMETER` enum value from the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | the `data/items/totalAmount` response's property pattern `^(0\\|[1-9]\\d*)(\\.\\d{1,4})?$` was added for the status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-10-24 | 🔴 BREAKING | added the new `ACCOUNT_LOCKED` enum value to the `code` response property for the response status `403` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
         "parameters": [
           {
             "name": "filter",
@@ -17880,6 +17875,7 @@
                   "enum": [
                     "pending",
                     "issued",
+                    "paid",
                     "void"
                   ]
                 }
@@ -18204,7 +18200,7 @@
           }
         ],
         "summary": "Get invoice detail",
-        "description": "Landlords can view their own invoices in any status. Tenants can view only issued invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🔴 BREAKING | added `#/components/schemas/InvoiceDetailResponseDto, #/components/schemas/InvoiceTenantDetailResponseDto` to the `data` response property `anyOf` list for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_JSON` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_REQUEST_BODY` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVOICE_NOT_FOUND` enum value to the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data` response's property `type` changed from `object` to `any` for status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/code` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/contractId` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/dueDate` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/id` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/invoiceStatus` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/paidAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/period` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/remainingAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/rentAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/roomName` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/services` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/tenantName` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/totalAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/issuedAt` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/otherFees` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/payments` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/roomId` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/tenantPhone` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/vietQrPaymentUrl` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVALID_PATH_PARAMETER` enum value from the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `RESOURCE_NOT_FOUND` enum value from the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-10-24 | 🔴 BREAKING | added the new `ACCOUNT_LOCKED` enum value to the `code` response property for the response status `403` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
+        "description": "Landlords can view their own invoices in any status. Tenants can view issued or paid invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued-or-paid filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🔴 BREAKING | added `#/components/schemas/InvoiceDetailResponseDto, #/components/schemas/InvoiceTenantDetailResponseDto` to the `data` response property `anyOf` list for the response status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_JSON` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVALID_REQUEST_BODY` enum value to the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVOICE_NOT_FOUND` enum value to the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `data` response's property `type` changed from `object` to `any` for status `200` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/code` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/contractId` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/dueDate` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/id` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/invoiceStatus` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/paidAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/period` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/remainingAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/rentAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/roomName` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/services` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/tenantName` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/totalAmount` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/issuedAt` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/otherFees` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/payments` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/roomId` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/tenantPhone` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the optional property `data/vietQrPaymentUrl` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVALID_PATH_PARAMETER` enum value from the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `RESOURCE_NOT_FOUND` enum value from the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-10-24 | 🔴 BREAKING | added the new `ACCOUNT_LOCKED` enum value to the `code` response property for the response status `403` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
         "parameters": [
           {
             "name": "invoiceId",
@@ -18412,7 +18408,7 @@
             }
           },
           "409": {
-            "description": "INVOICE_ALREADY_ISSUED",
+            "description": "INVOICE_ALREADY_ISSUED, INVOICE_ALREADY_PAID",
             "content": {
               "application/json": {
                 "schema": {
@@ -18431,7 +18427,8 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "INVOICE_ALREADY_ISSUED"
+                        "INVOICE_ALREADY_ISSUED",
+                        "INVOICE_ALREADY_PAID"
                       ]
                     }
                   }
@@ -18630,13 +18627,176 @@
         }
       }
     },
-    "/invoices/{invoiceId}/cancel-invoice": {
+    "/invoices/{invoiceId}/mark-paid": {
       "post": {
         "tags": [
           "Billing"
         ],
         "x-apidog-folder": "Invoice",
         "x-apidog-status": "developing",
+        "operationId": "postInvoicesInvoiceidMarkPaid",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Record full invoice collection outside the app (P13-07)",
+        "description": "Tenancy-Service implementation of P13-07 / P13-D104. Owning landlord only.\nNo body and no Idempotency-Key. Money has already been received outside the app.\nissued becomes paid, retaining issuedAt; server sets paidAt and private paidBy from JWT.\nRepeating on paid returns 200 with the existing invoice, without changing paidAt,\npaidBy or updatedAt, saving again, or emitting another event. Ownership is checked first.\npending/void return 409 INVOICE_NOT_ISSUED. No tenant notification or Payment call.\nExisting authentication, role and account-lock guard order is unchanged.\nPayment P14 contracts remain designs; see docs/p13-07-invoice-mark-paid.md for migration needs.\n\n```mermaid\nsequenceDiagram\n  actor Landlord\n  participant API as Tenancy-Service\n  participant DB as PostgreSQL\n  Landlord->>API: POST /invoices/{invoiceId}/mark-paid\n  API->>API: Existing auth, role and account-lock guards\n  API->>DB: BEGIN; SELECT invoice FOR UPDATE\n  alt Invoice missing\n    API-->>Landlord: 404 INVOICE_NOT_FOUND\n  else Invoice found\n    API->>API: Check landlord ownership before status\n    alt Foreign landlord\n      API-->>Landlord: 403 FORBIDDEN\n    else Already paid\n      API->>DB: COMMIT without save/event\n      API-->>Landlord: 200 INVOICE_MARKED_PAID, existing detail\n    else Pending or void\n      API-->>Landlord: 409 INVOICE_NOT_ISSUED (rollback)\n    else Issued\n      API->>DB: Update status, paid_at, paid_by; append domain event\n      API->>DB: COMMIT\n      API-->>Landlord: 200 INVOICE_MARKED_PAID, detail\n    end\n  end\n```\n",
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "INVOICE_MARKED_PAID; same result when already paid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVOICE_MARKED_PAID"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InvoiceDetailResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestPathError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "FORBIDDEN (including tenant/foreign landlord) or ACCOUNT_LOCKED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "FORBIDDEN",
+                        "ACCOUNT_LOCKED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVOICE_NOT_FOUND"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVOICE_NOT_ISSUED (pending or void).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVOICE_NOT_ISSUED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AuthUnavailableError"
+          }
+        }
+      }
+    },
+    "/invoices/{invoiceId}/cancel-invoice": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Invoice",
+        "x-apidog-status": "designing",
         "operationId": "postInvoicesInvoiceidCancelInvoice",
         "security": [
           {
@@ -18644,11 +18804,20 @@
           }
         ],
         "summary": "Void an invoice",
-        "description": "Landlord-only void operation. Requires reason of 1–500 characters, stores voidReason, and emits invoice.voided. A voided invoice cannot be voided again.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: POST /invoices/{invoiceId}/cancel-invoice\n    API->>API: Lock invoice and verify ownership\n    API->>API: Void invoice and persist reason plus event\n    API-->>User: 200 INVOICE_CANCELLED\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🔴 BREAKING | the `reason` request property's maxLength was set to `500` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `reason` request property's minLength was set to `1` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVOICE_ALREADY_VOIDED` enum value to the `code` response property for the response status `409` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVOICE_NOT_FOUND` enum value to the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/cancelReason` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `CANNOT_DELETE` enum value from the `code` response property for the response status `409` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVALID_PATH_PARAMETER` enum value from the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVOICE_ALREADY_PAID` enum value from the `code` response property for the response status `409` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `RESOURCE_NOT_FOUND` enum value from the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the required property `data/voidReason` to the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-10-24 | 🔴 BREAKING | added the new `ACCOUNT_LOCKED` enum value to the `code` response property for the response status `403` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
+        "description": "Active owning landlord only. Requires a reason of 1–500 characters and a UUID Idempotency-Key, which Tenancy stores as requestId. The same key and reason returns the recorded outcome; a different reason returns 409. Tenancy must reserve cancellation with Payment before voiding. Payment unavailable means no void. A confirmed commit returns 200; uncertain cross-service outcome returns 202 with a requestId for polling. An invoice with any effective collection cannot be voided.\n\n```mermaid\nsequenceDiagram\n  actor Web\n  participant T as Tenancy\n  participant P as Payment\n  Web->>T: POST cancel-invoice (Idempotency-Key)\n  T->>P: POST void-reservation\n  P-->>T: reserved or INVOICE_HAS_RECEIPTS\n  T->>T: Persist void + request outcome\n  T->>P: POST void-completion (succeeded=true)\n  T-->>Web: 200 confirmed or 202 pending\n  Web->>T: GET cancel-requests/{requestId} if pending\n```\n\nP13-07 current Tenancy cancellation rejects paid with 409 INVOICE_ALREADY_PAID.\nThe Payment reservation, Idempotency-Key and reconciliation flow above is the P14 design,\nnot implemented by P13-07. See docs/p13-07-invoice-mark-paid.md.\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-11-11 | 🔴 BREAKING | the `reason` request property's maxLength was set to `500` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | the `reason` request property's minLength was set to `1` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVOICE_ALREADY_VOIDED` enum value to the `code` response property for the response status `409` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | added the new `INVOICE_NOT_FOUND` enum value to the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🔴 BREAKING | removed the required property `data/cancelReason` from the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `CANNOT_DELETE` enum value from the `code` response property for the response status `409` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVALID_PATH_PARAMETER` enum value from the `code` response property for the response status `400` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `INVOICE_ALREADY_PAID` enum value from the `code` response property for the response status `409` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | removed the `RESOURCE_NOT_FOUND` enum value from the `code` response property for the response status `404` | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-11-11 | 🟢 NON_BREAKING | added the required property `data/voidReason` to the response with the `200` status | [#55](https://github.com/pbl6-home-renter/api-doc/pull/55) |\n| 2026-10-24 | 🔴 BREAKING | added the new `ACCOUNT_LOCKED` enum value to the `code` response property for the response status `403` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n| 2026-10-24 | 🟢 NON_BREAKING | added the non-success response with the status `503` | [#14](https://github.com/pbl6-home-renter/api-doc/pull/14) |\n",
         "parameters": [
           {
             "name": "invoiceId",
             "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
             "required": true,
             "schema": {
               "type": "string",
@@ -18700,6 +18869,38 @@
               }
             }
           },
+          "202": {
+            "description": "Cancellation outcome is pending reconciliation. Poll the operation status endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        202
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVOICE_CANCELLATION_PENDING"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentCancelOperationDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/BadRequestBodyError"
           },
@@ -18738,7 +18939,7 @@
             }
           },
           "409": {
-            "description": "INVOICE_ALREADY_VOIDED",
+            "description": "INVOICE_ALREADY_PAID, INVOICE_ALREADY_VOIDED, INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -18757,7 +18958,11 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "INVOICE_ALREADY_VOIDED"
+                        "INVOICE_ALREADY_PAID",
+                        "INVOICE_ALREADY_VOIDED",
+                        "INVOICE_HAS_RECEIPTS",
+                        "INVOICE_PAYMENT_CLOSING",
+                        "IDEMPOTENCY_KEY_REUSED"
                       ]
                     }
                   }
@@ -18800,7 +19005,82 @@
             "$ref": "#/components/responses/InternalServerError"
           },
           "503": {
-            "$ref": "#/components/responses/AuthUnavailableError"
+            "description": "DEPENDENCY_UNAVAILABLE; invoice remains issued or cancellation remains pending reconciliation"
+          }
+        }
+      }
+    },
+    "/invoices/{invoiceId}/cancel-requests/{requestId}": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Invoice",
+        "x-apidog-status": "designing",
+        "operationId": "getInvoiceCancelRequestStatus",
+        "summary": "Read invoice cancellation operation status",
+        "description": "Owning landlord only. Poll after a 202 response, or retry the original POST with the same Idempotency-Key. Unknown operation returns 404.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current cancellation outcome.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVOICE_CANCELLATION_STATUS_FETCHED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentCancelOperationDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND or CANCELLATION_REQUEST_NOT_FOUND"
           }
         }
       }
@@ -18813,6 +19093,7 @@
         "x-apidog-folder": "Payment",
         "x-apidog-status": "deprecated",
         "deprecated": true,
+        "x-replaced-by": "GET /payments/invoices/{invoiceId}/history",
         "operationId": "getMePayments",
         "security": [
           {
@@ -19036,6 +19317,7 @@
         "x-apidog-folder": "Payment",
         "x-apidog-status": "deprecated",
         "deprecated": true,
+        "x-replaced-by": "GET /payments/invoices/{invoiceId}/history and GET /payments/receipts/review",
         "operationId": "getPayments",
         "security": [
           {
@@ -19263,6 +19545,7 @@
         "x-apidog-folder": "Payment",
         "x-apidog-status": "deprecated",
         "deprecated": true,
+        "x-replaced-by": "GET /payments/invoices/{invoiceId}/qr",
         "operationId": "postPaymentsCreateIntent",
         "security": [
           {
@@ -19436,6 +19719,7 @@
         "x-apidog-folder": "Payment",
         "x-apidog-status": "deprecated",
         "deprecated": true,
+        "x-replaced-by": "POST /payments/invoices/{invoiceId}/manual-receipts",
         "operationId": "postPaymentsRecordCashPayment",
         "security": [
           {
@@ -19656,6 +19940,7 @@
         "x-apidog-folder": "Payment",
         "x-apidog-status": "deprecated",
         "deprecated": true,
+        "x-replaced-by": "POST /payments/webhooks/sepay",
         "operationId": "postPaymentsWebhooksProvider",
         "summary": "Handle payment provider webhook",
         "security": [],
@@ -19819,6 +20104,1366 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/payments/receiving-account": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "getPaymentReceivingAccount",
+        "summary": "Get the landlord's current verified receiving account",
+        "description": "Landlord only. Locked landlords may read their own account. Payment owns this record; Identity payoutAccount is legacy and is not used to enable QR.",
+        "responses": {
+          "200": {
+            "description": "Current account or null when none is configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_RECEIVING_ACCOUNT_FETCHED"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaymentReceivingAccountResponseDto"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "putPaymentReceivingAccount",
+        "summary": "Verify and activate one SePay Test Mode receiving account",
+        "description": "Active landlord only. Payment verifies the account through SePay sandbox before changing its current connection. One active account per landlord; a provider account cannot belong to two landlords. The previous account is monitored under P14-D111.",
+        "x-error-codes": [
+          "ACCOUNT_LOCKED",
+          "PAYMENT_ACCOUNT_UNAVAILABLE",
+          "PAYMENT_ACCOUNT_ALREADY_ASSIGNED",
+          "DEPENDENCY_UNAVAILABLE",
+          "VALIDATION_FAILED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bankCode",
+                  "accountNumber"
+                ],
+                "properties": {
+                  "bankCode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "accountNumber": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6,20}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified account activated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_RECEIVING_ACCOUNT_SAVED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentReceivingAccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "409": {
+            "description": "PAYMENT_ACCOUNT_ALREADY_ASSIGNED"
+          },
+          "422": {
+            "description": "VALIDATION_FAILED or PAYMENT_ACCOUNT_UNAVAILABLE"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE; current account remains unchanged"
+          }
+        }
+      }
+    },
+    "/payments/invoices/{invoiceId}/summary": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "getInvoicePaymentSummary",
+        "summary": "Read invoice collection summary",
+        "description": "Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount.",
+        "x-error-codes": [
+          "INVOICE_NOT_FOUND",
+          "DEPENDENCY_UNAVAILABLE"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Summary from allocated ledger entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_SUMMARY_FETCHED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InvoicePaymentSummaryResponseDto"
+                    }
+                  }
+                },
+                "example": {
+                  "statusCode": 200,
+                  "code": "PAYMENT_SUMMARY_FETCHED",
+                  "data": {
+                    "totalAmount": "3000000",
+                    "collectedAmount": "1000000",
+                    "remainingAmount": "2000000",
+                    "excessAmount": "0",
+                    "refundedAmount": "0",
+                    "collectionStatus": "partial"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND; includes foreign invoices"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/payments/invoices/{invoiceId}/qr": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "getInvoicePaymentQr",
+        "summary": "Create or refresh an invoice's SePay Test Mode VietQR",
+        "description": "First request creates one stable invoice payment code. Later requests reuse it and use the current verified account and latest remaining VND. Each shown code-account pair is retained. No new QR for locked actors, void/unissued/fully paid invoices, or missing verified accounts.",
+        "x-error-codes": [
+          "ACCOUNT_LOCKED",
+          "INVOICE_NOT_FOUND",
+          "INVOICE_NOT_ISSUED",
+          "INVOICE_FULLY_PAID",
+          "INVOICE_PAYMENT_CLOSING",
+          "PAYMENT_ACCOUNT_NOT_CONFIGURED",
+          "DEPENDENCY_UNAVAILABLE"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "QR for the latest outstanding amount.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_QR_FETCHED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InvoicePaymentQrResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "ACCOUNT_LOCKED or FORBIDDEN"
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND; includes foreign invoices"
+          },
+          "409": {
+            "description": "INVOICE_NOT_ISSUED, INVOICE_FULLY_PAID, INVOICE_PAYMENT_CLOSING, or PAYMENT_ACCOUNT_NOT_CONFIGURED"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/payments/invoices/{invoiceId}/history": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "getInvoicePaymentHistory",
+        "summary": "Read receipt, adjustment, and excess refund history",
+        "description": "Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed.",
+        "x-error-codes": [
+          "INVALID_CURSOR",
+          "INVOICE_NOT_FOUND",
+          "DEPENDENCY_UNAVAILABLE"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One cursor page, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_HISTORY_FETCHED"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "nextCursor"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PaymentHistoryItemDto"
+                          }
+                        },
+                        "nextCursor": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_CURSOR"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND; includes foreign invoices"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/payments/invoices/{invoiceId}/manual-receipts": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "postInvoiceManualReceipt",
+        "summary": "Record money received outside the connected SePay account",
+        "description": "Active owning landlord only. external_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account. Same key and payload returns original result; another payload returns 409 IDEMPOTENCY_KEY_REUSED.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "method",
+                  "occurredAt",
+                  "note"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "external_transfer"
+                    ]
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "acknowledgedOutsideSepay": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ],
+                    "description": "Required for external_transfer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Receipt and allocation persisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        201
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_MANUAL_RECEIPT_RECORDED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentReceiptResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "FORBIDDEN or ACCOUNT_LOCKED"
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND"
+          },
+          "409": {
+            "description": "INVOICE_NOT_ISSUED, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+          },
+          "422": {
+            "description": "VALIDATION_FAILED"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/payments/manual-receipts/{receiptId}/adjustments": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "postManualReceiptAdjustment",
+        "summary": "Add a signed correction to a manual receipt",
+        "description": "Active owning landlord only. Original receipt remains immutable. Effective receipt amount cannot become negative. Same idempotency rules as manual receipt creation.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receiptId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "delta",
+                  "reason"
+                ],
+                "properties": {
+                  "delta": {
+                    "type": "string",
+                    "pattern": "^-?[1-9][0-9]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Adjustment persisted; source receipt remains unchanged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        201
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_MANUAL_ADJUSTMENT_RECORDED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentHistoryItemDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "FORBIDDEN or ACCOUNT_LOCKED"
+          },
+          "404": {
+            "description": "RECEIPT_NOT_FOUND"
+          },
+          "409": {
+            "description": "RECEIPT_NOT_MANUAL, ADJUSTMENT_EXCEEDS_RECEIPT, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+          },
+          "422": {
+            "description": "VALIDATION_FAILED"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/payments/invoices/{invoiceId}/refunds": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "postInvoiceExcessRefund",
+        "summary": "Record an excess refund already made outside Rentify",
+        "description": "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess and does not change collectedAmount or collectionStatus.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "occurredAt",
+                  "reason"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Refund record persisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        201
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_REFUND_RECORDED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentHistoryItemDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "FORBIDDEN or ACCOUNT_LOCKED"
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND"
+          },
+          "409": {
+            "description": "REFUND_EXCEEDS_EXCESS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+          },
+          "422": {
+            "description": "VALIDATION_FAILED"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/payments/receipts/review": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "getPaymentReceiptsReview",
+        "summary": "List unmatched SePay transactions for the owning landlord",
+        "description": "Active or locked landlord may read only receipts on their own connected accounts. Unknown-account quarantine is not exposed. Sorted by occurredAt DESC, id DESC; cursor is opaque.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cursor page of receipts requiring review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_RECEIPTS_REVIEW_FETCHED"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "nextCursor"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PaymentReviewItemDto"
+                          }
+                        },
+                        "nextCursor": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_CURSOR"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        }
+      }
+    },
+    "/payments/receipts/{receiptId}/allocations": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "postReviewedReceiptAllocation",
+        "summary": "Allocate an unmatched transfer to one issued invoice",
+        "description": "Active owning landlord only. Receipt and invoice must belong to the same landlord. One receipt may be allocated at most once; allocation and audit reason are persisted atomically.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receiptId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "invoiceId",
+                  "reason"
+                ],
+                "properties": {
+                  "invoiceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction allocated with audit reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        201
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PAYMENT_RECEIPT_ALLOCATED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentReceiptResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "FORBIDDEN or ACCOUNT_LOCKED"
+          },
+          "404": {
+            "description": "RECEIPT_NOT_FOUND or INVOICE_NOT_FOUND"
+          },
+          "409": {
+            "description": "RECEIPT_ALREADY_ALLOCATED, INVOICE_NOT_ISSUED, or INVOICE_PAYMENT_CLOSING"
+          },
+          "422": {
+            "description": "VALIDATION_FAILED"
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/payments/webhooks/sepay": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment",
+        "x-apidog-status": "designing",
+        "operationId": "postSePayTestModeWebhook",
+        "summary": "Receive a SePay Test Mode incoming transaction",
+        "description": "Verify HMAC-SHA256 over timestamp and exact raw body before parsing. Only incoming transfers are configured. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage; failed storage returns 5xx for provider retry. The exact signature headers and canonical signing string remain subject to P14-01 sandbox PoC.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-SePay-Signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-SePay-Timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "gateway",
+                  "accountNumber",
+                  "transferType",
+                  "transferAmount"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "gateway": {
+                    "type": "string"
+                  },
+                  "accountNumber": {
+                    "type": "string"
+                  },
+                  "transferType": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out"
+                    ]
+                  },
+                  "transferAmount": {
+                    "type": "integer"
+                  },
+                  "code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "referenceCode": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Persisted or already received",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid signature"
+          },
+          "500": {
+            "description": "Durable persistence failed; SePay should retry."
+          }
+        }
+      }
+    },
+    "/internal/payment/invoices/{invoiceId}": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment/Internal",
+        "x-apidog-status": "designing",
+        "operationId": "getInternalPaymentInvoiceContext",
+        "servers": [
+          {
+            "url": "http://localhost:3002"
+          }
+        ],
+        "summary": "Tenancy invoice context for Payment",
+        "description": "Service-to-service only. Payment supplies actor identity and intended action; Tenancy verifies invoice visibility or ownership. Payment never trusts invoice amount or landlord ID from the Web request.",
+        "security": [
+          {
+            "ServiceTokenAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actorId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "read",
+                "create_qr",
+                "write"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized immutable invoice context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "invoiceId",
+                    "totalAmount",
+                    "invoiceStatus",
+                    "landlordId",
+                    "tenantIds"
+                  ],
+                  "properties": {
+                    "invoiceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "totalAmount": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$"
+                    },
+                    "invoiceStatus": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "issued",
+                        "void"
+                      ]
+                    },
+                    "landlordId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "tenantIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid service token"
+          },
+          "404": {
+            "description": "INVOICE_NOT_FOUND or actor has no visibility"
+          }
+        }
+      }
+    },
+    "/internal/payments/invoices/{invoiceId}/void-reservation": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment/Internal",
+        "x-apidog-status": "designing",
+        "operationId": "postInternalPaymentVoidReservation",
+        "servers": [
+          {
+            "url": "http://localhost:3003"
+          }
+        ],
+        "summary": "Reserve invoice cancellation while collection is zero",
+        "description": "Tenancy only. Idempotent by invoiceId and cancellationId. Payment serializes this check with receipt allocation. Incoming webhook during reservation is persisted for review, not allocated.",
+        "security": [
+          {
+            "ServiceTokenAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "landlordId",
+                  "cancellationId"
+                ],
+                "properties": {
+                  "landlordId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "cancellationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reservation held or same reservation replayed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "reservationId",
+                    "status"
+                  ],
+                  "properties": {
+                    "reservationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "reserved"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid service token"
+          },
+          "409": {
+            "description": "INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+          },
+          "503": {
+            "description": "Payment unavailable; Tenancy must not void"
+          }
+        }
+      }
+    },
+    "/internal/payments/invoices/{invoiceId}/void-completion": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "x-apidog-folder": "Payment/Internal",
+        "x-apidog-status": "designing",
+        "operationId": "postInternalPaymentVoidCompletion",
+        "servers": [
+          {
+            "url": "http://localhost:3003"
+          }
+        ],
+        "summary": "Finalize or release invoice cancellation reservation",
+        "description": "Tenancy only. Idempotent by invoiceId and cancellationId. When outcome is uncertain, reconciliation checks Tenancy before releasing reservation.",
+        "security": [
+          {
+            "ServiceTokenAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cancellationId",
+                  "succeeded"
+                ],
+                "properties": {
+                  "cancellationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "succeeded": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reservation finalized or released.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "completed",
+                        "released"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid service token"
+          },
+          "409": {
+            "description": "CANCELLATION_NOT_RESERVED or outcome conflicts with recorded result"
+          },
+          "503": {
+            "description": "Payment unavailable; Tenancy must retry the same completion"
           }
         }
       }
@@ -26791,7 +28436,7 @@
         "type": "object",
         "x-apidog-folder": "User/Request",
         "title": "UserCurrentUpdateRequestDto",
-        "description": "Bắt buộc gửi name, phone và payoutAccount. Tenant/admin gửi payoutAccount: null; object chỉ dành cho landlord. Không kiểm tra hóa đơn pending khi đổi tài khoản.",
+        "description": "Bắt buộc gửi name và phone. payoutAccount là trường hồ sơ cũ; tài khoản nhận tiền SePay được cấu hình qua Payment Service.",
         "additionalProperties": false,
         "properties": {
           "name": {
@@ -26812,6 +28457,7 @@
           "payoutAccount": {
             "type": "object",
             "nullable": true,
+            "deprecated": true,
             "description": "Tài khoản nhận tiền của landlord; null dùng để xoá tài khoản nhận tiền theo business rule. Ba trường con phải đi cùng nhau khi gửi object.",
             "example": {
               "bankCode": "970415",
@@ -26850,8 +28496,7 @@
         },
         "required": [
           "name",
-          "phone",
-          "payoutAccount"
+          "phone"
         ]
       },
       "UserChangePasswordRequestDto": {
@@ -32055,6 +33700,12 @@
             "type": "string",
             "pattern": "^(0|[1-9]\\d*)(\\.\\d{1,4})?$"
           },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
+          },
           "issuedAt": {
             "type": "string",
             "format": "date-time",
@@ -32063,7 +33714,8 @@
           "invoiceStatus": {
             "type": "string",
             "enum": [
-              "issued"
+              "issued",
+              "paid"
             ]
           }
         },
@@ -32075,7 +33727,8 @@
           "period",
           "totalAmount",
           "issuedAt",
-          "invoiceStatus"
+          "invoiceStatus",
+          "paidAt"
         ]
       },
       "InvoiceListResponseDto": {
@@ -32122,8 +33775,15 @@
             "enum": [
               "pending",
               "issued",
+              "paid",
               "void"
             ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
           },
           "issuedAt": {
             "type": "string",
@@ -32142,7 +33802,8 @@
           "period",
           "totalAmount",
           "invoiceStatus",
-          "issuedAt"
+          "issuedAt",
+          "paidAt"
         ]
       },
       "InvoiceGenerateResponseDto": {
@@ -32427,8 +34088,15 @@
             "enum": [
               "pending",
               "issued",
+              "paid",
               "void"
             ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
           },
           "issuedAt": {
             "type": "string",
@@ -32467,7 +34135,8 @@
           "issuedAt",
           "voidedInvoiceId",
           "voidReason",
-          "note"
+          "note",
+          "paidAt"
         ]
       },
       "InvoiceTenantDetailResponseDto": {
@@ -32621,8 +34290,15 @@
           "invoiceStatus": {
             "type": "string",
             "enum": [
-              "issued"
+              "issued",
+              "paid"
             ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
           },
           "issuedAt": {
             "type": "string",
@@ -32639,7 +34315,7 @@
             "nullable": true
           }
         },
-        "description": "Tenant detail contains only an issued invoice from a current contract.",
+        "description": "Tenant detail contains an issued or paid invoice from a current contract.",
         "required": [
           "id",
           "code",
@@ -32656,7 +34332,8 @@
           "invoiceStatus",
           "issuedAt",
           "voidedInvoiceId",
-          "note"
+          "note",
+          "paidAt"
         ]
       },
       "InvoiceUpdateResponseDto": {
@@ -33178,6 +34855,307 @@
           "remainingAmount",
           "paymentState"
         ]
+      },
+      "PaymentReceivingAccountResponseDto": {
+        "title": "PaymentReceivingAccountResponseDto",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "bankCode",
+          "accountNumber",
+          "accountName",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bankCode": {
+            "type": "string",
+            "example": "VCB"
+          },
+          "accountNumber": {
+            "type": "string",
+            "description": "Visible only to the owning landlord",
+            "example": "0123456789"
+          },
+          "accountName": {
+            "type": "string",
+            "example": "NGUYEN VAN A"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active"
+            ]
+          }
+        }
+      },
+      "InvoicePaymentSummaryResponseDto": {
+        "title": "InvoicePaymentSummaryResponseDto",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "totalAmount",
+          "collectedAmount",
+          "remainingAmount",
+          "excessAmount",
+          "refundedAmount",
+          "collectionStatus"
+        ],
+        "properties": {
+          "totalAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "example": "3000000"
+          },
+          "collectedAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "example": "1000000"
+          },
+          "remainingAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "example": "2000000"
+          },
+          "excessAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "example": "0"
+          },
+          "refundedAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "example": "0"
+          },
+          "collectionStatus": {
+            "type": "string",
+            "enum": [
+              "unpaid",
+              "partial",
+              "paid"
+            ],
+            "example": "partial"
+          }
+        }
+      },
+      "InvoicePaymentQrResponseDto": {
+        "title": "InvoicePaymentQrResponseDto",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "amount",
+          "bankCode",
+          "accountNumber",
+          "accountName",
+          "qrUrl"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable per invoice after the first QR request",
+            "example": "RF0123456789ABCDEF"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "description": "Current remaining VND",
+            "example": "2000000"
+          },
+          "bankCode": {
+            "type": "string",
+            "example": "VCB"
+          },
+          "accountNumber": {
+            "type": "string",
+            "example": "0123456789"
+          },
+          "accountName": {
+            "type": "string",
+            "example": "NGUYEN VAN A"
+          },
+          "qrUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "VietQR image URL for the sandbox account"
+          }
+        }
+      },
+      "PaymentHistoryItemDto": {
+        "title": "PaymentHistoryItemDto",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "amount",
+          "occurredAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "adjustment",
+              "refund"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[1-9][0-9]*$",
+            "description": "Signed VND for adjustments; positive for receipts/refunds"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "sepay",
+              "cash",
+              "external_transfer"
+            ],
+            "description": "Present for receipt items"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Present for adjustment items"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Present for adjustment/refund items"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Present for receipt items"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaymentReviewItemDto": {
+        "title": "PaymentReviewItemDto",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "amount",
+          "occurredAt",
+          "bankCode",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bankCode": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sanitized transfer description; raw provider payload is hidden"
+          }
+        }
+      },
+      "PaymentCancelOperationDto": {
+        "title": "PaymentCancelOperationDto",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "status",
+          "invoiceStatus"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "invoiceStatus": {
+            "type": "string",
+            "enum": [
+              "issued",
+              "void"
+            ]
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when status is failed"
+          }
+        }
+      },
+      "PaymentReceiptResponseDto": {
+        "title": "PaymentReceiptResponseDto",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "invoiceId",
+          "amount",
+          "method",
+          "occurredAt",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "sepay",
+              "cash",
+              "external_transfer"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "allocated"
+            ]
+          }
+        }
       },
       "IssueReportCreateRequestDto": {
         "type": "object",
@@ -37322,11 +39300,18 @@
                 "enum": [
                   "pending",
                   "issued",
+                  "paid",
                   "void"
                 ],
                 "default": "pending",
                 "description": "Trạng thái hóa đơn (D39 bỏ overdue; hủy hóa đơn chuyển thành void)",
                 "example": "pending"
+              },
+              "paidAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "P13-07 server collection acknowledgement time; null unless paid. paidBy is private."
               },
               "issuedAt": {
                 "type": "string",
@@ -37362,7 +39347,8 @@
               "period",
               "rentAmount",
               "totalAmount",
-              "status"
+              "status",
+              "paidAt"
             ]
           }
         ]

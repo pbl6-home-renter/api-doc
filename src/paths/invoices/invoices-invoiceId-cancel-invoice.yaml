@@ -23,6 +23,10 @@ post:
       T-->>Web: 200 confirmed or 202 pending
       Web->>T: GET cancel-requests/{requestId} if pending
     ```
+
+    P13-07 current Tenancy cancellation rejects paid with 409 INVOICE_ALREADY_PAID.
+    The Payment reservation, Idempotency-Key and reconciliation flow above is the P14 design,
+    not implemented by P13-07. See docs/p13-07-invoice-mark-paid.md.
   parameters:
   - name: invoiceId
     in: path
@@ -93,7 +97,7 @@ post:
                 enum:
                 - INVOICE_NOT_FOUND
     '409':
-      description: INVOICE_ALREADY_VOIDED, INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED
+      description: INVOICE_ALREADY_PAID, INVOICE_ALREADY_VOIDED, INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED
       content:
         application/json:
           schema:
@@ -109,6 +113,7 @@ post:
               code:
                 type: string
                 enum:
+                - INVOICE_ALREADY_PAID
                 - INVOICE_ALREADY_VOIDED
                 - INVOICE_HAS_RECEIPTS
                 - INVOICE_PAYMENT_CLOSING

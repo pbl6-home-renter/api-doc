@@ -1,0 +1,97 @@
+post:
+  tags: [Billing]
+  x-apidog-folder: Invoice
+  x-apidog-status: developing
+  operationId: postInvoicesInvoiceidMarkPaid
+  security:
+    - BearerAuth: []
+  summary: Record full invoice collection outside the app (P13-07)
+  description: |
+    Tenancy-Service implementation of P13-07 / P13-D104. Owning landlord only.
+    No body and no Idempotency-Key. Money has already been received outside the app.
+    issued becomes paid, retaining issuedAt; server sets paidAt and private paidBy from JWT.
+    Repeating on paid returns 200 with the existing invoice, without changing paidAt,
+    paidBy or updatedAt, saving again, or emitting another event. Ownership is checked first.
+    pending/void return 409 INVOICE_NOT_ISSUED. No tenant notification or Payment call.
+    Existing authentication, role and account-lock guard order is unchanged.
+    Payment P14 contracts remain designs; see docs/p13-07-invoice-mark-paid.md for migration needs.
+
+    ```mermaid
+    sequenceDiagram
+      actor Landlord
+      participant API as Tenancy-Service
+      participant DB as PostgreSQL
+      Landlord->>API: POST /invoices/{invoiceId}/mark-paid
+      API->>API: Existing auth, role and account-lock guards
+      API->>DB: BEGIN; SELECT invoice FOR UPDATE
+      alt Invoice missing
+        API-->>Landlord: 404 INVOICE_NOT_FOUND
+      else Invoice found
+        API->>API: Check landlord ownership before status
+        alt Foreign landlord
+          API-->>Landlord: 403 FORBIDDEN
+        else Already paid
+          API->>DB: COMMIT without save/event
+          API-->>Landlord: 200 INVOICE_MARKED_PAID, existing detail
+        else Pending or void
+          API-->>Landlord: 409 INVOICE_NOT_ISSUED (rollback)
+        else Issued
+          API->>DB: Update status, paid_at, paid_by; append domain event
+          API->>DB: COMMIT
+          API-->>Landlord: 200 INVOICE_MARKED_PAID, detail
+        end
+      end
+    ```
+  parameters:
+    - name: invoiceId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    '200':
+      description: INVOICE_MARKED_PAID; same result when already paid.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [statusCode, code, data]
+            properties:
+              statusCode: { type: integer, enum: [200] }
+              code: { type: string, enum: [INVOICE_MARKED_PAID] }
+              data: { $ref: ../../openapi.yaml#/components/schemas/InvoiceDetailResponseDto }
+    '400': { $ref: ../../openapi.yaml#/components/responses/BadRequestPathError }
+    '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
+    '403':
+      description: FORBIDDEN (including tenant/foreign landlord) or ACCOUNT_LOCKED.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code]
+            properties:
+              statusCode: { type: integer, enum: [403] }
+              code: { type: string, enum: [FORBIDDEN, ACCOUNT_LOCKED] }
+    '404':
+      description: INVOICE_NOT_FOUND
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code]
+            properties:
+              statusCode: { type: integer, enum: [404] }
+              code: { type: string, enum: [INVOICE_NOT_FOUND] }
+    '409':
+      description: INVOICE_NOT_ISSUED (pending or void).
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code]
+            properties:
+              statusCode: { type: integer, enum: [409] }
+              code: { type: string, enum: [INVOICE_NOT_ISSUED] }
+    '429': { $ref: ../../openapi.yaml#/components/responses/TooManyRequestsError }
+    '500': { $ref: ../../openapi.yaml#/components/responses/InternalServerError }
+    '503': { $ref: ../../openapi.yaml#/components/responses/AuthUnavailableError }
