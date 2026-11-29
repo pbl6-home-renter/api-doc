@@ -83717,6 +83717,1767 @@
           }
         }
       }
+    },
+    {
+      "id": "aabd4defc86db5daa3048c8669814bf784c9128f54356aa6a6bca40fbd417764",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "163a454cf04e24611426c806182b77941bdf85768300d9e8072ea2139fa143cf",
+      "headHash": "2c4dec4f3edde7b871921117b571b7e885f3ec6af1482b12d0995a43c832387c",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-11-29T16:24:02.703Z",
+      "committedAt": "2026-11-29T23:23:52+07:00",
+      "baseCommit": "50a2dc684395a62d90feb8ee0b869346eaf72934",
+      "headCommit": "768546e67cd1ade27d769ffeb3685808c7f5497c",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/88",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/768546e67cd1ade27d769ffeb3685808c7f5497c",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `paid` enum value to the `data/items/invoiceStatus` response property for the response status `200`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInvoices",
+          "path": "/invoices",
+          "section": "paths",
+          "fingerprint": "49137945d495",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới paid; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `paid` enum value to the `data/anyOf[subschema #1: InvoiceDetailResponseDto]/invoiceStatus` response property for the response status `200`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInvoicesInvoiceid",
+          "path": "/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "507ad76c33d0",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới paid; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `paid` enum value to the `data/anyOf[subschema #2: InvoiceTenantDetailResponseDto]/invoiceStatus` response property for the response status `200`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInvoicesInvoiceid",
+          "path": "/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "901b96bcd732",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới paid; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `INVOICE_ALREADY_PAID` enum value to the `code` response property for the response status `409`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "PATCH",
+          "operationId": "patchInvoicesInvoiceid",
+          "path": "/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "b52190127b31",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới INVOICE_ALREADY_PAID; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `INVOICE_ALREADY_PAID` enum value to the `code` response property for the response status `409`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postInvoicesInvoiceidCancelInvoice",
+          "path": "/invoices/{invoiceId}/cancel-invoice",
+          "section": "paths",
+          "fingerprint": "0b3ca9403853",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới INVOICE_ALREADY_PAID; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `paid` enum value to the `data/items/invoiceStatus` response property for the response status `200`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getMeInvoices",
+          "path": "/me/invoices",
+          "section": "paths",
+          "fingerprint": "e236431525fb",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới paid; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        },
+        {
+          "id": "request-parameter-property-enum-value-added",
+          "text": "added the enum value `paid` to the property `status` of the `query` request parameter `filter`",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInvoices",
+          "path": "/invoices",
+          "section": "paths",
+          "fingerprint": "bc34e4d81183",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data/items/paidAt` to the response with the `200` status",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInvoices",
+          "path": "/invoices",
+          "section": "paths",
+          "fingerprint": "5f57ee3087cd",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data/items/paidAt; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data/anyOf[subschema #1: InvoiceDetailResponseDto]/paidAt` to the response with the `200` status",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInvoicesInvoiceid",
+          "path": "/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "fbd6c58fc58d",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data/anyOf[subschema #1: InvoiceDetailResponseDto]/paidAt; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data/anyOf[subschema #2: InvoiceTenantDetailResponseDto]/paidAt` to the response with the `200` status",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInvoicesInvoiceid",
+          "path": "/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "77ae0e407a00",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data/anyOf[subschema #2: InvoiceTenantDetailResponseDto]/paidAt; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "endpoint-added",
+          "text": "endpoint added",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInvoicesInvoiceidMarkPaid",
+          "path": "/invoices/{invoiceId}/mark-paid",
+          "section": "paths",
+          "revisionSource": {
+            "file": "/tmp/rentify-contract-fONYik/head-0.json"
+          },
+          "fingerprint": "23091b8e93c6",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data/items/paidAt` to the response with the `200` status",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getMeInvoices",
+          "path": "/me/invoices",
+          "section": "paths",
+          "fingerprint": "73c34b2edffb",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data/items/paidAt; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/components/schemas/invoice/allOf",
+          "before": [
+            {
+              "$ref": "#/components/schemas/base-entity"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "contractId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "ID hợp đồng thuê phòng",
+                  "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32,
+                  "description": "Unique invoice code in the format INV-YYYYMM-XXXX.",
+                  "example": "INV-202609-8F2K"
+                },
+                "period": {
+                  "type": "string",
+                  "minLength": 7,
+                  "maxLength": 7,
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                  "description": "Kỳ tính tiền (YYYY-MM)",
+                  "example": "2026-09"
+                },
+                "rentAmount": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,4})?$",
+                  "description": "Tiền thuê phòng sau prorate, decimal string làm tròn half-up tới 4 chữ số thập phân (P6-D65/D72)",
+                  "example": "3500000.0000"
+                },
+                "breakdown": {
+                  "type": "array",
+                  "description": "Snapshot điện, nước và phí dịch vụ; decimal lưu dạng string, tiền từng dòng làm tròn half-up 4 chữ số thập phân (P6-D65/D72)",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "rateKind": {
+                        "type": "string"
+                      },
+                      "unitPrice": {
+                        "type": "string",
+                        "nullable": true,
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "quantity": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "unit": {
+                        "type": "string"
+                      },
+                      "serviceStart": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "serviceEnd": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "prorateRatio": {
+                        "description": "Service-window ratio, formatted to six decimal places. Electricity and water per_head charges use headCount and are prorated like other per_head fees; metered consumption charges use 1.000000.",
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,4})?$"
+                      },
+                      "tierDetail": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                },
+                "otherFees": {
+                  "type": "array",
+                  "description": "Phí phát sinh một lần hoặc giảm trừ/miễn giảm (D33 cho phép amount âm)",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,4})?$"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "amount"
+                    ]
+                  }
+                },
+                "totalAmount": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Tổng tiền làm tròn half-up về số nguyên đồng của các dòng đã làm tròn 4 chữ số (P6-D72)",
+                  "example": "4610000"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "issued",
+                    "void"
+                  ],
+                  "default": "pending",
+                  "description": "Trạng thái hóa đơn (D39 bỏ overdue; hủy hóa đơn chuyển thành void)",
+                  "example": "pending"
+                },
+                "issuedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true,
+                  "description": "Thời điểm hóa đơn được phát hành",
+                  "example": "2026-09-30T20:15:00Z"
+                },
+                "voidedInvoiceId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true,
+                  "description": "ID hóa đơn cũ bị thay thế nếu hóa đơn này là bản sửa đổi (D37)",
+                  "example": null
+                },
+                "voidReason": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "Lý do hủy hóa đơn, lưu khi chuyển trạng thái sang void (P6-D72)"
+                },
+                "note": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Ghi chú hóa đơn (vd lý do prorate)",
+                  "example": "Tháng nhập cư, prorate từ 15/09"
+                }
+              },
+              "required": [
+                "contractId",
+                "code",
+                "period",
+                "rentAmount",
+                "totalAmount",
+                "status"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "$ref": "#/components/schemas/base-entity"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "contractId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "ID hợp đồng thuê phòng",
+                  "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32,
+                  "description": "Unique invoice code in the format INV-YYYYMM-XXXX.",
+                  "example": "INV-202609-8F2K"
+                },
+                "period": {
+                  "type": "string",
+                  "minLength": 7,
+                  "maxLength": 7,
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                  "description": "Kỳ tính tiền (YYYY-MM)",
+                  "example": "2026-09"
+                },
+                "rentAmount": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,4})?$",
+                  "description": "Tiền thuê phòng sau prorate, decimal string làm tròn half-up tới 4 chữ số thập phân (P6-D65/D72)",
+                  "example": "3500000.0000"
+                },
+                "breakdown": {
+                  "type": "array",
+                  "description": "Snapshot điện, nước và phí dịch vụ; decimal lưu dạng string, tiền từng dòng làm tròn half-up 4 chữ số thập phân (P6-D65/D72)",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "rateKind": {
+                        "type": "string"
+                      },
+                      "unitPrice": {
+                        "type": "string",
+                        "nullable": true,
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "quantity": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "unit": {
+                        "type": "string"
+                      },
+                      "serviceStart": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "serviceEnd": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "prorateRatio": {
+                        "description": "Service-window ratio, formatted to six decimal places. Electricity and water per_head charges use headCount and are prorated like other per_head fees; metered consumption charges use 1.000000.",
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,4})?$"
+                      },
+                      "tierDetail": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                },
+                "otherFees": {
+                  "type": "array",
+                  "description": "Phí phát sinh một lần hoặc giảm trừ/miễn giảm (D33 cho phép amount âm)",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,4})?$"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "amount"
+                    ]
+                  }
+                },
+                "totalAmount": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Tổng tiền làm tròn half-up về số nguyên đồng của các dòng đã làm tròn 4 chữ số (P6-D72)",
+                  "example": "4610000"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "issued",
+                    "paid",
+                    "void"
+                  ],
+                  "default": "pending",
+                  "description": "Trạng thái hóa đơn (D39 bỏ overdue; hủy hóa đơn chuyển thành void)",
+                  "example": "pending"
+                },
+                "paidAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true,
+                  "description": "P13-07 server collection acknowledgement time; null unless paid. paidBy is private."
+                },
+                "issuedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true,
+                  "description": "Thời điểm hóa đơn được phát hành",
+                  "example": "2026-09-30T20:15:00Z"
+                },
+                "voidedInvoiceId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true,
+                  "description": "ID hóa đơn cũ bị thay thế nếu hóa đơn này là bản sửa đổi (D37)",
+                  "example": null
+                },
+                "voidReason": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "Lý do hủy hóa đơn, lưu khi chuyển trạng thái sang void (P6-D72)"
+                },
+                "note": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Ghi chú hóa đơn (vd lý do prorate)",
+                  "example": "Tháng nhập cư, prorate từ 15/09"
+                }
+              },
+              "required": [
+                "contractId",
+                "code",
+                "period",
+                "rentAmount",
+                "totalAmount",
+                "status",
+                "paidAt"
+              ]
+            }
+          ]
+        },
+        {
+          "pointer": "/components/schemas/invoice-detail-response-dto/properties/invoiceStatus/enum",
+          "before": [
+            "pending",
+            "issued",
+            "void"
+          ],
+          "after": [
+            "pending",
+            "issued",
+            "paid",
+            "void"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/invoice-detail-response-dto/properties/paidAt",
+          "before": null,
+          "after": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
+          }
+        },
+        {
+          "pointer": "/components/schemas/invoice-detail-response-dto/required",
+          "before": [
+            "id",
+            "code",
+            "contractId",
+            "roomId",
+            "roomName",
+            "tenantName",
+            "tenantPhone",
+            "period",
+            "rentAmount",
+            "breakdown",
+            "otherFees",
+            "totalAmount",
+            "invoiceStatus",
+            "issuedAt",
+            "voidedInvoiceId",
+            "voidReason",
+            "note"
+          ],
+          "after": [
+            "id",
+            "code",
+            "contractId",
+            "roomId",
+            "roomName",
+            "tenantName",
+            "tenantPhone",
+            "period",
+            "rentAmount",
+            "breakdown",
+            "otherFees",
+            "totalAmount",
+            "invoiceStatus",
+            "issuedAt",
+            "voidedInvoiceId",
+            "voidReason",
+            "note",
+            "paidAt"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/invoice-list-response-dto/properties/invoiceStatus/enum",
+          "before": [
+            "pending",
+            "issued",
+            "void"
+          ],
+          "after": [
+            "pending",
+            "issued",
+            "paid",
+            "void"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/invoice-list-response-dto/properties/paidAt",
+          "before": null,
+          "after": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
+          }
+        },
+        {
+          "pointer": "/components/schemas/invoice-list-response-dto/required",
+          "before": [
+            "id",
+            "code",
+            "contractId",
+            "roomId",
+            "roomName",
+            "tenantName",
+            "tenantPhone",
+            "period",
+            "totalAmount",
+            "invoiceStatus",
+            "issuedAt"
+          ],
+          "after": [
+            "id",
+            "code",
+            "contractId",
+            "roomId",
+            "roomName",
+            "tenantName",
+            "tenantPhone",
+            "period",
+            "totalAmount",
+            "invoiceStatus",
+            "issuedAt",
+            "paidAt"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/invoice-payment-qr-response-dto/title",
+          "before": null,
+          "after": "InvoicePaymentQrResponseDto"
+        },
+        {
+          "pointer": "/components/schemas/invoice-payment-summary-response-dto/title",
+          "before": null,
+          "after": "InvoicePaymentSummaryResponseDto"
+        },
+        {
+          "pointer": "/components/schemas/invoice-tenant-detail-response-dto/description",
+          "before": "Tenant detail contains only an issued invoice from a current contract.",
+          "after": "Tenant detail contains an issued or paid invoice from a current contract."
+        },
+        {
+          "pointer": "/components/schemas/invoice-tenant-detail-response-dto/properties/invoiceStatus/enum",
+          "before": [
+            "issued"
+          ],
+          "after": [
+            "issued",
+            "paid"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/invoice-tenant-detail-response-dto/properties/paidAt",
+          "before": null,
+          "after": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
+          }
+        },
+        {
+          "pointer": "/components/schemas/invoice-tenant-detail-response-dto/required",
+          "before": [
+            "id",
+            "code",
+            "contractId",
+            "roomId",
+            "roomName",
+            "tenantName",
+            "tenantPhone",
+            "period",
+            "rentAmount",
+            "breakdown",
+            "otherFees",
+            "totalAmount",
+            "invoiceStatus",
+            "issuedAt",
+            "voidedInvoiceId",
+            "note"
+          ],
+          "after": [
+            "id",
+            "code",
+            "contractId",
+            "roomId",
+            "roomName",
+            "tenantName",
+            "tenantPhone",
+            "period",
+            "rentAmount",
+            "breakdown",
+            "otherFees",
+            "totalAmount",
+            "invoiceStatus",
+            "issuedAt",
+            "voidedInvoiceId",
+            "note",
+            "paidAt"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/my-invoice-list-response-dto/properties/invoiceStatus/enum",
+          "before": [
+            "issued"
+          ],
+          "after": [
+            "issued",
+            "paid"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/my-invoice-list-response-dto/properties/paidAt",
+          "before": null,
+          "after": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Server time of the P13-07 manual collection acknowledgement; null until paid."
+          }
+        },
+        {
+          "pointer": "/components/schemas/my-invoice-list-response-dto/required",
+          "before": [
+            "id",
+            "code",
+            "contractId",
+            "roomName",
+            "period",
+            "totalAmount",
+            "issuedAt",
+            "invoiceStatus"
+          ],
+          "after": [
+            "id",
+            "code",
+            "contractId",
+            "roomName",
+            "period",
+            "totalAmount",
+            "issuedAt",
+            "invoiceStatus",
+            "paidAt"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/payment-cancel-operation-dto/title",
+          "before": null,
+          "after": "PaymentCancelOperationDto"
+        },
+        {
+          "pointer": "/components/schemas/payment-history-item-dto/title",
+          "before": null,
+          "after": "PaymentHistoryItemDto"
+        },
+        {
+          "pointer": "/components/schemas/payment-receipt-response-dto/title",
+          "before": null,
+          "after": "PaymentReceiptResponseDto"
+        },
+        {
+          "pointer": "/components/schemas/payment-review-item-dto/title",
+          "before": null,
+          "after": "PaymentReviewItemDto"
+        },
+        {
+          "pointer": "/components/schemas/receiving-account-response-dto/title",
+          "before": null,
+          "after": "PaymentReceivingAccountResponseDto"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/409/INVOICE_PAYMENT_CLOSING",
+          "before": null,
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/409/description",
+          "before": "INVOICE_HAS_RECEIPTS",
+          "after": "INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/409/or IDEMPOTENCY_KEY_REUSED",
+          "before": null,
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1invoices/get/description",
+          "before": "Landlord-only paginated list. Supported sort fields: period and createdAt. JSON responses only.",
+          "after": "Landlord-only paginated list. Supported sort fields: period and createdAt. JSON responses only. P13-07 supports GET /invoices?filter[status]=paid."
+        },
+        {
+          "pointer": "/paths/~1invoices/get/parameters",
+          "before": [
+            {
+              "name": "filter",
+              "in": "query",
+              "style": "deepObject",
+              "explode": true,
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "buildingId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "roomId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "contractId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "period": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "issued",
+                      "void"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "pageNo",
+              "in": "query",
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              }
+            },
+            {
+              "name": "pageSize",
+              "in": "query",
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            {
+              "name": "sort",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "period",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "name": "order",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            }
+          ],
+          "after": [
+            {
+              "name": "filter",
+              "in": "query",
+              "style": "deepObject",
+              "explode": true,
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "buildingId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "roomId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "contractId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "period": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "issued",
+                      "paid",
+                      "void"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "pageNo",
+              "in": "query",
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              }
+            },
+            {
+              "name": "pageSize",
+              "in": "query",
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            {
+              "name": "sort",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "period",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "name": "order",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}/get/description",
+          "before": "Landlords can view their own invoices in any status. Tenants can view only issued invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```",
+          "after": "Landlords can view their own invoices in any status. Tenants can view issued or paid invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued-or-paid filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```"
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}/patch/responses/409/content/application~1json/schema/properties/code/enum",
+          "before": [
+            "INVOICE_ALREADY_ISSUED"
+          ],
+          "after": [
+            "INVOICE_ALREADY_ISSUED",
+            "INVOICE_ALREADY_PAID"
+          ]
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}/patch/responses/409/description",
+          "before": "INVOICE_ALREADY_ISSUED",
+          "after": "INVOICE_ALREADY_ISSUED, INVOICE_ALREADY_PAID"
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}~1cancel-invoice/post/description",
+          "before": "Active owning landlord only. Requires a reason of 1–500 characters and a UUID Idempotency-Key, which Tenancy stores as requestId. The same key and reason returns the recorded outcome; a different reason returns 409. Tenancy must reserve cancellation with Payment before voiding. Payment unavailable means no void. A confirmed commit returns 200; uncertain cross-service outcome returns 202 with a requestId for polling. An invoice with any effective collection cannot be voided.\n\n```mermaid\nsequenceDiagram\n  actor Web\n  participant T as Tenancy\n  participant P as Payment\n  Web->>T: POST cancel-invoice (Idempotency-Key)\n  T->>P: POST void-reservation\n  P-->>T: reserved or INVOICE_HAS_RECEIPTS\n  T->>T: Persist void + request outcome\n  T->>P: POST void-completion (succeeded=true)\n  T-->>Web: 200 confirmed or 202 pending\n  Web->>T: GET cancel-requests/{requestId} if pending\n```\n",
+          "after": "Active owning landlord only. Requires a reason of 1–500 characters and a UUID Idempotency-Key, which Tenancy stores as requestId. The same key and reason returns the recorded outcome; a different reason returns 409. Tenancy must reserve cancellation with Payment before voiding. Payment unavailable means no void. A confirmed commit returns 200; uncertain cross-service outcome returns 202 with a requestId for polling. An invoice with any effective collection cannot be voided.\n\n```mermaid\nsequenceDiagram\n  actor Web\n  participant T as Tenancy\n  participant P as Payment\n  Web->>T: POST cancel-invoice (Idempotency-Key)\n  T->>P: POST void-reservation\n  P-->>T: reserved or INVOICE_HAS_RECEIPTS\n  T->>T: Persist void + request outcome\n  T->>P: POST void-completion (succeeded=true)\n  T-->>Web: 200 confirmed or 202 pending\n  Web->>T: GET cancel-requests/{requestId} if pending\n```\n\nP13-07 current Tenancy cancellation rejects paid with 409 INVOICE_ALREADY_PAID.\nThe Payment reservation, Idempotency-Key and reconciliation flow above is the P14 design,\nnot implemented by P13-07. See docs/p13-07-invoice-mark-paid.md.\n"
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}~1cancel-invoice/post/responses/409/content/application~1json/schema/properties/code/enum",
+          "before": [
+            "INVOICE_ALREADY_VOIDED",
+            "INVOICE_HAS_RECEIPTS",
+            "INVOICE_PAYMENT_CLOSING",
+            "IDEMPOTENCY_KEY_REUSED"
+          ],
+          "after": [
+            "INVOICE_ALREADY_PAID",
+            "INVOICE_ALREADY_VOIDED",
+            "INVOICE_HAS_RECEIPTS",
+            "INVOICE_PAYMENT_CLOSING",
+            "IDEMPOTENCY_KEY_REUSED"
+          ]
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}~1cancel-invoice/post/responses/409/description",
+          "before": "INVOICE_ALREADY_VOIDED, INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED",
+          "after": "INVOICE_ALREADY_PAID, INVOICE_ALREADY_VOIDED, INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}~1mark-paid",
+          "before": null,
+          "after": {
+            "post": {
+              "tags": [
+                "Billing"
+              ],
+              "x-apidog-folder": "Invoice",
+              "x-apidog-status": "developing",
+              "operationId": "postInvoicesInvoiceidMarkPaid",
+              "security": [
+                {
+                  "BearerAuth": []
+                }
+              ],
+              "summary": "Record full invoice collection outside the app (P13-07)",
+              "description": "Tenancy-Service implementation of P13-07 / P13-D104. Owning landlord only.\nNo body and no Idempotency-Key. Money has already been received outside the app.\nissued becomes paid, retaining issuedAt; server sets paidAt and private paidBy from JWT.\nRepeating on paid returns 200 with the existing invoice, without changing paidAt,\npaidBy or updatedAt, saving again, or emitting another event. Ownership is checked first.\npending/void return 409 INVOICE_NOT_ISSUED. No tenant notification or Payment call.\nExisting authentication, role and account-lock guard order is unchanged.\nPayment P14 contracts remain designs; see docs/p13-07-invoice-mark-paid.md for migration needs.\n\n```mermaid\nsequenceDiagram\n  actor Landlord\n  participant API as Tenancy-Service\n  participant DB as PostgreSQL\n  Landlord->>API: POST /invoices/{invoiceId}/mark-paid\n  API->>API: Existing auth, role and account-lock guards\n  API->>DB: BEGIN; SELECT invoice FOR UPDATE\n  alt Invoice missing\n    API-->>Landlord: 404 INVOICE_NOT_FOUND\n  else Invoice found\n    API->>API: Check landlord ownership before status\n    alt Foreign landlord\n      API-->>Landlord: 403 FORBIDDEN\n    else Already paid\n      API->>DB: COMMIT without save/event\n      API-->>Landlord: 200 INVOICE_MARKED_PAID, existing detail\n    else Pending or void\n      API-->>Landlord: 409 INVOICE_NOT_ISSUED (rollback)\n    else Issued\n      API->>DB: Update status, paid_at, paid_by; append domain event\n      API->>DB: COMMIT\n      API-->>Landlord: 200 INVOICE_MARKED_PAID, detail\n    end\n  end\n```\n",
+              "parameters": [
+                {
+                  "name": "invoiceId",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "INVOICE_MARKED_PAID; same result when already paid.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "statusCode",
+                          "code",
+                          "data"
+                        ],
+                        "properties": {
+                          "statusCode": {
+                            "type": "integer",
+                            "enum": [
+                              200
+                            ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "INVOICE_MARKED_PAID"
+                            ]
+                          },
+                          "data": {
+                            "$ref": "#/components/schemas/invoice-detail-response-dto"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "$ref": "#/components/responses/BadRequestPathError"
+                },
+                "401": {
+                  "$ref": "#/components/responses/UnauthorizedError"
+                },
+                "403": {
+                  "description": "FORBIDDEN (including tenant/foreign landlord) or ACCOUNT_LOCKED.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "statusCode",
+                          "code"
+                        ],
+                        "properties": {
+                          "statusCode": {
+                            "type": "integer",
+                            "enum": [
+                              403
+                            ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "FORBIDDEN",
+                              "ACCOUNT_LOCKED"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "404": {
+                  "description": "INVOICE_NOT_FOUND",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "statusCode",
+                          "code"
+                        ],
+                        "properties": {
+                          "statusCode": {
+                            "type": "integer",
+                            "enum": [
+                              404
+                            ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "INVOICE_NOT_FOUND"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "409": {
+                  "description": "INVOICE_NOT_ISSUED (pending or void).",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "statusCode",
+                          "code"
+                        ],
+                        "properties": {
+                          "statusCode": {
+                            "type": "integer",
+                            "enum": [
+                              409
+                            ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "INVOICE_NOT_ISSUED"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "429": {
+                  "$ref": "#/components/responses/TooManyRequestsError"
+                },
+                "500": {
+                  "$ref": "#/components/responses/InternalServerError"
+                },
+                "503": {
+                  "$ref": "#/components/responses/AuthUnavailableError"
+                }
+              }
+            }
+          }
+        },
+        {
+          "pointer": "/paths/~1me~1invoices/get/description",
+          "before": "Tenant-only paginated list of issued invoices. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /me/invoices\n    API->>API: Resolve current tenant from JWT\n    API->>API: Apply shared my-contracts predicate and issued-only filter\n    API-->>User: 200 INVOICES_MY_FETCHED\n```",
+          "after": "Tenant-only paginated list of issued or paid invoices. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /me/invoices\n    API->>API: Resolve current tenant from JWT\n    API->>API: Apply shared my-contracts predicate and issued-or-paid filter\n    API-->>User: 200 INVOICES_MY_FETCHED\n```"
+        },
+        {
+          "pointer": "/paths/~1me~1invoices/get/summary",
+          "before": "List my issued invoices",
+          "after": "List my issued or paid invoices"
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1qr/get/responses/409/INVOICE_FULLY_PAID",
+          "before": null,
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1qr/get/responses/409/INVOICE_PAYMENT_CLOSING",
+          "before": null,
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1qr/get/responses/409/description",
+          "before": "INVOICE_NOT_ISSUED",
+          "after": "INVOICE_NOT_ISSUED, INVOICE_FULLY_PAID, INVOICE_PAYMENT_CLOSING, or PAYMENT_ACCOUNT_NOT_CONFIGURED"
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1qr/get/responses/409/or PAYMENT_ACCOUNT_NOT_CONFIGURED",
+          "before": null,
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/type",
+          "before": null,
+          "after": "object"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "added": [
+            "/invoices/{invoiceId}/mark-paid"
+          ],
+          "modified": {
+            "/internal/payments/invoices/{invoiceId}/void-reservation": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "responses": {
+                      "modified": {
+                        "409": {
+                          "extensions": {
+                            "deleted": [
+                              "INVOICE_PAYMENT_CLOSING",
+                              "or IDEMPOTENCY_KEY_REUSED"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/invoices": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "parameters": {
+                      "modified": {
+                        "query": {
+                          "filter": {
+                            "schema": {
+                              "properties": {
+                                "modified": {
+                                  "status": {
+                                    "enum": {
+                                      "added": [
+                                        "paid"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "items": {
+                                          "required": {
+                                            "added": [
+                                              "paidAt"
+                                            ]
+                                          },
+                                          "properties": {
+                                            "added": [
+                                              "paidAt"
+                                            ],
+                                            "modified": {
+                                              "invoiceStatus": {
+                                                "enum": {
+                                                  "added": [
+                                                    "paid"
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/invoices/{invoiceId}": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "anyOf": {
+                                          "modified": [
+                                            {
+                                              "base": {
+                                                "index": 0,
+                                                "component": "invoice-detail-response-dto",
+                                                "title": "InvoiceDetailResponseDto"
+                                              },
+                                              "revision": {
+                                                "index": 0,
+                                                "component": "invoice-detail-response-dto",
+                                                "title": "InvoiceDetailResponseDto"
+                                              },
+                                              "diff": {
+                                                "required": {
+                                                  "added": [
+                                                    "paidAt"
+                                                  ]
+                                                },
+                                                "properties": {
+                                                  "added": [
+                                                    "paidAt"
+                                                  ],
+                                                  "modified": {
+                                                    "invoiceStatus": {
+                                                      "enum": {
+                                                        "added": [
+                                                          "paid"
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "base": {
+                                                "index": 1,
+                                                "component": "invoice-tenant-detail-response-dto",
+                                                "title": "InvoiceTenantDetailResponseDto"
+                                              },
+                                              "revision": {
+                                                "index": 1,
+                                                "component": "invoice-tenant-detail-response-dto",
+                                                "title": "InvoiceTenantDetailResponseDto"
+                                              },
+                                              "diff": {
+                                                "required": {
+                                                  "added": [
+                                                    "paidAt"
+                                                  ]
+                                                },
+                                                "properties": {
+                                                  "added": [
+                                                    "paidAt"
+                                                  ],
+                                                  "modified": {
+                                                    "invoiceStatus": {
+                                                      "enum": {
+                                                        "added": [
+                                                          "paid"
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "PATCH": {
+                    "responses": {
+                      "modified": {
+                        "409": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "code": {
+                                        "enum": {
+                                          "added": [
+                                            "INVOICE_ALREADY_PAID"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/invoices/{invoiceId}/cancel-invoice": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "responses": {
+                      "modified": {
+                        "409": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "code": {
+                                        "enum": {
+                                          "added": [
+                                            "INVOICE_ALREADY_PAID"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/me/invoices": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "items": {
+                                          "required": {
+                                            "added": [
+                                              "paidAt"
+                                            ]
+                                          },
+                                          "properties": {
+                                            "added": [
+                                              "paidAt"
+                                            ],
+                                            "modified": {
+                                              "invoiceStatus": {
+                                                "enum": {
+                                                  "added": [
+                                                    "paid"
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/payments/invoices/{invoiceId}/qr": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "409": {
+                          "extensions": {
+                            "deleted": [
+                              "INVOICE_FULLY_PAID",
+                              "INVOICE_PAYMENT_CLOSING",
+                              "or PAYMENT_ACCOUNT_NOT_CONFIGURED"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "modified": {
+              "Invoice": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "status": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "InvoiceDetailResponseDto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "InvoiceListResponseDto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "InvoiceMyListResponseDto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "InvoiceTenantDetailResponseDto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "invoice": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "status": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "invoice-detail-response-dto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "invoice-list-response-dto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "invoice-tenant-detail-response-dto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "my-invoice-list-response-dto": {
+                "required": {
+                  "added": [
+                    "paidAt"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "paidAt"
+                  ],
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "paid"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
