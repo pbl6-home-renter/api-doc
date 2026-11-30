@@ -1,0 +1,23 @@
+title: InvoicePaymentContextResponseDto
+type: object
+x-apidog-folder: Payment/Response
+required: [invoiceId, totalAmount, invoiceStatus, landlordId, tenantIds, tenantSnapshotAvailable]
+properties:
+  invoiceId: { type: string, format: uuid }
+  totalAmount:
+    type: string
+    pattern: '^[0-9]+$'
+    description: Authoritative integer VND amount as a decimal string; consumers must preserve precision.
+  invoiceStatus:
+    type: string
+    enum: [pending, issued, paid, void]
+    description: Actual Tenancy status. Authorization alone does not permit a QR or a new collection.
+  landlordId: { type: string, format: uuid }
+  tenantIds:
+    type: array
+    uniqueItems: true
+    items: { type: string, format: uuid }
+    description: Linked eligible tenant UUIDs captured at issuance, excluding the landlord; empty when the snapshot is unavailable.
+  tenantSnapshotAvailable:
+    type: boolean
+    description: False for legacy or unissued invoices with a null snapshot. True includes a captured empty tenantIds array. No backfill from current contract membership.
