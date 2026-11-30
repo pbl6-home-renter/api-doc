@@ -2252,7 +2252,12 @@
               },
               "example": {
                 "name": "Lê Văn An",
-                "phone": "0901234567"
+                "phone": "0901234567",
+                "payoutAccount": {
+                  "bankCode": "MB",
+                  "accountNumber": "102876543210",
+                  "accountName": "LE VAN AN"
+                }
               }
             }
           }
@@ -2296,7 +2301,7 @@
                     "name": "Lê Văn An",
                     "phone": "0901234567",
                     "payoutAccount": {
-                      "bankCode": "970415",
+                      "bankCode": "MB",
                       "accountNumber": "**43210",
                       "accountName": "LE VAN AN"
                     }
@@ -28460,17 +28465,17 @@
             "deprecated": true,
             "description": "Tài khoản nhận tiền của landlord; null dùng để xoá tài khoản nhận tiền theo business rule. Ba trường con phải đi cùng nhau khi gửi object.",
             "example": {
-              "bankCode": "970415",
+              "bankCode": "MB",
               "accountNumber": "102876543210",
               "accountName": "LE VAN AN"
             },
             "properties": {
               "bankCode": {
                 "type": "string",
-                "minLength": 4,
+                "minLength": 2,
                 "maxLength": 20,
-                "description": "Mã ngân hàng nhận tiền.",
-                "example": "970415"
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "example": "MB"
               },
               "accountNumber": {
                 "type": "string",
@@ -28672,10 +28677,10 @@
             "properties": {
               "bankCode": {
                 "type": "string",
-                "description": "Thông tin bank code của tài nguyên trong ngữ cảnh DTO.",
-                "minLength": 4,
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "minLength": 2,
                 "maxLength": 20,
-                "example": "970415"
+                "example": "MB"
               },
               "accountNumber": {
                 "type": "string",
@@ -28740,15 +28745,17 @@
             "type": "object",
             "nullable": true,
             "example": {
-              "bankCode": "970415",
+              "bankCode": "MB",
               "accountNumber": "**43210",
               "accountName": "LE VAN AN"
             },
             "properties": {
               "bankCode": {
                 "type": "string",
-                "description": "Thông tin bank code của tài nguyên trong ngữ cảnh DTO.",
-                "example": "970415"
+                "minLength": 2,
+                "maxLength": 20,
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "example": "MB"
               },
               "accountNumber": {
                 "type": "string",
@@ -29008,10 +29015,10 @@
             "properties": {
               "bankCode": {
                 "type": "string",
-                "description": "Thông tin bank code của tài nguyên trong ngữ cảnh DTO.",
-                "minLength": 4,
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "minLength": 2,
                 "maxLength": 20,
-                "example": "970415"
+                "example": "MB"
               },
               "accountNumber": {
                 "type": "string",
@@ -29326,7 +29333,7 @@
         "type": "object",
         "x-apidog-folder": "LandlordProfile",
         "title": "LandlordProfile",
-        "description": "Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin nhận tiền VietQR",
+        "description": "Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin tài khoản nhận tiền",
         "allOf": [
           {
             "$ref": "#/components/schemas/BaseEntity"
@@ -29343,10 +29350,10 @@
               "bankCode": {
                 "type": "string",
                 "nullable": true,
-                "minLength": 4,
+                "minLength": 2,
                 "maxLength": 20,
-                "description": "Mã ngân hàng theo danh mục VietQR (vd 970436)",
-                "example": "970436"
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "example": "MB"
               },
               "accountNumber": {
                 "type": "string",
