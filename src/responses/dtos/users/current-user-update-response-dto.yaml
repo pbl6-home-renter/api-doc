@@ -28,14 +28,16 @@ properties:
     type: object
     nullable: true
     example:
-      bankCode: '970415'
+      bankCode: 'MB'
       accountNumber: '**43210'
       accountName: LE VAN AN
     properties:
       bankCode:
         type: string
-        description: Thông tin bank code của tài nguyên trong ngữ cảnh DTO.
-        example: "970415"
+        minLength: 2
+        maxLength: 20
+        description: Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.
+        example: "MB"
 
       accountNumber:
         type: string

@@ -24,16 +24,16 @@ properties:
     description: Tài khoản nhận tiền của landlord; null dùng để xoá tài khoản nhận tiền theo business rule. Ba trường
       con phải đi cùng nhau khi gửi object.
     example:
-      bankCode: '970415'
+      bankCode: 'MB'
       accountNumber: '102876543210'
       accountName: LE VAN AN
     properties:
       bankCode:
         type: string
-        minLength: 4
+        minLength: 2
         maxLength: 20
-        description: Mã ngân hàng nhận tiền.
-        example: '970415'
+        description: Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.
+        example: 'MB'
       accountNumber:
         type: string
         pattern: ^[0-9]{6,20}$

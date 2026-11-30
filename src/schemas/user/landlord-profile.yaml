@@ -1,7 +1,7 @@
 type: object
 x-apidog-folder: "LandlordProfile"
 title: LandlordProfile
-description: Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin nhận tiền VietQR
+description: Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin tài khoản nhận tiền
 allOf:
   - $ref: '../../common/base-entity.yaml'
   - type: object
@@ -14,10 +14,10 @@ allOf:
       bankCode:
         type: string
         nullable: true
-        minLength: 4
+        minLength: 2
         maxLength: 20
-        description: Mã ngân hàng theo danh mục VietQR (vd 970436)
-        example: "970436"
+        description: Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.
+        example: "MB"
       accountNumber:
         type: string
         nullable: true
