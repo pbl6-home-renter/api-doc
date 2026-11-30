@@ -21180,7 +21180,7 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment/Internal",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "getInternalPaymentInvoiceContext",
         "servers": [
           {
@@ -21188,7 +21188,7 @@
           }
         ],
         "summary": "Tenancy invoice context for Payment",
-        "description": "Service-to-service only. Payment supplies actor identity and intended action; Tenancy verifies invoice visibility or ownership. Payment never trusts invoice amount or landlord ID from the Web request.",
+        "description": "Service-to-service only, authenticated with x-service-token; no user JWT is required here. Payment MUST derive actorId from the authenticated user session and supply the intended action. It MUST NOT accept an arbitrary actorId, totalAmount or landlordId from a Web body. The service token authenticates the calling service, not the actor. Tenancy authorizes the owning landlord for read/create_qr/write and tenants captured at invoice issuance for read/create_qr only. Missing invoices and unauthorized actors both return 404. Tenant access uses the immutable issuance snapshot, including an eligible linked contract representative; leaving later preserves access, joining or linking an account later does not grant it. Legacy invoices and pending invoices have no snapshot; only their owning landlord can read context. A captured empty snapshot differs from an unavailable snapshot (tenantSnapshotAvailable). This GET checks permissions only and never changes an invoice or records money. It returns the actual pending/issued/paid/void status for Payment to enforce business rules: pending/void cannot create QR or record ordinary collections; paid cannot create QR or record a new ordinary collection and must not be mapped back to issued or used to synthesize a receipt/ledger. Even issued requires Payment ledger checks and its other business conditions. Tenancy does not compute collectedAmount or remainingAmount.",
         "security": [
           {
             "ServiceTokenAuth": []
@@ -21207,6 +21207,7 @@
           {
             "in": "query",
             "name": "actorId",
+            "description": "User identity derived by Payment from its authenticated session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -21229,56 +21230,51 @@
         ],
         "responses": {
           "200": {
-            "description": "Authorized immutable invoice context.",
+            "description": "Authorized invoice context; success envelope matches other Tenancy internal endpoints.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "invoiceId",
-                    "totalAmount",
-                    "invoiceStatus",
-                    "landlordId",
-                    "tenantIds"
-                  ],
-                  "properties": {
-                    "invoiceId": {
-                      "type": "string",
-                      "format": "uuid"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessSingleWrapper"
                     },
-                    "totalAmount": {
-                      "type": "string",
-                      "pattern": "^[0-9]+$"
-                    },
-                    "invoiceStatus": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "issued",
-                        "void"
-                      ]
-                    },
-                    "landlordId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "tenantIds": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "format": "uuid"
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SUCCESS"
+                          ]
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/InvoicePaymentContextResponseDto"
+                        }
                       }
                     }
-                  }
+                  ]
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid invoiceId path parameter (BAD_REQUEST)."
+          },
           "401": {
-            "description": "Invalid service token"
+            "description": "Missing or invalid service token (UNAUTHORIZED)."
           },
           "404": {
-            "description": "INVOICE_NOT_FOUND or actor has no visibility"
+            "description": "Invoice missing or actor unauthorized (INVOICE_NOT_FOUND); no invoice data is returned."
+          },
+          "422": {
+            "description": "Missing or invalid actorId/action query, or unexpected query fields, following Tenancy DTO validation conventions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidationWrapper"
+                }
+              }
+            }
           }
         }
       }
@@ -34481,6 +34477,57 @@
           "voidReason"
         ]
       },
+      "InvoicePaymentContextResponseDto": {
+        "title": "InvoicePaymentContextResponseDto",
+        "type": "object",
+        "x-apidog-folder": "Payment/Response",
+        "required": [
+          "invoiceId",
+          "totalAmount",
+          "invoiceStatus",
+          "landlordId",
+          "tenantIds",
+          "tenantSnapshotAvailable"
+        ],
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "totalAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Authoritative integer VND amount as a decimal string; consumers must preserve precision."
+          },
+          "invoiceStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "issued",
+              "paid",
+              "void"
+            ],
+            "description": "Actual Tenancy status. Authorization alone does not permit a QR or a new collection."
+          },
+          "landlordId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Linked eligible tenant UUIDs captured at issuance, excluding the landlord; empty when the snapshot is unavailable."
+          },
+          "tenantSnapshotAvailable": {
+            "type": "boolean",
+            "description": "False for legacy or unissued invoices with a null snapshot. True includes a captured empty tenantIds array. No backfill from current contract membership."
+          }
+        }
+      },
       "PaymentCreateIntentRequestDto": {
         "type": "object",
         "x-apidog-folder": "Payment/Request",
@@ -41088,6 +41135,55 @@
         "required": [
           "id",
           "platform"
+        ]
+      },
+      "SuccessSingleWrapper": {
+        "type": "object",
+        "x-apidog-folder": "Common/Wrapper",
+        "title": "SuccessSingleWrapper",
+        "description": "Envelope phản hồi chuẩn cho kết quả trả về một đối tượng đơn lẻ",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code",
+            "example": 200
+          },
+          "code": {
+            "type": "string",
+            "description": "Mã thành công nghiệp vụ ổn định (in hoa, SNAKE_CASE)",
+            "example": "RESOURCE_FETCHED"
+          },
+          "data": {
+            "type": "object",
+            "description": "Dữ liệu chi tiết của đối tượng"
+          }
+        },
+        "required": [
+          "statusCode",
+          "code",
+          "data"
+        ]
+      },
+      "ErrorValidationWrapper": {
+        "type": "object",
+        "x-apidog-folder": "Common/Wrapper",
+        "title": "ErrorValidationWrapper",
+        "description": "Envelope phản hồi chuẩn cho lỗi validation (HTTP 422)",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code",
+            "example": 422
+          },
+          "code": {
+            "type": "string",
+            "description": "Mã lỗi validation cố định",
+            "example": "VALIDATION_FAILED"
+          }
+        },
+        "required": [
+          "statusCode",
+          "code"
         ]
       },
       "PagingMeta": {
