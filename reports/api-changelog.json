@@ -86099,6 +86099,552 @@
           }
         }
       }
+    },
+    {
+      "id": "06507a258a654518b7c005fee8ba4de10b7bd530e73578f96ba475d1bd913da5",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "e24a4fb93914c13973cde7124d6991600809255659a93e8df333d487ae367e39",
+      "headHash": "568c1564ceaceab39249e99d04ed0b3cb264b765b246c107a6904107d2980d3f",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-01T06:59:35.531Z",
+      "committedAt": "2026-12-01T13:59:14+07:00",
+      "baseCommit": "07bb1b5fe2e9c0b91b8d0e1f74748fa27b0257e9",
+      "headCommit": "b49e97bb596be0a8f08411ebf71f983f2f13de19",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/90",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/b49e97bb596be0a8f08411ebf71f983f2f13de19",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `invoiceId` from the response with the `200` status",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "57d4184e0902",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `invoiceStatus` from the response with the `200` status",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "3e05f7d459ae",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `landlordId` from the response with the `200` status",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "f44ae58936da",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `tenantIds` from the response with the `200` status",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "5b8eb2f8dd37",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `totalAmount` from the response with the `200` status",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "37a613d8b3d0",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `400`",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "014927c58c2a",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `422`",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "286bedf5c28f",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `code` to the response with the `200` status",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "e07712413342",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới code; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data` to the response with the `200` status",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "5c67a4315249",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `statusCode` to the response with the `200` status",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInternalPaymentInvoiceContext",
+          "path": "/internal/payment/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "c26c5cb79ea7",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới statusCode; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/components/schemas/InvoicePaymentContextResponseDto",
+          "before": null,
+          "after": {
+            "$ref": "#/components/schemas/invoice-payment-context-response-dto"
+          }
+        },
+        {
+          "pointer": "/components/schemas/error-validation",
+          "before": null,
+          "after": {
+            "type": "object",
+            "x-apidog-folder": "Common/Wrapper",
+            "title": "ErrorValidationWrapper",
+            "description": "Envelope phản hồi chuẩn cho lỗi validation (HTTP 422)",
+            "properties": {
+              "statusCode": {
+                "type": "integer",
+                "description": "HTTP status code",
+                "example": 422
+              },
+              "code": {
+                "type": "string",
+                "description": "Mã lỗi validation cố định",
+                "example": "VALIDATION_FAILED"
+              }
+            },
+            "required": [
+              "statusCode",
+              "code"
+            ]
+          }
+        },
+        {
+          "pointer": "/components/schemas/invoice-payment-context-response-dto",
+          "before": null,
+          "after": {
+            "title": "InvoicePaymentContextResponseDto",
+            "type": "object",
+            "x-apidog-folder": "Payment/Response",
+            "required": [
+              "invoiceId",
+              "totalAmount",
+              "invoiceStatus",
+              "landlordId",
+              "tenantIds",
+              "tenantSnapshotAvailable"
+            ],
+            "properties": {
+              "invoiceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "totalAmount": {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "Authoritative integer VND amount as a decimal string; consumers must preserve precision."
+              },
+              "invoiceStatus": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "issued",
+                  "paid",
+                  "void"
+                ],
+                "description": "Actual Tenancy status. Authorization alone does not permit a QR or a new collection."
+              },
+              "landlordId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tenantIds": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Linked eligible tenant UUIDs captured at issuance, excluding the landlord; empty when the snapshot is unavailable."
+              },
+              "tenantSnapshotAvailable": {
+                "type": "boolean",
+                "description": "False for legacy or unissued invoices with a null snapshot. True includes a captured empty tenantIds array. No backfill from current contract membership."
+              }
+            }
+          }
+        },
+        {
+          "pointer": "/components/schemas/success-single",
+          "before": null,
+          "after": {
+            "type": "object",
+            "x-apidog-folder": "Common/Wrapper",
+            "title": "SuccessSingleWrapper",
+            "description": "Envelope phản hồi chuẩn cho kết quả trả về một đối tượng đơn lẻ",
+            "properties": {
+              "statusCode": {
+                "type": "integer",
+                "description": "HTTP status code",
+                "example": 200
+              },
+              "code": {
+                "type": "string",
+                "description": "Mã thành công nghiệp vụ ổn định (in hoa, SNAKE_CASE)",
+                "example": "RESOURCE_FETCHED"
+              },
+              "data": {
+                "type": "object",
+                "description": "Dữ liệu chi tiết của đối tượng"
+              }
+            },
+            "required": [
+              "statusCode",
+              "code",
+              "data"
+            ]
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/description",
+          "before": "Service-to-service only. Payment supplies actor identity and intended action; Tenancy verifies invoice visibility or ownership. Payment never trusts invoice amount or landlord ID from the Web request.",
+          "after": "Service-to-service only, authenticated with x-service-token; no user JWT is required here. Payment MUST derive actorId from the authenticated user session and supply the intended action. It MUST NOT accept an arbitrary actorId, totalAmount or landlordId from a Web body. The service token authenticates the calling service, not the actor. Tenancy authorizes the owning landlord for read/create_qr/write and tenants captured at invoice issuance for read/create_qr only. Missing invoices and unauthorized actors both return 404. Tenant access uses the immutable issuance snapshot, including an eligible linked contract representative; leaving later preserves access, joining or linking an account later does not grant it. Legacy invoices and pending invoices have no snapshot; only their owning landlord can read context. A captured empty snapshot differs from an unavailable snapshot (tenantSnapshotAvailable). This GET checks permissions only and never changes an invoice or records money. It returns the actual pending/issued/paid/void status for Payment to enforce business rules: pending/void cannot create QR or record ordinary collections; paid cannot create QR or record a new ordinary collection and must not be mapped back to issued or used to synthesize a receipt/ledger. Even issued requires Payment ledger checks and its other business conditions. Tenancy does not compute collectedAmount or remainingAmount."
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/parameters",
+          "before": [
+            {
+              "in": "path",
+              "name": "invoiceId",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            {
+              "in": "query",
+              "name": "actorId",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            {
+              "in": "query",
+              "name": "action",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "create_qr",
+                  "write"
+                ]
+              }
+            }
+          ],
+          "after": [
+            {
+              "in": "path",
+              "name": "invoiceId",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            {
+              "in": "query",
+              "name": "actorId",
+              "description": "User identity derived by Payment from its authenticated session.",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            {
+              "in": "query",
+              "name": "action",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "create_qr",
+                  "write"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/200/content/application~1json/schema/allOf",
+          "before": null,
+          "after": [
+            {
+              "$ref": "#/components/schemas/success-single"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "SUCCESS"
+                  ]
+                },
+                "data": {
+                  "$ref": "#/components/schemas/invoice-payment-context-response-dto"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/200/content/application~1json/schema/properties",
+          "before": {
+            "invoiceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "totalAmount": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            "invoiceStatus": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "issued",
+                "void"
+              ]
+            },
+            "landlordId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "tenantIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/200/content/application~1json/schema/required",
+          "before": [
+            "invoiceId",
+            "totalAmount",
+            "invoiceStatus",
+            "landlordId",
+            "tenantIds"
+          ],
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/200/content/application~1json/schema/type",
+          "before": "object",
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/200/description",
+          "before": "Authorized immutable invoice context.",
+          "after": "Authorized invoice context; success envelope matches other Tenancy internal endpoints."
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/400",
+          "before": null,
+          "after": {
+            "description": "Invalid invoiceId path parameter (BAD_REQUEST)."
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/401/description",
+          "before": "Invalid service token",
+          "after": "Missing or invalid service token (UNAUTHORIZED)."
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/404/description",
+          "before": "INVOICE_NOT_FOUND or actor has no visibility",
+          "after": "Invoice missing or actor unauthorized (INVOICE_NOT_FOUND); no invoice data is returned."
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/responses/422",
+          "before": null,
+          "after": {
+            "description": "Missing or invalid actorId/action query, or unexpected query fields, following Tenancy DTO validation conventions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error-validation"
+                }
+              }
+            }
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payment~1invoices~1{invoiceId}/get/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/internal/payment/invoices/{invoiceId}": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    },
+                    "responses": {
+                      "added": [
+                        "422",
+                        "400"
+                      ],
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "required": {
+                                    "added": [
+                                      "statusCode",
+                                      "code",
+                                      "data"
+                                    ],
+                                    "deleted": [
+                                      "invoiceId",
+                                      "totalAmount",
+                                      "invoiceStatus",
+                                      "landlordId",
+                                      "tenantIds"
+                                    ]
+                                  },
+                                  "properties": {
+                                    "added": [
+                                      "data",
+                                      "statusCode",
+                                      "code"
+                                    ],
+                                    "deleted": [
+                                      "totalAmount",
+                                      "invoiceId",
+                                      "invoiceStatus",
+                                      "landlordId",
+                                      "tenantIds"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "added": [
+              "success-single",
+              "invoice-payment-context-response-dto",
+              "error-validation",
+              "InvoicePaymentContextResponseDto"
+            ]
+          }
+        }
+      }
     }
   ]
 }
