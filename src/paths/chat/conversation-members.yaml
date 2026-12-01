@@ -11,6 +11,8 @@ get:
   x-apidog-status: released
   summary: Xem thành viên hội thoại
   description: |-
+    Members include current `isLocked` from the Community user lock projection (P13-06), independent of membership `status`. Lock/unlock updates are signaled silently via `conversation:member-lock-updated`; refetch this resource on the signal and reconnect. Authorization retains the JWT delay of up to 15 minutes.
+
     **Sequence diagram**
     
     ```mermaid

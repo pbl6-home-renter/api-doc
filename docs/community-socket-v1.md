@@ -37,6 +37,7 @@ socket.on('session:ready', () => {
 |---|---|---|
 | `message:created` | `{ id, conversationId, senderUserId, senderName, senderType, sequence, clientMessageId, type, content, mediaId, payload, replyTo, createdAt }` | Mọi session đã join conversation; `senderUserId=null` và `senderType=system` cho system message. Shape tương ứng với message REST. `replyTo` (Chat v2) là `MessageReplyReference` hoặc `null`; reference có `sequence` để mở tin gốc từ lịch sử, `null` khi tin gốc không khả dụng. System message luôn `null`. |
 | `conversation:read-updated` | `{ conversationId, unreadCount, lastReadSequence }` | Mọi session của user vừa mark-read. |
+| `conversation:member-lock-updated` | `{ conversationId, userId }` | Sessions already joined to that conversation. Silent invalidation after a lock/unlock projection transaction commits: refetch conversation detail/members and render current `isLocked`. No toast, push, inbox notification or system message. No lock reason is exposed. It does not revoke a session or alter membership. |
 | `conversation:member-read` | `{ conversationId, userId, lastReadSequence }` | Chat v2. Mọi session đã join conversation (kể cả người đọc). Chi tiết ở [Đã xem](#đã-xem-chat-v2). |
 | `conversation:typing` | `{ conversationId, userId, isTyping }` | Chat v2. Các socket **khác** trong room conversation (tab khác của chính user vẫn nhận; FE bỏ qua `userId` của mình). |
 | `conversation:access-revoked` | `{ conversationId }` | Mọi session của user vừa leave/bị kick; server cũng loại các session khỏi room. |
@@ -108,3 +109,11 @@ socket.on('conversation:typing', ({ conversationId, userId, isTyping }) => { /* 
 Socket là kênh tín hiệu, không bảo đảm client nhận đủ mọi event. Sau `connect` hoặc `reconnect`, client tải các message còn thiếu bằng REST cursor; `sequence` xác định thứ tự trong một conversation. Nếu nhận lại một message sau REST sync, client khử trùng bằng `id`. Trạng thái unread lấy từ REST conversation list/detail và `GET /conversations/unread-summary`, đồng bộ qua `conversation:read-updated` khi có mark-read. `unreadCount` trong `conversation:read-updated` dùng cùng quy tắc unread với REST: chỉ đếm `text`/`image`/`bot` của người khác, không đếm `system`, read-only chỉ tới `leftSequence`.
 
 Lát cắt đầu chạy một Community instance. Khi chạy nhiều instance cần Socket.IO adapter dùng chung (ví dụ Redis) để room, revoke và fan-out hoạt động xuyên instance.
+
+## Account lock labels (P13-06)
+
+Community consumes `user.locked` and `user.unlocked` from Identity via the configured events exchange and queue `community.chat-user-lock`. Inbox deduplication and the user lock projection commit together. Stale events cannot replace newer state (ordered by envelope `occurredAt`, then event ID). Read APIs return `members[].isLocked` for current state, including historical senders; `status=active/read_only` keeps its existing meaning. Missing projection rows default to false until deployment backfill completes; system participants always return false.
+
+The Socket signal is best effort and contains no state to apply optimistically. Clients refetch detail on the signal and on reconnect; REST repairs missed signals. An unlocked account loses its label after projection processing and refetch. This feature preserves JWT-based blocking with a delay of up to 15 minutes for previously issued active tokens, and never disconnects or revokes a session on the projection signal.
+
+Deploy the migration and consumer, run `npm run chat:backfill-locks` in Community before opening client traffic, then reconnect clients. The maintenance command loads missing member users via authenticated `GET /internal/users?ids=...` batches (Identity status), fails on missing/invalid snapshots, and can be rerun. It inserts only absent projections, leaving event-derived state intact. See Community `docs/p13-06-rollout.md` for concurrency and rollback details.

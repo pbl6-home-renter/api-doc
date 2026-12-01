@@ -8,6 +8,8 @@ get:
     - BearerAuth: []
   summary: Get conversation details
   description: |-
+    Members include current `isLocked` from the Community user lock projection (P13-06), independent of membership `status`. Lock/unlock updates are signaled silently via `conversation:member-lock-updated`; refetch this resource on the signal and reconnect. Authorization retains the JWT delay of up to 15 minutes.
+
     **Sequence diagram**
     
     ```mermaid
@@ -80,6 +82,7 @@ get:
               - conversationId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
                 userId: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
                 displayName: Bảo Dương
+                isLocked: false
                 participantType: user
                 role: admin
                 status: active

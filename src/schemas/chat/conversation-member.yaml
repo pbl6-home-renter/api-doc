@@ -25,6 +25,10 @@ allOf:
         type: string
         nullable: true
         description: URL công khai avatar hiện tại của user (lấy từ Identity lúc đọc, không snapshot); `null` nếu chưa có avatar, là participant hệ thống hoặc Identity không phản hồi (best effort).
+      isLocked:
+        type: boolean
+        description: Current account lock state from the Community projection. Independent of membership status; false for system participants. Display only; JWT authorization retains its existing delay of up to 15 minutes.
+        example: false
       participantType:
         type: string
         enum: [user, system]
@@ -59,6 +63,7 @@ allOf:
     required:
       - conversationId
       - displayName
+      - isLocked
       - participantType
       - role
       - status
