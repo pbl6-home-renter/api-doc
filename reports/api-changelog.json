@@ -85478,6 +85478,627 @@
           }
         }
       }
+    },
+    {
+      "id": "70e77985b248255dc5ad1b9656a66bb850ddbee7e65700102487ec2638ede147",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "2c4dec4f3edde7b871921117b571b7e885f3ec6af1482b12d0995a43c832387c",
+      "headHash": "e24a4fb93914c13973cde7124d6991600809255659a93e8df333d487ae367e39",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-01T06:57:28.244Z",
+      "committedAt": "2026-12-01T13:57:10+07:00",
+      "baseCommit": "bad02e27a5c4459441a80dc934b795a80fd77b41",
+      "headCommit": "cd01d5306f9d10df10ffd959ae02f965f850f5d5",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/89",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/cd01d5306f9d10df10ffd959ae02f965f850f5d5",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-property-min-length-decreased",
+          "text": "the `data/payoutAccount/bankCode` response property's minLength was decreased from `4` to `2` for the response status `200`",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "347ae7477006",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "response-property-min-length-decreased",
+          "text": "the `data/payoutAccount/bankCode` response property's minLength was decreased from `4` to `2` for the response status `200`",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getUserById",
+          "path": "/users/{userId}",
+          "section": "paths",
+          "fingerprint": "3bd1765bee03",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        },
+        {
+          "id": "request-property-min-length-decreased",
+          "text": "the `payoutAccount/bankCode` request property's minLength was decreased from `4` to `2`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "d5747181c27b",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-property-max-length-set",
+          "text": "the `data/payoutAccount/bankCode` response property's maxLength was set to `20` for the response status `200`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "37d94059ed5e",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-property-min-length-set",
+          "text": "the `data/payoutAccount/bankCode` response property's minLength was set to `2` for the response status `200`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "f8c129bdb228",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/components/schemas/current-user-response-dto/properties/payoutAccount/properties/bankCode/description",
+          "before": "Thông tin bank code của tài nguyên trong ngữ cảnh DTO.",
+          "after": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số."
+        },
+        {
+          "pointer": "/components/schemas/current-user-response-dto/properties/payoutAccount/properties/bankCode/example",
+          "before": "970415",
+          "after": "MB"
+        },
+        {
+          "pointer": "/components/schemas/current-user-response-dto/properties/payoutAccount/properties/bankCode/minLength",
+          "before": 4,
+          "after": 2
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-request-dto/properties/payoutAccount/example/bankCode",
+          "before": "970415",
+          "after": "MB"
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-request-dto/properties/payoutAccount/properties/bankCode/description",
+          "before": "Mã ngân hàng nhận tiền.",
+          "after": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số."
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-request-dto/properties/payoutAccount/properties/bankCode/example",
+          "before": "970415",
+          "after": "MB"
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-request-dto/properties/payoutAccount/properties/bankCode/minLength",
+          "before": 4,
+          "after": 2
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-response-dto/properties/payoutAccount/example/bankCode",
+          "before": "970415",
+          "after": "MB"
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/description",
+          "before": "Thông tin bank code của tài nguyên trong ngữ cảnh DTO.",
+          "after": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số."
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/example",
+          "before": "970415",
+          "after": "MB"
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/maxLength",
+          "before": null,
+          "after": 20
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/minLength",
+          "before": null,
+          "after": 2
+        },
+        {
+          "pointer": "/components/schemas/landlord-profile/allOf",
+          "before": [
+            {
+              "$ref": "#/components/schemas/base-entity"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "ID người dùng chủ nhà",
+                  "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                },
+                "bankCode": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 4,
+                  "maxLength": 20,
+                  "description": "Mã ngân hàng theo danh mục VietQR (vd 970436)",
+                  "example": "970436"
+                },
+                "accountNumber": {
+                  "type": "string",
+                  "nullable": true,
+                  "pattern": "^[0-9]{6,20}$",
+                  "description": "Số tài khoản nhận tiền (sandbox/thật)",
+                  "example": "1234567890"
+                },
+                "accountName": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 1,
+                  "maxLength": 254,
+                  "description": "Tên chủ tài khoản viết không dấu",
+                  "example": "LEVANAN"
+                }
+              },
+              "required": [
+                "userId"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "$ref": "#/components/schemas/base-entity"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "ID người dùng chủ nhà",
+                  "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                },
+                "bankCode": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 2,
+                  "maxLength": 20,
+                  "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                  "example": "MB"
+                },
+                "accountNumber": {
+                  "type": "string",
+                  "nullable": true,
+                  "pattern": "^[0-9]{6,20}$",
+                  "description": "Số tài khoản nhận tiền (sandbox/thật)",
+                  "example": "1234567890"
+                },
+                "accountName": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 1,
+                  "maxLength": 254,
+                  "description": "Tên chủ tài khoản viết không dấu",
+                  "example": "LEVANAN"
+                }
+              },
+              "required": [
+                "userId"
+              ]
+            }
+          ]
+        },
+        {
+          "pointer": "/components/schemas/landlord-profile/description",
+          "before": "Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin nhận tiền VietQR",
+          "after": "Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin tài khoản nhận tiền"
+        },
+        {
+          "pointer": "/components/schemas/user-detail-response-dto/properties/payoutAccount/properties/bankCode/description",
+          "before": "Thông tin bank code của tài nguyên trong ngữ cảnh DTO.",
+          "after": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số."
+        },
+        {
+          "pointer": "/components/schemas/user-detail-response-dto/properties/payoutAccount/properties/bankCode/example",
+          "before": "970415",
+          "after": "MB"
+        },
+        {
+          "pointer": "/components/schemas/user-detail-response-dto/properties/payoutAccount/properties/bankCode/minLength",
+          "before": 4,
+          "after": 2
+        },
+        {
+          "pointer": "/paths/~1me/patch/requestBody/content/application~1json/example/payoutAccount",
+          "before": null,
+          "after": {
+            "bankCode": "MB",
+            "accountNumber": "102876543210",
+            "accountName": "LE VAN AN"
+          }
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/200/content/application~1json/example/data/payoutAccount/bankCode",
+          "before": "970415",
+          "after": "MB"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/me": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "properties": {
+                                          "modified": {
+                                            "payoutAccount": {
+                                              "properties": {
+                                                "modified": {
+                                                  "bankCode": {
+                                                    "minLength": {
+                                                      "from": 4,
+                                                      "to": 2
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "PATCH": {
+                    "requestBody": {
+                      "content": {
+                        "modified": {
+                          "application/json": {
+                            "schema": {
+                              "properties": {
+                                "modified": {
+                                  "payoutAccount": {
+                                    "properties": {
+                                      "modified": {
+                                        "bankCode": {
+                                          "minLength": {
+                                            "from": 4,
+                                            "to": 2
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "properties": {
+                                          "modified": {
+                                            "payoutAccount": {
+                                              "properties": {
+                                                "modified": {
+                                                  "bankCode": {
+                                                    "minLength": {
+                                                      "from": 0,
+                                                      "to": 2
+                                                    },
+                                                    "maxLength": {
+                                                      "from": null,
+                                                      "to": 20
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/users/{userId}": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "properties": {
+                                          "modified": {
+                                            "payoutAccount": {
+                                              "properties": {
+                                                "modified": {
+                                                  "bankCode": {
+                                                    "minLength": {
+                                                      "from": 4,
+                                                      "to": 2
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "modified": {
+              "LandlordProfile": {
+                "properties": {
+                  "modified": {
+                    "bankCode": {
+                      "minLength": {
+                        "from": 4,
+                        "to": 2
+                      }
+                    }
+                  }
+                }
+              },
+              "UserCurrentResponseDto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 4,
+                              "to": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "UserCurrentUpdateRequestDto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 4,
+                              "to": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "UserCurrentUpdateResponseDto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 0,
+                              "to": 2
+                            },
+                            "maxLength": {
+                              "from": null,
+                              "to": 20
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "UserDetailResponseDto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 4,
+                              "to": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "current-user-response-dto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 4,
+                              "to": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "current-user-update-request-dto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 4,
+                              "to": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "current-user-update-response-dto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 0,
+                              "to": 2
+                            },
+                            "maxLength": {
+                              "from": null,
+                              "to": 20
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "landlord-profile": {
+                "properties": {
+                  "modified": {
+                    "bankCode": {
+                      "minLength": {
+                        "from": 4,
+                        "to": 2
+                      }
+                    }
+                  }
+                }
+              },
+              "user-detail-response-dto": {
+                "properties": {
+                  "modified": {
+                    "payoutAccount": {
+                      "properties": {
+                        "modified": {
+                          "bankCode": {
+                            "minLength": {
+                              "from": 4,
+                              "to": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

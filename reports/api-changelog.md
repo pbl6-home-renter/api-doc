@@ -5,11 +5,58 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **67**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **68**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `70e77985b248255dc5ad1b9656a66bb850ddbee7e65700102487ec2638ede147`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-01T06:57:28.244Z; commit time: 2026-12-01T13:57:10+07:00
+- Commit nền: bad02e27a5c4459441a80dc934b795a80fd77b41
+- Commit đích/bối cảnh: [cd01d5306f9d10df10ffd959ae02f965f850f5d5](https://github.com/pbl6-home-renter/api-doc/commit/cd01d5306f9d10df10ffd959ae02f965f850f5d5)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/89](https://github.com/pbl6-home-renter/api-doc/pull/89)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | GET /me | the `data/payoutAccount/bankCode` response property's minLength was decreased from `4` to `2` for the response status `200` (`response-property-min-length-decreased`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | GET /users/{userId} | the `data/payoutAccount/bankCode` response property's minLength was decreased from `4` to `2` for the response status `200` (`response-property-min-length-decreased`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+| NON_BREAKING | PATCH /me | the `payoutAccount/bankCode` request property's minLength was decreased from `4` to `2` (`request-property-min-length-decreased`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | PATCH /me | the `data/payoutAccount/bankCode` response property's maxLength was set to `20` for the response status `200` (`response-property-max-length-set`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | PATCH /me | the `data/payoutAccount/bankCode` response property's minLength was set to `2` for the response status `200` (`response-property-min-length-set`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/components/schemas/current-user-response-dto/properties/payoutAccount/properties/bankCode/description` | "Thông tin bank code của tài nguyên trong ngữ cảnh DTO." | "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số." |
+| `/components/schemas/current-user-response-dto/properties/payoutAccount/properties/bankCode/example` | "970415" | "MB" |
+| `/components/schemas/current-user-response-dto/properties/payoutAccount/properties/bankCode/minLength` | 4 | 2 |
+| `/components/schemas/current-user-update-request-dto/properties/payoutAccount/example/bankCode` | "970415" | "MB" |
+| `/components/schemas/current-user-update-request-dto/properties/payoutAccount/properties/bankCode/description` | "Mã ngân hàng nhận tiền." | "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số." |
+| `/components/schemas/current-user-update-request-dto/properties/payoutAccount/properties/bankCode/example` | "970415" | "MB" |
+| `/components/schemas/current-user-update-request-dto/properties/payoutAccount/properties/bankCode/minLength` | 4 | 2 |
+| `/components/schemas/current-user-update-response-dto/properties/payoutAccount/example/bankCode` | "970415" | "MB" |
+| `/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/description` | "Thông tin bank code của tài nguyên trong ngữ cảnh DTO." | "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số." |
+| `/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/example` | "970415" | "MB" |
+| `/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/maxLength` | null | 20 |
+| `/components/schemas/current-user-update-response-dto/properties/payoutAccount/properties/bankCode/minLength` | null | 2 |
+| `/components/schemas/landlord-profile/allOf` | [{"$ref":"#/components/schemas/base-entity"},{"type":"object","properties":{"userId":{"type":"string","format":"uuid","description":"ID người dùng chủ nhà","example":"3fa85f64-5717-4562-b3fc-2c963f66afa6"},"bankCode":{"type":"string","nullable":true,"minLength":4,"maxLength":20,"description":"Mã ngân hàng theo danh mục VietQR (vd 970436)","example":"970436"},"accountNumber":{"type":"string","nullable":true,"pattern":"^[0-9]{6,20}$","description":"Số tài khoản nhận tiền (sandbox/thật)","example":"1234567890"},"accountName":{"type":"string","nullable":true,"minLength":1,"maxLength":254,"description":"Tên chủ tài khoản viết không dấu","example":"LEVANAN"}},"required":["userId"]}] | [{"$ref":"#/components/schemas/base-entity"},{"type":"object","properties":{"userId":{"type":"string","format":"uuid","description":"ID người dùng chủ nhà","example":"3fa85f64-5717-4562-b3fc-2c963f66afa6"},"bankCode":{"type":"string","nullable":true,"minLength":2,"maxLength":20,"description":"Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.","example":"MB"},"accountNumber":{"type":"string","nullable":true,"pattern":"^[0-9]{6,20}$","description":"Số tài khoản nhận tiền (sandbox/thật)","example":"1234567890"},"accountName":{"type":"string","nullable":true,"minLength":1,"maxLength":254,"description":"Tên chủ tài khoản viết không dấu","example":"LEVANAN"}},"required":["userId"]}] |
+| `/components/schemas/landlord-profile/description` | "Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin nhận tiền VietQR" | "Hồ sơ chủ nhà (1-1 với User role landlord), chứa thông tin tài khoản nhận tiền" |
+| `/components/schemas/user-detail-response-dto/properties/payoutAccount/properties/bankCode/description` | "Thông tin bank code của tài nguyên trong ngữ cảnh DTO." | "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số." |
+| `/components/schemas/user-detail-response-dto/properties/payoutAccount/properties/bankCode/example` | "970415" | "MB" |
+| `/components/schemas/user-detail-response-dto/properties/payoutAccount/properties/bankCode/minLength` | 4 | 2 |
+| `/paths/~1me/patch/requestBody/content/application~1json/example/payoutAccount` | null | {"bankCode":"MB","accountNumber":"102876543210","accountName":"LE VAN AN"} |
+| `/paths/~1me/patch/responses/200/content/application~1json/example/data/payoutAccount/bankCode` | "970415" | "MB" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 
