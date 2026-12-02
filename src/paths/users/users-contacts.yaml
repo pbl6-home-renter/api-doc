@@ -1,0 +1,177 @@
+get:
+  tags:
+  - User
+  x-apidog-folder: User
+  x-apidog-status: released
+  operationId: getUsersContacts
+  security:
+  - BearerAuth: []
+  summary: List chat contacts
+  description: |-
+    - Bearer auth; chỉ landlord/tenant active. Admin: 403 FORBIDDEN; locked: 403 ACCOUNT_LOCKED (cùng guard và độ trễ JWT như directory).
+    - Luôn loại caller, user deleted, inactive và admin. Item chỉ có id, name, avatarUrl; không tiết lộ email hoặc quan hệ.
+    - Không có q hoặc q rỗng sau NFC/trim: chỉ người có quan hệ. Có q: tìm tên hoặc email trên toàn hệ thống (khớp một phần, không phân biệt hoa/thường và dấu tiếng Việt); người liên quan đứng trước.
+    - Quan hệ gồm lịch sử direct/group chat (cả read_only), thuê active cùng tòa/phòng và chủ trọ, tenant của landlord, và match request accepted. Chỉ dùng userId đã liên kết, không dùng ID hồ sơ. Theo P13-D105, không loại hợp đồng active chỉ vì quá endDate.
+    - Khử trùng ID; lọc và ưu tiên tại DB trước đếm/phân trang. Thứ tự: liên quan trước, name ASC, id ASC. %, _ và backslash trong q là ký tự thường.
+    - Identity gọi hai bulk internal GET bảo vệ bằng X-Service-Token; không cắt ID theo một trang. Peer lỗi thì fail closed theo SERVICE_UNAVAILABLE (503) hoặc mã/status lỗi peer; không trả directory/tập rỗng thay thế.
+
+    **Sequence diagram**
+
+    ```mermaid
+    sequenceDiagram
+        actor Client
+        participant GW as API Gateway
+        participant ID as Identity-Service
+        participant C as community-service
+        participant T as Tenancy-Service
+        participant DB as Identity DB
+        Client->>GW: GET /api/v1/users/contacts?q=&pageNo=1&pageSize=20
+        GW->>ID: Proxy bearer request
+        ID->>ID: JWT, roles, active guard + DTO validation
+        par Bulk relationship IDs
+            ID->>C: GET /internal/chat-contacts/users/:userId (X-Service-Token)
+            C-->>ID: All historical chat peer userIds
+        and
+            ID->>T: GET /internal/chat-contacts/users/:userId (X-Service-Token)
+            T-->>ID: All active tenancy + accepted match userIds
+        end
+        ID->>ID: Union IDs, remove caller
+        ID->>DB: Filter active users; optional name/email; relation rank, name, id; paginate
+        DB-->>ID: Page + totalItems
+        ID->>ID: Batch avatar lookup for page
+        ID-->>GW: 200 USER_CONTACTS_FETCHED + data + pagination
+        GW-->>Client: Response
+    ```
+  parameters:
+  - name: q
+    in: query
+    required: false
+    description: Từ khóa tên/email tùy chọn, tối đa 100 ký tự sau NFC/trim; để trống chỉ trả người liên quan.
+    schema:
+      type: string
+      minLength: 0
+      maxLength: 100
+    example: Nguyen
+  - name: pageNo
+    in: query
+    description: Số trang offset, bắt đầu từ 1.
+    schema:
+      type: integer
+      minimum: 1
+      default: 1
+  - name: pageSize
+    in: query
+    description: Số bản ghi mỗi trang.
+    schema:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 20
+  responses:
+    '200':
+      description: 'Thành công: Contacts phân trang, ưu tiên người liên quan.'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+            - statusCode
+            - code
+            - data
+            - pagination
+            properties:
+              statusCode:
+                type: integer
+                enum:
+                - 200
+              code:
+                type: string
+                enum:
+                - USER_CONTACTS_FETCHED
+              data:
+                type: array
+                items:
+                  $ref: ../../openapi.yaml#/components/schemas/UserDirectoryResponseDto
+              pagination:
+                type: object
+                additionalProperties: false
+                required:
+                - type
+                - pageNo
+                - pageSize
+                - totalItems
+                - totalPages
+                - hasNextPage
+                - hasPreviousPage
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - offset
+                  pageNo:
+                    type: integer
+                    minimum: 1
+                  pageSize:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalItems:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+                  hasNextPage:
+                    type: boolean
+                  hasPreviousPage:
+                    type: boolean
+          example:
+            statusCode: 200
+            code: USER_CONTACTS_FETCHED
+            data:
+            - id: '3fa85f64-5717-4562-b3fc-2c963f66afa6'
+              name: Nguyễn Văn An
+              avatarUrl: 'https://media.example.com/avatars/3fa85f64.jpg'
+            pagination:
+              type: offset
+              pageNo: 1
+              pageSize: 20
+              totalItems: 1
+              totalPages: 1
+              hasNextPage: false
+              hasPreviousPage: false
+    '400':
+      $ref: ../../openapi.yaml#/components/responses/BadRequestQueryError
+    '401':
+      $ref: ../../openapi.yaml#/components/responses/UnauthorizedError
+    '403':
+      $ref: ../../openapi.yaml#/components/responses/ForbiddenError
+    '422':
+      description: 'q dài hơn 100 ký tự hoặc không phải chuỗi; pageNo/pageSize ngoài giới hạn; UNEXPECTED_FIELD khi gửi tham số query không có trong contract.'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [statusCode, code]
+            properties:
+              statusCode: { type: integer, enum: [422] }
+              code: { type: string, enum: [VALIDATION_FAILED, UNEXPECTED_FIELD] }
+          example:
+            statusCode: 422
+            code: VALIDATION_FAILED
+    '429':
+      $ref: ../../openapi.yaml#/components/responses/TooManyRequestsError
+    '503':
+      description: Auth dependency unavailable (AUTH_UNAVAILABLE) hoặc quan hệ peer unavailable (SERVICE_UNAVAILABLE).
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, code]
+            properties:
+              statusCode: { type: integer, enum: [503] }
+              code: { type: string, enum: [AUTH_UNAVAILABLE, SERVICE_UNAVAILABLE] }
+    '500':
+      $ref: ../../openapi.yaml#/components/responses/InternalServerError
