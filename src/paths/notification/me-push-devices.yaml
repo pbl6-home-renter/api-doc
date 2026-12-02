@@ -10,6 +10,30 @@ post:
     lastSeenAt, kích hoạt lại token đã thu hồi và trả cùng device ID. Token đang
     thuộc user khác được chuyển quyền sở hữu atomically; không tạo bản ghi trùng.
     
+    **FCM contract và tích hợp Android**
+
+    Backend gửi FCM HTTP v1 **data-only**, không có khối notification; `android.priority = "high"`.
+    Mọi data value là chuỗi: object/array JSON.stringify; bỏ khóa null/undefined;
+    bỏ reserved keys from/notification/message_type/collapse_key và prefix google/gcm.
+    Dữ liệu mở rộng không ghi đè notificationId/type/title/body/deepLink của inbox.
+
+    Business data phẳng: notificationId (ID inbox), type (invoice|issue|system), title, body bắt buộc;
+    messageKey từ producer hiện hành, deepLink nếu có, cùng các snapshot như issueId/invoiceId/contractId/buildingId/buildingName.
+    title/body là mã đã lưu, client dịch theo messageKey. Event cũ thiếu key chỉ warning, không sửa lịch sử.
+    Ví dụ data: `{"notificationId":"<uuid>","type":"invoice","title":"INVOICE_ISSUED_TITLE","body":"INVOICE_ISSUED_BODY","messageKey":"invoice.issued","invoiceId":"<uuid>","contractId":"<uuid>","period":"2026-12","deepLink":"/invoices/<uuid>"}`.
+
+    Chat không tạo inbox notification, không ép notificationId/messageKey nghiệp vụ.
+    Data gồm title (tên người gửi), body (preview), messageId, conversationId, senderName, preview, deepLink.
+    Ví dụ: `{"title":"An","body":"Hello","messageId":"<uuid>","conversationId":"<uuid>","senderName":"An","preview":"Hello","deepLink":"/conversations/<uuid>"}`.
+    Bot reminder thêm messageCode/messageParameters (JSON). Retry cùng clientMessageId không gửi lại push.
+
+    Client tạo local notification, dịch messageKey, dedup business theo notificationId và chat theo messageId (cả Socket/FCM),
+    mở nghiệp vụ theo key/ID/role hoặc deepLink, mở chat theo conversationId.
+    Tôn trọng category push preference, kể cả system; thiếu preference mặc định enabled. Actor không nhận push do chính mình thao tác.
+    Inbox lưu trước push; lỗi push không mất inbox. Token chỉ thu hồi với UNREGISTERED hoặc INVALID_ARGUMENT chỉ rõ message.token;
+    lỗi payload/config/network không thu hồi. Không log credentials hay token.
+    Mobile cần xóa fallback directory/contacts giả và xử lý data-only ở foreground/background; kiểm thử trên thiết bị Android thật.
+
     **Sequence diagram**
     
     ```mermaid
