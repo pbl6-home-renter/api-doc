@@ -20501,10 +20501,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "getInvoicePaymentSummary",
         "summary": "Read invoice collection summary",
-        "description": "Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount.",
+        "description": "Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount. Computed the same way for every Tenancy invoice status; clients show pending/void/legacy paid from the invoice status, not from collectionStatus. collected >= total is paid, so a 0 VND invoice reads as paid.",
         "x-error-codes": [
           "INVOICE_NOT_FOUND",
           "DEPENDENCY_UNAVAILABLE"
@@ -20664,10 +20664,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "getInvoicePaymentHistory",
         "summary": "Read receipt, adjustment, and excess refund history",
-        "description": "Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed.",
+        "description": "Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed. A receipt item's id is the receipt id, which adjustment items reference as receiptId.",
         "x-error-codes": [
           "INVALID_CURSOR",
           "INVOICE_NOT_FOUND",
@@ -20750,14 +20750,14 @@
               }
             }
           },
-          "400": {
-            "description": "INVALID_CURSOR"
-          },
           "401": {
             "$ref": "#/components/responses/UnauthorizedError"
           },
           "404": {
             "description": "INVOICE_NOT_FOUND; includes foreign invoices"
+          },
+          "422": {
+            "description": "INVALID_CURSOR (same code and status as other cursor APIs)"
           },
           "503": {
             "description": "DEPENDENCY_UNAVAILABLE"
@@ -21195,14 +21195,14 @@
               }
             }
           },
-          "400": {
-            "description": "INVALID_CURSOR"
-          },
           "401": {
             "$ref": "#/components/responses/UnauthorizedError"
           },
           "403": {
             "description": "FORBIDDEN"
+          },
+          "422": {
+            "description": "INVALID_CURSOR (same code and status as other cursor APIs)"
           }
         }
       }

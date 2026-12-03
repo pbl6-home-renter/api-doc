@@ -1,10 +1,10 @@
 get:
   tags: [Billing]
   x-apidog-folder: Payment
-  x-apidog-status: designing
+  x-apidog-status: released
   operationId: getInvoicePaymentSummary
   summary: Read invoice collection summary
-  description: Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount.
+  description: Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount. Computed the same way for every Tenancy invoice status; clients show pending/void/legacy paid from the invoice status, not from collectionStatus. collected >= total is paid, so a 0 VND invoice reads as paid.
   x-error-codes: [INVOICE_NOT_FOUND, DEPENDENCY_UNAVAILABLE]
   parameters:
     - in: path
