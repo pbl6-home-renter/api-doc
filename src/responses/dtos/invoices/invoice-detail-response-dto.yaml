@@ -20,6 +20,23 @@ properties:
   period:
     type: string
     pattern: ^\d{4}-(0[1-9]|1[0-2])$
+  rentUnitPrice:
+    type: string
+    pattern: ^(0|[1-9]\d*)(\.\d{1,4})?$
+    nullable: true
+    description: >-
+      P13-14. Contract rent price snapshotted when the invoice was generated.
+      Null on invoices generated before P13-14.
+    example: '3000000.0000'
+  rentProrateRatio:
+    type: string
+    pattern: ^\d+\.\d{6}$
+    nullable: true
+    description: >-
+      P13-14. Occupancy ratio applied to rent (same format as breakdown
+      prorateRatio); rentAmount = rentUnitPrice × rentProrateRatio. Null on
+      invoices generated before P13-14.
+    example: '0.500000'
   rentAmount: &id002
     type: string
     pattern: ^(0|[1-9]\d*)(\.\d{1,4})?$
@@ -70,6 +87,28 @@ properties:
               quantity:
                 type: string
               amount: *id002
+        previousReading:
+          type: string
+          nullable: true
+          description: >-
+            P13-14. Previous meter index (opening index for the first period)
+            of metered electricity/water lines. Null for per_head utilities,
+            other fees and invoices generated before P13-14.
+          example: '1200'
+        currentReading:
+          type: string
+          nullable: true
+          description: P13-14. Current meter index; quantity = currentReading − previousReading.
+          example: '1380'
+        evidenceMediaIds:
+          type: array
+          description: >-
+            P13-14. Meter photo media IDs of the reading used. Empty for
+            non-metered lines and legacy invoices. Readable by tenants in the
+            issued-tenant snapshot of this room/period.
+          items:
+            type: string
+            format: uuid
       required:
       - type
       - name
@@ -81,6 +120,9 @@ properties:
       - serviceEnd
       - prorateRatio
       - amount
+      - previousReading
+      - currentReading
+      - evidenceMediaIds
   otherFees:
     type: array
     items:
@@ -134,6 +176,8 @@ required:
 - tenantName
 - tenantPhone
 - period
+- rentUnitPrice
+- rentProrateRatio
 - rentAmount
 - breakdown
 - otherFees
