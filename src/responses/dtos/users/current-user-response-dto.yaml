@@ -68,38 +68,6 @@ properties:
     nullable: true
     description: URL công khai của avatar đã upload; null nếu user chưa có avatar.
 
-  payoutAccount:
-    type: object
-    nullable: true
-    description: >
-      Tài khoản nhận tiền của landlord. Tenant và admin nhận null.
-      accountNumber được mask khi trả về client.
-    properties:
-      bankCode:
-        type: string
-        description: Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.
-        minLength: 2
-        maxLength: 20
-        example: "MB"
-
-      accountNumber:
-        type: string
-        description: Số tài khoản đã được mask
-        example: "**43210"
-
-      accountName:
-        type: string
-        description: Thông tin account name của tài nguyên trong ngữ cảnh DTO.
-        minLength: 1
-        maxLength: 254
-        example: "NGUYEN VAN AN"
-
-    required:
-      - bankCode
-      - accountNumber
-      - accountName
-
-
 required:
   - id
   - name
@@ -110,4 +78,3 @@ required:
   - lockReason
   - lockedAt
   - avatarUrl
-  - payoutAccount
