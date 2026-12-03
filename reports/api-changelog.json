@@ -86941,6 +86941,201 @@
           ]
         }
       }
+    },
+    {
+      "id": "84ccefe880aec535f8f2b9d837a0cd3235bf4152315a8bdcfbf9e59444dc525b",
+      "label": "Thay đổi contract từ Git",
+      "classification": "NON_BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "8503e644caf03306adc9c3fde06e6d2502fa2ebbe0d7286e2c2687dac7e43ece",
+      "headHash": "38a45094c412e855851f8c8a1eea14c6ea20bcde1473604f20dcc3fa4fa6c204",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-03T08:18:59.696Z",
+      "committedAt": "2026-12-03T15:18:45+07:00",
+      "baseCommit": "287d4bd622e0943058d86113fbbeb6f24c6084fe",
+      "headCommit": "026f733b7ff1054f1a6d543f7e99c6d3beb930be",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/92",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/026f733b7ff1054f1a6d543f7e99c6d3beb930be",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `422`",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInvoicePaymentHistory",
+          "path": "/payments/invoices/{invoiceId}/history",
+          "section": "paths",
+          "fingerprint": "2d670e36a4c2",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-removed",
+          "text": "removed the non-success response with the status `400`",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getInvoicePaymentHistory",
+          "path": "/payments/invoices/{invoiceId}/history",
+          "section": "paths",
+          "fingerprint": "33f061d4bdbf",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `422`",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getPaymentReceiptsReview",
+          "path": "/payments/receipts/review",
+          "section": "paths",
+          "fingerprint": "16c071fd80bb",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-removed",
+          "text": "removed the non-success response with the status `400`",
+          "level": 1,
+          "operation": "GET",
+          "operationId": "getPaymentReceiptsReview",
+          "path": "/payments/receipts/review",
+          "section": "paths",
+          "fingerprint": "60dc087b5214",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1history/get/description",
+          "before": "Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed.",
+          "after": "Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed. A receipt item's id is the receipt id, which adjustment items reference as receiptId."
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1history/get/responses/400",
+          "before": {
+            "description": "INVALID_CURSOR"
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1history/get/responses/422",
+          "before": null,
+          "after": {
+            "description": "INVALID_CURSOR (same code and status as other cursor APIs)"
+          }
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1history/get/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1summary/get/description",
+          "before": "Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount.",
+          "after": "Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount. Computed the same way for every Tenancy invoice status; clients show pending/void/legacy paid from the invoice status, not from collectionStatus. collected >= total is paid, so a 0 VND invoice reads as paid."
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1summary/get/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        },
+        {
+          "pointer": "/paths/~1payments~1receipts~1review/get/responses/400",
+          "before": {
+            "description": "INVALID_CURSOR"
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1payments~1receipts~1review/get/responses/422",
+          "before": null,
+          "after": {
+            "description": "INVALID_CURSOR (same code and status as other cursor APIs)"
+          }
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/payments/invoices/{invoiceId}/history": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    },
+                    "responses": {
+                      "added": [
+                        "422"
+                      ],
+                      "deleted": [
+                        "400"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "/payments/invoices/{invoiceId}/summary": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/payments/receipts/review": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "added": [
+                        "422"
+                      ],
+                      "deleted": [
+                        "400"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

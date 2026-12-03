@@ -5,11 +5,45 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **70**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **71**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — NON_BREAKING
+
+- ID: `84ccefe880aec535f8f2b9d837a0cd3235bf4152315a8bdcfbf9e59444dc525b`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-03T08:18:59.696Z; commit time: 2026-12-03T15:18:45+07:00
+- Commit nền: 287d4bd622e0943058d86113fbbeb6f24c6084fe
+- Commit đích/bối cảnh: [026f733b7ff1054f1a6d543f7e99c6d3beb930be](https://github.com/pbl6-home-renter/api-doc/commit/026f733b7ff1054f1a6d543f7e99c6d3beb930be)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/92](https://github.com/pbl6-home-renter/api-doc/pull/92)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| NON_BREAKING | GET /payments/invoices/{invoiceId}/history | added the non-success response with the status `422` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | GET /payments/invoices/{invoiceId}/history | Bỏ response lỗi HTTP 400. (`response-non-success-status-removed`) | FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ. |
+| NON_BREAKING | GET /payments/receipts/review | added the non-success response with the status `422` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | GET /payments/receipts/review | Bỏ response lỗi HTTP 400. (`response-non-success-status-removed`) | FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1payments~1invoices~1{invoiceId}~1history/get/description` | "Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed." | "Same invoice read permissions as summary. Locked actors may read. Sort by occurredAt DESC, id DESC. Cursor is opaque; provider raw payloads are never exposed. A receipt item's id is the receipt id, which adjustment items reference as receiptId." |
+| `/paths/~1payments~1invoices~1{invoiceId}~1history/get/responses/400` | {"description":"INVALID_CURSOR"} | null |
+| `/paths/~1payments~1invoices~1{invoiceId}~1history/get/responses/422` | null | {"description":"INVALID_CURSOR (same code and status as other cursor APIs)"} |
+| `/paths/~1payments~1invoices~1{invoiceId}~1history/get/x-apidog-status` | "designing" | "released" |
+| `/paths/~1payments~1invoices~1{invoiceId}~1summary/get/description` | "Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount." | "Landlord owner or tenant allowed to view this issued invoice by Tenancy. Locked actors may read. Payment derives paid from ledger entries and Tenancy's immutable invoice total. Refund does not reduce collectedAmount. Computed the same way for every Tenancy invoice status; clients show pending/void/legacy paid from the invoice status, not from collectionStatus. collected &gt;= total is paid, so a 0 VND invoice reads as paid." |
+| `/paths/~1payments~1invoices~1{invoiceId}~1summary/get/x-apidog-status` | "designing" | "released" |
+| `/paths/~1payments~1receipts~1review/get/responses/400` | {"description":"INVALID_CURSOR"} | null |
+| `/paths/~1payments~1receipts~1review/get/responses/422` | null | {"description":"INVALID_CURSOR (same code and status as other cursor APIs)"} |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — NON_BREAKING
 
