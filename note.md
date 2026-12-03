@@ -56,14 +56,14 @@ Kết luận:
 
 - `/me` suy ra user từ authenticated actor, không cần `userId`; admin route mới nhận user cần quản trị.
 - `role` là field bất biến; status lifecycle được xử lý bằng action lock/unlock, không đưa vào PATCH update.
-- `payoutAccount` chỉ dành cho landlord; tenant/admin nhận `null`, `accountNumber` được mask khi trả về.
+- Theo P14-D112/P14-04f, hồ sơ Identity không nhận hoặc trả tài khoản nhận tiền. Web cấu hình tài khoản qua `GET/PUT /payments/receiving-account`; không giữ field legacy/deprecated trong Identity.
 - User entity có password và các field nội bộ nhưng public DTO không expose password, BaseEntity nội bộ hoặc dữ liệu không được API công bố.
-- Project clarification mới nhất: PATCH là partial update. Các DTO User cũ được giữ nguyên trong task này; việc cleanup required fields nếu cần xử lý riêng, không tự sửa ngược khi chỉ bổ sung note.
+- Quy tắc gửi field theo DTO từng endpoint: `PATCH /me` bắt buộc cả `name` và `phone`, khớp code Identity và `UserCurrentUpdateRequestDto`; không suy ra partial update chỉ từ HTTP method.
 
 ### 3. Lưu ý cần xác nhận với leader
 
 - API dùng `id` trong current/detail response nhưng action lock/unlock dùng `userId`; cần xác nhận đây là khác biệt có chủ ý hay nên chuẩn hóa trước khi freeze API.
-- `UpdateCurrentUserRequest` có nhánh landlord với `payoutAccount`, trong khi profile thường chỉ có name/phone; cần giữ rule gửi đủ ba field payoutAccount và chặn cập nhật khi còn invoice `pending` như contract hiện tại.
+- `UserCurrentUpdateRequestDto` yêu cầu `name` và `phone` cho mọi role. Trường body ngoài contract bị từ chối với `422 VALIDATION_FAILED`; không áp dụng validation hoặc điều kiện invoice cho cấu hình tài khoản nhận tại Identity.
 
 ## PushDevice
 
@@ -545,7 +545,7 @@ Kết luận: tạo `CreateBillingSettingRequest`, `UpdateBillingSettingRequest`
 ### 2. Các điểm đã chuẩn hóa
 
 - Concrete Response DTO được flatten thành một root object trực tiếp; success wrapper vẫn được giữ trong `src/responses/wrappers/` và `components.responses` vì vẫn là artifact dùng chung.
-- `UserUpdateCurrentRequestDto` được chuẩn hóa thành `UserCurrentUpdateRequestDto` với một object duy nhất gồm `name`, `phone`, `payoutAccount`; `payoutAccount` vẫn nullable theo contract.
+- `UserUpdateCurrentRequestDto` được chuẩn hóa thành `UserCurrentUpdateRequestDto`; sau P14-D112/P14-04f object chỉ còn `name`, `phone`. Cấu hình tài khoản nhận thuộc API Payment riêng.
 - `UserUpdateCurrentResponseDto` được chuẩn hóa thành `UserCurrentUpdateResponseDto`.
 - Bổ sung required root cho response envelope, description cho root/property/nested property và format phù hợp cho UUID, email, date, date-time.
 

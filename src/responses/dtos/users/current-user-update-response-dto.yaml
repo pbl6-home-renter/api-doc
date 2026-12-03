@@ -24,39 +24,7 @@ properties:
     pattern: '^0[0-9]{9}$'
     example: "0901234567"
 
-  payoutAccount:
-    type: object
-    nullable: true
-    example:
-      bankCode: 'MB'
-      accountNumber: '**43210'
-      accountName: LE VAN AN
-    properties:
-      bankCode:
-        type: string
-        minLength: 2
-        maxLength: 20
-        description: Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.
-        example: "MB"
-
-      accountNumber:
-        type: string
-        description: Số tài khoản đã được mask khi trả cho client
-        example: "**43210"
-
-      accountName:
-        type: string
-        description: Thông tin account name của tài nguyên trong ngữ cảnh DTO.
-        example: "NGUYEN VAN AN"
-
-    required:
-      - bankCode
-      - accountNumber
-      - accountName
-
-
 required:
   - id
   - name
   - phone
-  - payoutAccount

@@ -8,7 +8,6 @@ get:
   description: |-
     **Lưu ý**
     
-    - `payoutAccount.accountNumber` luôn bị che (`**xxxxx`).
     - `avatarUrl` là URL công khai của media có `ownerType = user`, `ownerId = id` hiện tại và `purpose = avatar`; trả `null` nếu chưa upload avatar.
     
     **Sequence diagram**
@@ -75,7 +74,6 @@ get:
               lockReason: null
               lockedAt: null
               avatarUrl: null
-              payoutAccount: null
     '400':
       description: Yêu cầu không hợp lệ.
       content:
@@ -195,9 +193,9 @@ patch:
   description: |-
     **Lưu ý**
     
-    - Bắt buộc gửi `name`, `phone`. `payoutAccount` là trường hồ sơ cũ; tài khoản nhận tiền SePay được cấu hình qua Payment Service.
-    - Chỉ landlord được có `payoutAccount`.
-    - `landlord.payout_account_updated` chỉ mang `userId` (không gửi số tài khoản).
+    - Bắt buộc gửi `name`, `phone`; chỉ cập nhật các trường hồ sơ do Identity sở hữu.
+    - Tài khoản nhận tiền được cấu hình riêng qua `GET/PUT /payments/receiving-account`.
+    - Trường body ngoài contract, kể cả cấu hình thanh toán cũ hoặc giá trị null, bị từ chối với `422 VALIDATION_FAILED`.
     
     **Sequence diagram**
     
@@ -234,10 +232,6 @@ patch:
         example:
           name: Lê Văn An
           phone: '0901234567'
-          payoutAccount:
-            bankCode: 'MB'
-            accountNumber: '102876543210'
-            accountName: LE VAN AN
   responses:
     '200':
       description: Profile updated
@@ -268,10 +262,6 @@ patch:
               id: '3fa85f64-5717-4562-b3fc-2c963f66afa6'
               name: Lê Văn An
               phone: '0901234567'
-              payoutAccount:
-                bankCode: 'MB'
-                accountNumber: '**43210'
-                accountName: LE VAN AN
     '400':
       description: Yêu cầu không hợp lệ.
       content:
@@ -437,20 +427,6 @@ patch:
                 - PHONE_MUST_BE_STRING
                 - PHONE_NOT_EMPTY
                 - PHONE_INVALID_FORMAT
-                - PAYOUT_ACCOUNT_MUST_BE_OBJECT
-                - BANK_CODE_REQUIRED
-                - BANK_CODE_MUST_BE_STRING
-                - BANK_CODE_NOT_EMPTY
-                - BANK_CODE_INVALID_LENGTH
-                - ACCOUNT_NUMBER_REQUIRED
-                - ACCOUNT_NUMBER_MUST_BE_STRING
-                - ACCOUNT_NUMBER_NOT_EMPTY
-                - ACCOUNT_NUMBER_INVALID_LENGTH
-                - ACCOUNT_NAME_REQUIRED
-                - ACCOUNT_NAME_MUST_BE_STRING
-                - ACCOUNT_NAME_NOT_EMPTY
-                - ACCOUNT_NAME_INVALID_LENGTH
-                - USER_UPDATE_PAYOUT_NOT_ALLOWED
                 - VALIDATION_FAILED
           examples:
             error_1:
@@ -494,76 +470,6 @@ patch:
                 statusCode: 422
                 code: PHONE_INVALID_FORMAT
             error_9:
-              summary: PAYOUT_ACCOUNT_MUST_BE_OBJECT
-              value:
-                statusCode: 422
-                code: PAYOUT_ACCOUNT_MUST_BE_OBJECT
-            error_10:
-              summary: BANK_CODE_REQUIRED
-              value:
-                statusCode: 422
-                code: BANK_CODE_REQUIRED
-            error_11:
-              summary: BANK_CODE_MUST_BE_STRING
-              value:
-                statusCode: 422
-                code: BANK_CODE_MUST_BE_STRING
-            error_12:
-              summary: BANK_CODE_NOT_EMPTY
-              value:
-                statusCode: 422
-                code: BANK_CODE_NOT_EMPTY
-            error_13:
-              summary: BANK_CODE_INVALID_LENGTH
-              value:
-                statusCode: 422
-                code: BANK_CODE_INVALID_LENGTH
-            error_14:
-              summary: ACCOUNT_NUMBER_REQUIRED
-              value:
-                statusCode: 422
-                code: ACCOUNT_NUMBER_REQUIRED
-            error_15:
-              summary: ACCOUNT_NUMBER_MUST_BE_STRING
-              value:
-                statusCode: 422
-                code: ACCOUNT_NUMBER_MUST_BE_STRING
-            error_16:
-              summary: ACCOUNT_NUMBER_NOT_EMPTY
-              value:
-                statusCode: 422
-                code: ACCOUNT_NUMBER_NOT_EMPTY
-            error_17:
-              summary: ACCOUNT_NUMBER_INVALID_LENGTH
-              value:
-                statusCode: 422
-                code: ACCOUNT_NUMBER_INVALID_LENGTH
-            error_18:
-              summary: ACCOUNT_NAME_REQUIRED
-              value:
-                statusCode: 422
-                code: ACCOUNT_NAME_REQUIRED
-            error_19:
-              summary: ACCOUNT_NAME_MUST_BE_STRING
-              value:
-                statusCode: 422
-                code: ACCOUNT_NAME_MUST_BE_STRING
-            error_20:
-              summary: ACCOUNT_NAME_NOT_EMPTY
-              value:
-                statusCode: 422
-                code: ACCOUNT_NAME_NOT_EMPTY
-            error_21:
-              summary: ACCOUNT_NAME_INVALID_LENGTH
-              value:
-                statusCode: 422
-                code: ACCOUNT_NAME_INVALID_LENGTH
-            error_22:
-              summary: USER_UPDATE_PAYOUT_NOT_ALLOWED
-              value:
-                statusCode: 422
-                code: USER_UPDATE_PAYOUT_NOT_ALLOWED
-            error_23:
               summary: VALIDATION_FAILED
               value:
                 statusCode: 422
