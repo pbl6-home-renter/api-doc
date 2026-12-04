@@ -20647,10 +20647,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "postInvoiceManualReceipt",
         "summary": "Record money received outside the connected SePay account",
-        "description": "Active owning landlord only. external_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account. Same key and payload returns original result; another payload returns 409 IDEMPOTENCY_KEY_REUSED.",
+        "description": "An active landlord can record money received for their own issued invoice.\nexternal_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account.\nThe same key and normalized payload, including the invoice ID, return the original result.\nA different payload with the same key for that landlord returns 409 IDEMPOTENCY_KEY_REUSED.\n\n```mermaid\nsequenceDiagram\n  actor Landlord\n  participant Payment\n  participant Tenancy\n  participant DB as Payment PostgreSQL\n  Landlord->>Payment: POST manual-receipts with Idempotency-Key\n  Payment->>Tenancy: GET invoice context with action=write\n  Tenancy-->>Payment: Authorized invoice context\n  Payment->>DB: Lock invoice and insert or retrieve receipt by landlord and key\n  alt New receipt for an issued invoice open for collection\n    Payment->>DB: Append allocation and commit the allocated receipt\n  else Replay with matching payload\n    DB-->>Payment: Original receipt\n  end\n  Payment-->>Landlord: 201 PAYMENT_MANUAL_RECEIPT_RECORDED\n```\n",
         "parameters": [
           {
             "in": "path",
@@ -20687,7 +20687,8 @@
                 "properties": {
                   "amount": {
                     "type": "string",
-                    "pattern": "^[1-9][0-9]*$"
+                    "pattern": "^[1-9][0-9]*$",
+                    "description": "Positive whole VND up to 9007199254740991."
                   },
                   "method": {
                     "type": "string",
@@ -20702,7 +20703,8 @@
                   },
                   "note": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 500
                   },
                   "acknowledgedOutsideSepay": {
                     "type": "boolean",
