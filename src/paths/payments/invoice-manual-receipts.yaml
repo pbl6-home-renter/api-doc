@@ -1,10 +1,32 @@
 post:
   tags: [Billing]
   x-apidog-folder: Payment
-  x-apidog-status: designing
+  x-apidog-status: released
   operationId: postInvoiceManualReceipt
   summary: Record money received outside the connected SePay account
-  description: Active owning landlord only. external_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account. Same key and payload returns original result; another payload returns 409 IDEMPOTENCY_KEY_REUSED.
+  description: |
+    An active landlord can record money received for their own issued invoice.
+    external_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account.
+    The same key and normalized payload, including the invoice ID, return the original result.
+    A different payload with the same key for that landlord returns 409 IDEMPOTENCY_KEY_REUSED.
+
+    ```mermaid
+    sequenceDiagram
+      actor Landlord
+      participant Payment
+      participant Tenancy
+      participant DB as Payment PostgreSQL
+      Landlord->>Payment: POST manual-receipts with Idempotency-Key
+      Payment->>Tenancy: GET invoice context with action=write
+      Tenancy-->>Payment: Authorized invoice context
+      Payment->>DB: Lock invoice and insert or retrieve receipt by landlord and key
+      alt New receipt for an issued invoice open for collection
+        Payment->>DB: Append allocation and commit the allocated receipt
+      else Replay with matching payload
+        DB-->>Payment: Original receipt
+      end
+      Payment-->>Landlord: 201 PAYMENT_MANUAL_RECEIPT_RECORDED
+    ```
   parameters:
     - in: path
       name: invoiceId
@@ -23,10 +45,13 @@ post:
           additionalProperties: false
           required: [amount, method, occurredAt, note]
           properties:
-            amount: { type: string, pattern: '^[1-9][0-9]*$' }
+            amount:
+              type: string
+              pattern: '^[1-9][0-9]*$'
+              description: Positive whole VND up to 9007199254740991.
             method: { type: string, enum: [cash, external_transfer] }
             occurredAt: { type: string, format: date-time }
-            note: { type: string, minLength: 1 }
+            note: { type: string, minLength: 1, maxLength: 500 }
             acknowledgedOutsideSepay: { type: boolean, enum: [true], description: Required for external_transfer }
   responses:
     '201':
