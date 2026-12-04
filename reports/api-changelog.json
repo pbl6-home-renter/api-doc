@@ -87931,6 +87931,984 @@
           }
         }
       }
+    },
+    {
+      "id": "e46859d0318df3a53cc5caabda432968a5a8dc2a1b691a0f8ee0ee7f7c9cffb5",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "fe811283c9a3cdebc548f939225c5436c0e414b765491b961a12976058bf5aed",
+      "headHash": "6d89a4759e6bd6fb72d07110620d6f4229ac3c51cc43c72c91d0230cc96b212b",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-04T07:01:18.927Z",
+      "committedAt": "2026-12-04T14:00:56+07:00",
+      "baseCommit": "e49377c9ba3c7f835a9a47b5217c573ea1103fcb",
+      "headCommit": "be6075cb8ba4fb9645986afd54b9ae1b91d8ac34",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/94",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/be6075cb8ba4fb9645986afd54b9ae1b91d8ac34",
+      "metadataKind": "Git revision thực tế",
+      "reason": "Theo P14-D112, Payment là nơi duy nhất sở hữu tài khoản nhận tiền. Identity không tiếp tục nhận hoặc trả `payoutAccount`, kể cả dưới dạng legacy/deprecated.\n\nĐây là thay đổi phá tương thích. FE/Mobile cần bỏ field này khỏi request/type/UI hồ sơ Identity; cấu hình tài khoản nhận chuyển sang `GET/PUT /payments/receiving-account`. Phối hợp merge với P14-04d; P14-04g xử lý phần Web.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `data/payoutAccount` from the response with the `200` status",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "1520e1f49e0f",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `data/payoutAccount` from the response with the `200` status",
+          "level": 3,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "5149b709e021",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `data/payoutAccount` from the response with the `200` status",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getUserById",
+          "path": "/users/{userId}",
+          "section": "paths",
+          "fingerprint": "91ec3b661f89",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "request-property-removed",
+          "text": "removed the request property `payoutAccount`",
+          "level": 2,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "f57d4311eb7c",
+          "classification": "NEEDS_REVIEW",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NAME_INVALID_LENGTH` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "fdd1a145b0b6",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NAME_MUST_BE_STRING` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "4e57bdd547c0",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NAME_NOT_EMPTY` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "83a2beb9f6fd",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NAME_REQUIRED` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "2a38ff654318",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NUMBER_INVALID_LENGTH` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "8781fcc2dc49",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NUMBER_MUST_BE_STRING` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "ba28e36f0d19",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NUMBER_NOT_EMPTY` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "4da8d74c124f",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `ACCOUNT_NUMBER_REQUIRED` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "243fe2e81706",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `BANK_CODE_INVALID_LENGTH` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "72305c143f3f",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `BANK_CODE_MUST_BE_STRING` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "f477d2a9d1bd",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `BANK_CODE_NOT_EMPTY` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "5ff3770f09ad",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `BANK_CODE_REQUIRED` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "096e25ebc4f7",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `PAYOUT_ACCOUNT_MUST_BE_OBJECT` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "b56ff037d1a5",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "response-property-enum-value-removed",
+          "text": "removed the `USER_UPDATE_PAYOUT_NOT_ALLOWED` enum value from the `code` response property for the response status `422`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "updateCurrentUser",
+          "path": "/me",
+          "section": "paths",
+          "fingerprint": "ea31b5777db7",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/components/schemas/current-user-response-dto/properties/payoutAccount",
+          "before": {
+            "type": "object",
+            "nullable": true,
+            "description": "Tài khoản nhận tiền của landlord. Tenant và admin nhận null. accountNumber được mask khi trả về client.\n",
+            "properties": {
+              "bankCode": {
+                "type": "string",
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "minLength": 2,
+                "maxLength": 20,
+                "example": "MB"
+              },
+              "accountNumber": {
+                "type": "string",
+                "description": "Số tài khoản đã được mask",
+                "example": "**43210"
+              },
+              "accountName": {
+                "type": "string",
+                "description": "Thông tin account name của tài nguyên trong ngữ cảnh DTO.",
+                "minLength": 1,
+                "maxLength": 254,
+                "example": "NGUYEN VAN AN"
+              }
+            },
+            "required": [
+              "bankCode",
+              "accountNumber",
+              "accountName"
+            ]
+          },
+          "after": null
+        },
+        {
+          "pointer": "/components/schemas/current-user-response-dto/required",
+          "before": [
+            "id",
+            "name",
+            "email",
+            "phone",
+            "role",
+            "status",
+            "lockReason",
+            "lockedAt",
+            "avatarUrl",
+            "payoutAccount"
+          ],
+          "after": [
+            "id",
+            "name",
+            "email",
+            "phone",
+            "role",
+            "status",
+            "lockReason",
+            "lockedAt",
+            "avatarUrl"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-request-dto/description",
+          "before": "Bắt buộc gửi name và phone. payoutAccount là trường hồ sơ cũ; tài khoản nhận tiền SePay được cấu hình qua Payment Service.",
+          "after": "Bắt buộc gửi name và phone. Tài khoản nhận tiền được cấu hình riêng qua GET/PUT /payments/receiving-account; trường body ngoài contract bị từ chối với 422 VALIDATION_FAILED."
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-request-dto/properties/payoutAccount",
+          "before": {
+            "type": "object",
+            "nullable": true,
+            "deprecated": true,
+            "description": "Tài khoản nhận tiền của landlord; null dùng để xoá tài khoản nhận tiền theo business rule. Ba trường con phải đi cùng nhau khi gửi object.",
+            "example": {
+              "bankCode": "MB",
+              "accountNumber": "102876543210",
+              "accountName": "LE VAN AN"
+            },
+            "properties": {
+              "bankCode": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 20,
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "example": "MB"
+              },
+              "accountNumber": {
+                "type": "string",
+                "pattern": "^[0-9]{6,20}$",
+                "description": "Số tài khoản nhận tiền chưa được mask trong request.",
+                "example": "102876543210"
+              },
+              "accountName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 254,
+                "description": "Tên chủ tài khoản nhận tiền.",
+                "example": "NGUYEN VAN AN"
+              }
+            },
+            "required": [
+              "bankCode",
+              "accountNumber",
+              "accountName"
+            ],
+            "additionalProperties": false
+          },
+          "after": null
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-response-dto/properties/payoutAccount",
+          "before": {
+            "type": "object",
+            "nullable": true,
+            "example": {
+              "bankCode": "MB",
+              "accountNumber": "**43210",
+              "accountName": "LE VAN AN"
+            },
+            "properties": {
+              "bankCode": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 20,
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "example": "MB"
+              },
+              "accountNumber": {
+                "type": "string",
+                "description": "Số tài khoản đã được mask khi trả cho client",
+                "example": "**43210"
+              },
+              "accountName": {
+                "type": "string",
+                "description": "Thông tin account name của tài nguyên trong ngữ cảnh DTO.",
+                "example": "NGUYEN VAN AN"
+              }
+            },
+            "required": [
+              "bankCode",
+              "accountNumber",
+              "accountName"
+            ]
+          },
+          "after": null
+        },
+        {
+          "pointer": "/components/schemas/current-user-update-response-dto/required",
+          "before": [
+            "id",
+            "name",
+            "phone",
+            "payoutAccount"
+          ],
+          "after": [
+            "id",
+            "name",
+            "phone"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/user-detail-response-dto/properties/payoutAccount",
+          "before": {
+            "type": "object",
+            "nullable": true,
+            "description": "Tài khoản nhận tiền của landlord. Tenant và admin nhận null. accountNumber được mask khi trả về client.\n",
+            "properties": {
+              "bankCode": {
+                "type": "string",
+                "description": "Mã ngân hàng nhận tiền, dài 2–20 ký tự (vd MB, VCB hoặc 970422); không bắt buộc BIN Napas 6 chữ số.",
+                "minLength": 2,
+                "maxLength": 20,
+                "example": "MB"
+              },
+              "accountNumber": {
+                "type": "string",
+                "description": "Số tài khoản đã được mask",
+                "example": "**43210"
+              },
+              "accountName": {
+                "type": "string",
+                "description": "Thông tin account name của tài nguyên trong ngữ cảnh DTO.",
+                "minLength": 1,
+                "maxLength": 254,
+                "example": "NGUYEN VAN AN"
+              }
+            },
+            "required": [
+              "bankCode",
+              "accountNumber",
+              "accountName"
+            ]
+          },
+          "after": null
+        },
+        {
+          "pointer": "/components/schemas/user-detail-response-dto/required",
+          "before": [
+            "id",
+            "name",
+            "email",
+            "phone",
+            "role",
+            "status",
+            "lockReason",
+            "lockedAt",
+            "payoutAccount",
+            "buildingCount",
+            "activeContractCount",
+            "avatarUrl"
+          ],
+          "after": [
+            "id",
+            "name",
+            "email",
+            "phone",
+            "role",
+            "status",
+            "lockReason",
+            "lockedAt",
+            "buildingCount",
+            "activeContractCount",
+            "avatarUrl"
+          ]
+        },
+        {
+          "pointer": "/paths/~1me/get/description",
+          "before": "**Lưu ý**\n\n- `payoutAccount.accountNumber` luôn bị che (`**xxxxx`).\n- `avatarUrl` là URL công khai của media có `ownerType = user`, `ownerId = id` hiện tại và `purpose = avatar`; trả `null` nếu chưa upload avatar.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Identity-Service\n    participant Guard as JWT/access guards\n    participant C as UserController\n    participant Bus as CQRS QueryBus\n    participant H as Application handler\n    Client->>GW: GET /api/v1/me\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke getCurrentUser\n    C->>Bus: Execute query for getCurrentUser\n    Bus->>H: Dispatch query handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```",
+          "after": "**Lưu ý**\n\n- `avatarUrl` là URL công khai của media có `ownerType = user`, `ownerId = id` hiện tại và `purpose = avatar`; trả `null` nếu chưa upload avatar.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Identity-Service\n    participant Guard as JWT/access guards\n    participant C as UserController\n    participant Bus as CQRS QueryBus\n    participant H as Application handler\n    Client->>GW: GET /api/v1/me\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke getCurrentUser\n    C->>Bus: Execute query for getCurrentUser\n    Bus->>H: Dispatch query handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```"
+        },
+        {
+          "pointer": "/paths/~1me/get/responses/200/content/application~1json/example/data/payoutAccount",
+          "before": null,
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/description",
+          "before": "**Lưu ý**\n\n- Bắt buộc gửi `name`, `phone`. `payoutAccount` là trường hồ sơ cũ; tài khoản nhận tiền SePay được cấu hình qua Payment Service.\n- Chỉ landlord được có `payoutAccount`.\n- `landlord.payout_account_updated` chỉ mang `userId` (không gửi số tài khoản).\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Identity-Service\n    participant Guard as JWT/access guards\n    participant C as UserController\n    participant Bus as CQRS CommandBus\n    participant H as Application handler\n    Client->>GW: PATCH /api/v1/me\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke updateCurrentUser\n    C->>Bus: Execute command for updateCurrentUser\n    Bus->>H: Dispatch command handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```",
+          "after": "**Lưu ý**\n\n- Bắt buộc gửi `name`, `phone`; chỉ cập nhật các trường hồ sơ do Identity sở hữu.\n- Tài khoản nhận tiền được cấu hình riêng qua `GET/PUT /payments/receiving-account`.\n- Trường body ngoài contract, kể cả cấu hình thanh toán cũ hoặc giá trị null, bị từ chối với `422 VALIDATION_FAILED`.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Identity-Service\n    participant Guard as JWT/access guards\n    participant C as UserController\n    participant Bus as CQRS CommandBus\n    participant H as Application handler\n    Client->>GW: PATCH /api/v1/me\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke updateCurrentUser\n    C->>Bus: Execute command for updateCurrentUser\n    Bus->>H: Dispatch command handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```"
+        },
+        {
+          "pointer": "/paths/~1me/patch/requestBody/content/application~1json/example/payoutAccount",
+          "before": {
+            "bankCode": "MB",
+            "accountNumber": "102876543210",
+            "accountName": "LE VAN AN"
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/200/content/application~1json/example/data/payoutAccount",
+          "before": {
+            "bankCode": "MB",
+            "accountNumber": "**43210",
+            "accountName": "LE VAN AN"
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_10",
+          "before": {
+            "summary": "BANK_CODE_REQUIRED",
+            "value": {
+              "statusCode": 422,
+              "code": "BANK_CODE_REQUIRED"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_11",
+          "before": {
+            "summary": "BANK_CODE_MUST_BE_STRING",
+            "value": {
+              "statusCode": 422,
+              "code": "BANK_CODE_MUST_BE_STRING"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_12",
+          "before": {
+            "summary": "BANK_CODE_NOT_EMPTY",
+            "value": {
+              "statusCode": 422,
+              "code": "BANK_CODE_NOT_EMPTY"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_13",
+          "before": {
+            "summary": "BANK_CODE_INVALID_LENGTH",
+            "value": {
+              "statusCode": 422,
+              "code": "BANK_CODE_INVALID_LENGTH"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_14",
+          "before": {
+            "summary": "ACCOUNT_NUMBER_REQUIRED",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NUMBER_REQUIRED"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_15",
+          "before": {
+            "summary": "ACCOUNT_NUMBER_MUST_BE_STRING",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NUMBER_MUST_BE_STRING"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_16",
+          "before": {
+            "summary": "ACCOUNT_NUMBER_NOT_EMPTY",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NUMBER_NOT_EMPTY"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_17",
+          "before": {
+            "summary": "ACCOUNT_NUMBER_INVALID_LENGTH",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NUMBER_INVALID_LENGTH"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_18",
+          "before": {
+            "summary": "ACCOUNT_NAME_REQUIRED",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NAME_REQUIRED"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_19",
+          "before": {
+            "summary": "ACCOUNT_NAME_MUST_BE_STRING",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NAME_MUST_BE_STRING"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_20",
+          "before": {
+            "summary": "ACCOUNT_NAME_NOT_EMPTY",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NAME_NOT_EMPTY"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_21",
+          "before": {
+            "summary": "ACCOUNT_NAME_INVALID_LENGTH",
+            "value": {
+              "statusCode": 422,
+              "code": "ACCOUNT_NAME_INVALID_LENGTH"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_22",
+          "before": {
+            "summary": "USER_UPDATE_PAYOUT_NOT_ALLOWED",
+            "value": {
+              "statusCode": 422,
+              "code": "USER_UPDATE_PAYOUT_NOT_ALLOWED"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_23",
+          "before": {
+            "summary": "VALIDATION_FAILED",
+            "value": {
+              "statusCode": 422,
+              "code": "VALIDATION_FAILED"
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_9/summary",
+          "before": "PAYOUT_ACCOUNT_MUST_BE_OBJECT",
+          "after": "VALIDATION_FAILED"
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/examples/error_9/value/code",
+          "before": "PAYOUT_ACCOUNT_MUST_BE_OBJECT",
+          "after": "VALIDATION_FAILED"
+        },
+        {
+          "pointer": "/paths/~1me/patch/responses/422/content/application~1json/schema/properties/code/enum",
+          "before": [
+            "NAME_REQUIRED",
+            "NAME_MUST_BE_STRING",
+            "NAME_NOT_EMPTY",
+            "NAME_INVALID_LENGTH",
+            "PHONE_REQUIRED",
+            "PHONE_MUST_BE_STRING",
+            "PHONE_NOT_EMPTY",
+            "PHONE_INVALID_FORMAT",
+            "PAYOUT_ACCOUNT_MUST_BE_OBJECT",
+            "BANK_CODE_REQUIRED",
+            "BANK_CODE_MUST_BE_STRING",
+            "BANK_CODE_NOT_EMPTY",
+            "BANK_CODE_INVALID_LENGTH",
+            "ACCOUNT_NUMBER_REQUIRED",
+            "ACCOUNT_NUMBER_MUST_BE_STRING",
+            "ACCOUNT_NUMBER_NOT_EMPTY",
+            "ACCOUNT_NUMBER_INVALID_LENGTH",
+            "ACCOUNT_NAME_REQUIRED",
+            "ACCOUNT_NAME_MUST_BE_STRING",
+            "ACCOUNT_NAME_NOT_EMPTY",
+            "ACCOUNT_NAME_INVALID_LENGTH",
+            "USER_UPDATE_PAYOUT_NOT_ALLOWED",
+            "VALIDATION_FAILED"
+          ],
+          "after": [
+            "NAME_REQUIRED",
+            "NAME_MUST_BE_STRING",
+            "NAME_NOT_EMPTY",
+            "NAME_INVALID_LENGTH",
+            "PHONE_REQUIRED",
+            "PHONE_MUST_BE_STRING",
+            "PHONE_NOT_EMPTY",
+            "PHONE_INVALID_FORMAT",
+            "VALIDATION_FAILED"
+          ]
+        },
+        {
+          "pointer": "/paths/~1payments~1receiving-account/get/description",
+          "before": "Landlord only. Locked landlords may read their own account. Payment owns this record; Identity payoutAccount is legacy and is not used to enable QR.",
+          "after": "Landlord only. Locked landlords may read their own account. Payment is the sole owner of receiving accounts; profile endpoints in Identity do not accept or return payment configuration."
+        },
+        {
+          "pointer": "/paths/~1users~1{userId}/get/responses/200/content/application~1json/example/data/payoutAccount",
+          "before": null,
+          "after": null
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/me": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "required": {
+                                          "deleted": [
+                                            "payoutAccount"
+                                          ]
+                                        },
+                                        "properties": {
+                                          "deleted": [
+                                            "payoutAccount"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "PATCH": {
+                    "requestBody": {
+                      "content": {
+                        "modified": {
+                          "application/json": {
+                            "schema": {
+                              "properties": {
+                                "deleted": [
+                                  "payoutAccount"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "required": {
+                                          "deleted": [
+                                            "payoutAccount"
+                                          ]
+                                        },
+                                        "properties": {
+                                          "deleted": [
+                                            "payoutAccount"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "422": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "code": {
+                                        "enum": {
+                                          "deleted": [
+                                            "PAYOUT_ACCOUNT_MUST_BE_OBJECT",
+                                            "BANK_CODE_REQUIRED",
+                                            "BANK_CODE_MUST_BE_STRING",
+                                            "BANK_CODE_NOT_EMPTY",
+                                            "BANK_CODE_INVALID_LENGTH",
+                                            "ACCOUNT_NUMBER_REQUIRED",
+                                            "ACCOUNT_NUMBER_MUST_BE_STRING",
+                                            "ACCOUNT_NUMBER_NOT_EMPTY",
+                                            "ACCOUNT_NUMBER_INVALID_LENGTH",
+                                            "ACCOUNT_NAME_REQUIRED",
+                                            "ACCOUNT_NAME_MUST_BE_STRING",
+                                            "ACCOUNT_NAME_NOT_EMPTY",
+                                            "ACCOUNT_NAME_INVALID_LENGTH",
+                                            "USER_UPDATE_PAYOUT_NOT_ALLOWED"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/users/{userId}": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "required": {
+                                          "deleted": [
+                                            "payoutAccount"
+                                          ]
+                                        },
+                                        "properties": {
+                                          "deleted": [
+                                            "payoutAccount"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "modified": {
+              "UserCurrentResponseDto": {
+                "required": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                },
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              },
+              "UserCurrentUpdateRequestDto": {
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              },
+              "UserCurrentUpdateResponseDto": {
+                "required": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                },
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              },
+              "UserDetailResponseDto": {
+                "required": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                },
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              },
+              "current-user-response-dto": {
+                "required": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                },
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              },
+              "current-user-update-request-dto": {
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              },
+              "current-user-update-response-dto": {
+                "required": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                },
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              },
+              "user-detail-response-dto": {
+                "required": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                },
+                "properties": {
+                  "deleted": [
+                    "payoutAccount"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
