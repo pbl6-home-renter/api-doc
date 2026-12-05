@@ -89025,6 +89025,172 @@
           }
         }
       }
+    },
+    {
+      "id": "5fe1e788390e4d869fbf07e5ce8dd18886a50ef6b4e7d21d5d7b8d8e6842525a",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "1d56a7b25ea9597a41e17f7067f7fea286890e27d832ed5271e950b8cd680a5f",
+      "headHash": "0e24119b41a912e75c535ac2900e44be17aebac717e54d8770ab45798256387a",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-05T08:42:20.350Z",
+      "committedAt": "2026-12-05T15:42:09+07:00",
+      "baseCommit": "155abe39a12b5811146c37f9f2ecc99ad1c71319",
+      "headCommit": "7285d5770597c896bb05c77de5f70286fb6cd8c8",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/97",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/7285d5770597c896bb05c77de5f70286fb6cd8c8",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-property-one-of-added",
+          "text": "added `#/components/schemas/receiving-account-response-dto, subschema #2` to the `data` response property `oneOf` list for the response status `200`",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getPaymentReceivingAccount",
+          "path": "/payments/receiving-account",
+          "section": "paths",
+          "fingerprint": "e9836f45c181",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới #/components/schemas/receiving-account-response-dto, subschema #2; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/allOf",
+          "before": [
+            {
+              "$ref": "#/components/schemas/receiving-account-response-dto"
+            }
+          ],
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/nullable",
+          "before": true,
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/oneOf",
+          "before": null,
+          "after": [
+            {
+              "$ref": "#/components/schemas/receiving-account-response-dto"
+            },
+            {
+              "type": "object",
+              "nullable": true,
+              "enum": [
+                null
+              ]
+            }
+          ]
+        },
+        {
+          "pointer": "/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/type",
+          "before": "object",
+          "after": null
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/payments/receiving-account": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "oneOf": {
+                                          "added": [
+                                            {
+                                              "index": 0,
+                                              "component": "receiving-account-response-dto"
+                                            },
+                                            {
+                                              "index": 1
+                                            }
+                                          ]
+                                        },
+                                        "type": {
+                                          "deleted": [
+                                            "object"
+                                          ]
+                                        },
+                                        "additionalPropertiesAllowed": {
+                                          "from": false,
+                                          "to": null
+                                        },
+                                        "required": {
+                                          "deleted": [
+                                            "id",
+                                            "bankCode",
+                                            "accountNumber",
+                                            "accountName",
+                                            "status"
+                                          ]
+                                        },
+                                        "properties": {
+                                          "deleted": [
+                                            "status",
+                                            "id",
+                                            "bankCode",
+                                            "accountNumber",
+                                            "accountName"
+                                          ]
+                                        },
+                                        "oneOfWrapping": {
+                                          "numAlternatives": 2,
+                                          "movedProperties": [
+                                            "accountName",
+                                            "accountNumber",
+                                            "bankCode",
+                                            "id",
+                                            "status"
+                                          ],
+                                          "originalPreserved": true
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

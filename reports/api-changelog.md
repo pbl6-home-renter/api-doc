@@ -5,11 +5,39 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **74**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **75**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `5fe1e788390e4d869fbf07e5ce8dd18886a50ef6b4e7d21d5d7b8d8e6842525a`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-05T08:42:20.350Z; commit time: 2026-12-05T15:42:09+07:00
+- Commit nền: 155abe39a12b5811146c37f9f2ecc99ad1c71319
+- Commit đích/bối cảnh: [7285d5770597c896bb05c77de5f70286fb6cd8c8](https://github.com/pbl6-home-renter/api-doc/commit/7285d5770597c896bb05c77de5f70286fb6cd8c8)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/97](https://github.com/pbl6-home-renter/api-doc/pull/97)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | GET /payments/receiving-account | added `#/components/schemas/receiving-account-response-dto, subschema #2` to the `data` response property `oneOf` list for the response status `200` (`response-property-one-of-added`) | FE: có thể bỏ qua field mới #/components/schemas/receiving-account-response-dto, subschema #2; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/allOf` | [{"$ref":"#/components/schemas/receiving-account-response-dto"}] | null |
+| `/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/nullable` | true | null |
+| `/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/oneOf` | null | [{"$ref":"#/components/schemas/receiving-account-response-dto"},{"type":"object","nullable":true,"enum":[null]}] |
+| `/paths/~1payments~1receiving-account/get/responses/200/content/application~1json/schema/properties/data/type` | "object" | null |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 
