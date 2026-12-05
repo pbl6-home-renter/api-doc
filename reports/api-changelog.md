@@ -5,11 +5,38 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **76**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **77**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — NEEDS_REVIEW
+
+- ID: `56625cf3d8a151ae708f8de52be9fd8dd19b1dc966dc080c85440c75b7340c0b`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-05T14:41:41.959Z; commit time: 2026-12-05T21:41:30+07:00
+- Commit nền: 8a9e54a1643a113f60277e8c1808b45f57658a34
+- Commit đích/bối cảnh: [2e4e19196376b1b502134652e9fca75b60fe1656](https://github.com/pbl6-home-renter/api-doc/commit/2e4e19196376b1b502134652e9fca75b60fe1656)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/98](https://github.com/pbl6-home-renter/api-doc/pull/98)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| NEEDS_REVIEW | specification | Có khác biệt cấu trúc/metadata nhưng engine không phân loại tác động; xem bảng trước/sau. (`unclassified-diff`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/components/schemas/invoice-payment-qr-response-dto/properties/bankCode/example` | "VCB" | "ACB" |
+| `/components/schemas/invoice-payment-qr-response-dto/properties/code/example` | "RF0123456789ABCDEF" | "RTFABCDEFGH23" |
+| `/paths/~1payments~1invoices~1{invoiceId}~1qr/get/description` | "First request creates one stable invoice payment code. Later requests reuse it and use the current verified account and latest remaining VND. Each shown code-account pair is retained. No new QR for locked actors, void/unissued/fully paid invoices, or missing verified accounts." | "The first successful GET creates a stable invoice payment code. Each successful GET uses the current verified account and latest positive VND balance and records a QR issuance in Payment's transaction.\n\n```mermaid\nsequenceDiagram\n  participant Client\n  participant Gateway\n  participant Payment\n  participant Tenancy\n  participant DB as Payment PostgreSQL\n  Client-&gt;&gt;Gateway: GET /api/v1/payments/invoices/{invoiceId}/qr\n  Gateway-&gt;&gt;Payment: Forward authenticated request\n  Payment-&gt;&gt;Tenancy: GET /internal/payment/invoices/{invoiceId} (actorId, create_qr)\n  Tenancy--&gt;&gt;Payment: Authorized invoice context\n  Payment-&gt;&gt;DB: Lock invoice then landlord, read ledger and active account\n  Payment-&gt;&gt;DB: Reuse or insert payment reference, save QR issuance, commit\n  Payment--&gt;&gt;Gateway: 200 PAYMENT_QR_FETCHED\n  Gateway--&gt;&gt;Client: Payment code, account, amount and VietQR URL\n```\n\nLocked actors, non-issued invoices, balances of zero, cancellation reservations and missing verified accounts prevent QR issuance.\n" |
+| `/paths/~1payments~1invoices~1{invoiceId}~1qr/get/x-apidog-status` | "designing" | "released" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 
