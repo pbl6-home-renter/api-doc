@@ -21192,7 +21192,7 @@
         "x-apidog-status": "designing",
         "operationId": "postSePayTestModeWebhook",
         "summary": "Receive a SePay Test Mode incoming transaction",
-        "description": "Verify HMAC-SHA256 over timestamp and exact raw body before parsing. Only incoming transfers are configured. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage; failed storage returns 5xx for provider retry. The exact signature headers and canonical signing string remain subject to P14-01 sandbox PoC.",
+        "description": "Verify HMAC-SHA256 over the Unix timestamp, a period, and the exact raw body before parsing. The timestamp may differ from server time by up to 300 seconds. Send an application/json body of at most 16 KiB with identity content encoding.\n\nOnly incoming transfers are accepted. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage. If ingest is unavailable or storage fails, return 5xx for provider retry. The signing format remains subject to P14-01 sandbox confirmation.\n\n```mermaid\nsequenceDiagram\n  participant S as SePay\n  participant G as Gateway\n  participant P as Payment\n  participant I as Receipt ingest (P14-06b)\n  S->>G: POST webhook with signature and timestamp\n  G->>P: Forward body bytes and headers\n  P->>P: Verify HMAC, then parse and validate\n  alt Authenticated, valid incoming transfer\n    opt Receipt ingest is available\n      P->>I: Submit verified transfer\n      I-->>P: Stored, duplicate, or storage failure\n    end\n    P-->>G: 200 after storage or duplicate; otherwise 5xx\n  else Rejected request\n    P-->>G: 4xx\n  end\n  G-->>S: Forward response\n```\n",
         "security": [],
         "parameters": [
           {
@@ -21200,7 +21200,8 @@
             "name": "X-SePay-Signature",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^sha256=[0-9a-fA-F]{64}$"
             }
           },
           {
@@ -21208,7 +21209,8 @@
             "name": "X-SePay-Timestamp",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[0-9]{1,16}$"
             }
           }
         ],
@@ -21227,29 +21229,40 @@
                 ],
                 "properties": {
                   "id": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
                   },
                   "gateway": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "accountNumber": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "transferType": {
                     "type": "string",
                     "enum": [
-                      "in",
-                      "out"
+                      "in"
                     ]
                   },
                   "transferAmount": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
                   },
                   "code": {
                     "type": "string",
                     "nullable": true
                   },
                   "referenceCode": {
+                    "type": "string"
+                  },
+                  "transactionDate": {
+                    "type": "string"
+                  },
+                  "content": {
                     "type": "string"
                   }
                 }
@@ -21279,11 +21292,26 @@
               }
             }
           },
+          "400": {
+            "description": "Malformed JSON or request body"
+          },
           "401": {
             "description": "Missing, expired, or invalid signature"
           },
+          "413": {
+            "description": "Body exceeds 16 KiB"
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding"
+          },
+          "422": {
+            "description": "Invalid incoming transaction payload"
+          },
           "500": {
             "description": "Durable persistence failed; SePay should retry."
+          },
+          "503": {
+            "description": "Webhook secret or receipt ingest is unavailable; SePay should retry."
           }
         }
       }

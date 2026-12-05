@@ -4,17 +4,41 @@ post:
   x-apidog-status: designing
   operationId: postSePayTestModeWebhook
   summary: Receive a SePay Test Mode incoming transaction
-  description: Verify HMAC-SHA256 over timestamp and exact raw body before parsing. Only incoming transfers are configured. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage; failed storage returns 5xx for provider retry. The exact signature headers and canonical signing string remain subject to P14-01 sandbox PoC.
+  description: |
+    Verify HMAC-SHA256 over the Unix timestamp, a period, and the exact raw body before parsing. The timestamp may differ from server time by up to 300 seconds. Send an application/json body of at most 16 KiB with identity content encoding.
+
+    Only incoming transfers are accepted. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage. If ingest is unavailable or storage fails, return 5xx for provider retry. The signing format remains subject to P14-01 sandbox confirmation.
+
+    ```mermaid
+    sequenceDiagram
+      participant S as SePay
+      participant G as Gateway
+      participant P as Payment
+      participant I as Receipt ingest (P14-06b)
+      S->>G: POST webhook with signature and timestamp
+      G->>P: Forward body bytes and headers
+      P->>P: Verify HMAC, then parse and validate
+      alt Authenticated, valid incoming transfer
+        opt Receipt ingest is available
+          P->>I: Submit verified transfer
+          I-->>P: Stored, duplicate, or storage failure
+        end
+        P-->>G: 200 after storage or duplicate; otherwise 5xx
+      else Rejected request
+        P-->>G: 4xx
+      end
+      G-->>S: Forward response
+    ```
   security: []
   parameters:
     - in: header
       name: X-SePay-Signature
       required: true
-      schema: { type: string }
+      schema: { type: string, pattern: '^sha256=[0-9a-fA-F]{64}$' }
     - in: header
       name: X-SePay-Timestamp
       required: true
-      schema: { type: string }
+      schema: { type: string, pattern: '^[0-9]{1,16}$' }
   requestBody:
     required: true
     content:
@@ -23,13 +47,15 @@ post:
           type: object
           required: [id, gateway, accountNumber, transferType, transferAmount]
           properties:
-            id: { type: integer }
-            gateway: { type: string }
-            accountNumber: { type: string }
-            transferType: { type: string, enum: [in, out] }
-            transferAmount: { type: integer }
+            id: { type: integer, minimum: 1, maximum: 9007199254740991 }
+            gateway: { type: string, pattern: '\S' }
+            accountNumber: { type: string, pattern: '\S' }
+            transferType: { type: string, enum: [in] }
+            transferAmount: { type: integer, minimum: 1, maximum: 9007199254740991 }
             code: { type: string, nullable: true }
             referenceCode: { type: string }
+            transactionDate: { type: string }
+            content: { type: string }
   responses:
     '200':
       description: Persisted or already received
@@ -40,7 +66,17 @@ post:
             required: [success]
             properties:
               success: { type: boolean, enum: [true] }
+    '400':
+      description: Malformed JSON or request body
     '401':
       description: Missing, expired, or invalid signature
+    '413':
+      description: Body exceeds 16 KiB
+    '415':
+      description: Unsupported content type or content encoding
+    '422':
+      description: Invalid incoming transaction payload
     '500':
       description: Durable persistence failed; SePay should retry.
+    '503':
+      description: Webhook secret or receipt ingest is unavailable; SePay should retry.
