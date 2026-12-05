@@ -17,10 +17,9 @@ get:
               statusCode: { type: integer, enum: [200] }
               code: { type: string, enum: [PAYMENT_RECEIVING_ACCOUNT_FETCHED] }
               data:
-                type: object
-                nullable: true
-                allOf:
+                oneOf:
                   - $ref: ../../openapi.yaml#/components/schemas/PaymentReceivingAccountResponseDto
+                  - { type: object, nullable: true, enum: [null] }
     '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
     '403': { $ref: ../../openapi.yaml#/components/responses/ForbiddenError }
 put:
