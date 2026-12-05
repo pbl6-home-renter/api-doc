@@ -5,11 +5,66 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **75**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **76**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `20d7c36dc9b7d106c4d1a96f2fcef665fd64313d327a4f2ad92cbf5882984501`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-05T08:43:06.187Z; commit time: 2026-12-05T15:42:48+07:00
+- Commit nền: 8f37a746acf2133ed43c84142b1764ee6cecb418
+- Commit đích/bối cảnh: [f68a19dcd7dbd4b7deb66b00cf3c014b39cb0f30](https://github.com/pbl6-home-renter/api-doc/commit/f68a19dcd7dbd4b7deb66b00cf3c014b39cb0f30)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/96](https://github.com/pbl6-home-renter/api-doc/pull/96)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | POST /payments/webhooks/sepay | added the pattern `^[0-9]{1,16}$` to the `header` request parameter `x-sepay-timestamp` (`request-parameter-pattern-added`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | added the pattern `^sha256=[0-9a-fA-F]{64}$` to the `header` request parameter `x-sepay-signature` (`request-parameter-pattern-added`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | removed the enum value `out` of the request property `transferType` (`request-property-enum-value-removed`) | FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | the `id` request property's max was set to `9007199254740991.00` (`request-property-max-set`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | the `transferAmount` request property's max was set to `9007199254740991.00` (`request-property-max-set`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | the `id` request property's min was set to `1.00` (`request-property-min-set`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | the `transferAmount` request property's min was set to `1.00` (`request-property-min-set`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | added the pattern `\S` to the request property `accountNumber` (`request-property-pattern-added`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| BREAKING | POST /payments/webhooks/sepay | added the pattern `\S` to the request property `gateway` (`request-property-pattern-added`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+| NON_BREAKING | POST /payments/webhooks/sepay | added the new optional request property `content` (`new-optional-request-property`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /payments/webhooks/sepay | added the new optional request property `transactionDate` (`new-optional-request-property`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /payments/webhooks/sepay | added the non-success response with the status `400` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /payments/webhooks/sepay | added the non-success response with the status `413` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /payments/webhooks/sepay | added the non-success response with the status `415` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /payments/webhooks/sepay | added the non-success response with the status `422` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /payments/webhooks/sepay | added the non-success response with the status `503` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1payments~1webhooks~1sepay/post/description` | "Verify HMAC-SHA256 over timestamp and exact raw body before parsing. Only incoming transfers are configured. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage; failed storage returns 5xx for provider retry. The exact signature headers and canonical signing string remain subject to P14-01 sandbox PoC." | "Verify HMAC-SHA256 over the Unix timestamp, a period, and the exact raw body before parsing. The timestamp may differ from server time by up to 300 seconds. Send an application/json body of at most 16 KiB with identity content encoding.\n\nOnly incoming transfers are accepted. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage. If ingest is unavailable or storage fails, return 5xx for provider retry. The signing format remains subject to P14-01 sandbox confirmation.\n\n```mermaid\nsequenceDiagram\n  participant S as SePay\n  participant G as Gateway\n  participant P as Payment\n  participant I as Receipt ingest (P14-06b)\n  S-&gt;&gt;G: POST webhook with signature and timestamp\n  G-&gt;&gt;P: Forward body bytes and headers\n  P-&gt;&gt;P: Verify HMAC, then parse and validate\n  alt Authenticated, valid incoming transfer\n    opt Receipt ingest is available\n      P-&gt;&gt;I: Submit verified transfer\n      I--&gt;&gt;P: Stored, duplicate, or storage failure\n    end\n    P--&gt;&gt;G: 200 after storage or duplicate; otherwise 5xx\n  else Rejected request\n    P--&gt;&gt;G: 4xx\n  end\n  G--&gt;&gt;S: Forward response\n```\n" |
+| `/paths/~1payments~1webhooks~1sepay/post/parameters` | [{"in":"header","name":"X-SePay-Signature","required":true,"schema":{"type":"string"}},{"in":"header","name":"X-SePay-Timestamp","required":true,"schema":{"type":"string"}}] | [{"in":"header","name":"X-SePay-Signature","required":true,"schema":{"type":"string","pattern":"^sha256=[0-9a-fA-F]{64}$"}},{"in":"header","name":"X-SePay-Timestamp","required":true,"schema":{"type":"string","pattern":"^[0-9]{1,16}$"}}] |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/accountNumber/pattern` | null | "\\S" |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/content` | null | {"type":"string"} |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/gateway/pattern` | null | "\\S" |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/id/maximum` | null | 9007199254740991 |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/id/minimum` | null | 1 |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transactionDate` | null | {"type":"string"} |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transferAmount/maximum` | null | 9007199254740991 |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transferAmount/minimum` | null | 1 |
+| `/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transferType/enum` | ["in","out"] | ["in"] |
+| `/paths/~1payments~1webhooks~1sepay/post/responses/400` | null | {"description":"Malformed JSON or request body"} |
+| `/paths/~1payments~1webhooks~1sepay/post/responses/413` | null | {"description":"Body exceeds 16 KiB"} |
+| `/paths/~1payments~1webhooks~1sepay/post/responses/415` | null | {"description":"Unsupported content type or content encoding"} |
+| `/paths/~1payments~1webhooks~1sepay/post/responses/422` | null | {"description":"Invalid incoming transaction payload"} |
+| `/paths/~1payments~1webhooks~1sepay/post/responses/503` | null | {"description":"Webhook secret or receipt ingest is unavailable; SePay should retry."} |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 

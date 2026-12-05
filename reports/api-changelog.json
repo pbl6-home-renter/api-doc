@@ -89191,6 +89191,479 @@
           }
         }
       }
+    },
+    {
+      "id": "20d7c36dc9b7d106c4d1a96f2fcef665fd64313d327a4f2ad92cbf5882984501",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "0e24119b41a912e75c535ac2900e44be17aebac717e54d8770ab45798256387a",
+      "headHash": "b7eeede6e7f75e96599ec3effd438f25bb8619ed5b5804d28385a7caaa982e91",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-05T08:43:06.187Z",
+      "committedAt": "2026-12-05T15:42:48+07:00",
+      "baseCommit": "8f37a746acf2133ed43c84142b1764ee6cecb418",
+      "headCommit": "f68a19dcd7dbd4b7deb66b00cf3c014b39cb0f30",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/96",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/f68a19dcd7dbd4b7deb66b00cf3c014b39cb0f30",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "request-parameter-pattern-added",
+          "text": "added the pattern `^[0-9]{1,16}$` to the `header` request parameter `x-sepay-timestamp`",
+          "comment": "This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "ec635e3ccc2f",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "request-parameter-pattern-added",
+          "text": "added the pattern `^sha256=[0-9a-fA-F]{64}$` to the `header` request parameter `x-sepay-signature`",
+          "comment": "This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "8235d3462bca",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "request-property-enum-value-removed",
+          "text": "removed the enum value `out` of the request property `transferType`",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "3bec3c87df85",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu enum trong DTO/validation và nhánh switch/when; xử lý giá trị chưa biết, kiểm thử dữ liệu cũ và mới; phối hợp BE trước khi phát hành."
+        },
+        {
+          "id": "request-property-max-set",
+          "text": "the `id` request property's max was set to `9007199254740991.00`",
+          "comment": "Setting a bound rejects values the previous contract accepted. If your clients are known to stay within the new limit, lower this check with --severity-levels.",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "c57aa2c8444e",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "request-property-max-set",
+          "text": "the `transferAmount` request property's max was set to `9007199254740991.00`",
+          "comment": "Setting a bound rejects values the previous contract accepted. If your clients are known to stay within the new limit, lower this check with --severity-levels.",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "baff1d43b16f",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "request-property-min-set",
+          "text": "the `id` request property's min was set to `1.00`",
+          "comment": "Setting a bound rejects values the previous contract accepted. If your clients are known to stay within the new limit, lower this check with --severity-levels.",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "483f752a6d09",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "request-property-min-set",
+          "text": "the `transferAmount` request property's min was set to `1.00`",
+          "comment": "Setting a bound rejects values the previous contract accepted. If your clients are known to stay within the new limit, lower this check with --severity-levels.",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "b701b423682e",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "request-property-pattern-added",
+          "text": "added the pattern `\\S` to the request property `accountNumber`",
+          "comment": "This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "638c483e2234",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "request-property-pattern-added",
+          "text": "added the pattern `\\S` to the request property `gateway`",
+          "comment": "This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "3a435d3fe49e",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        },
+        {
+          "id": "new-optional-request-property",
+          "text": "added the new optional request property `content`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "f9976d36466e",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "new-optional-request-property",
+          "text": "added the new optional request property `transactionDate`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "c7fad60f1ad8",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `400`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "b2c02cba6878",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `413`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "64b96fc4f50b",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `415`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "f2ecfd5f5b73",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `422`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "d8db8b941a08",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `503`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postSePayTestModeWebhook",
+          "path": "/payments/webhooks/sepay",
+          "section": "paths",
+          "fingerprint": "e79426ab49ee",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/description",
+          "before": "Verify HMAC-SHA256 over timestamp and exact raw body before parsing. Only incoming transfers are configured. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage; failed storage returns 5xx for provider retry. The exact signature headers and canonical signing string remain subject to P14-01 sandbox PoC.",
+          "after": "Verify HMAC-SHA256 over the Unix timestamp, a period, and the exact raw body before parsing. The timestamp may differ from server time by up to 300 seconds. Send an application/json body of at most 16 KiB with identity content encoding.\n\nOnly incoming transfers are accepted. Persist or deduplicate the source transaction before acknowledging. Valid duplicate, unknown account, wrong code, or void invoice still returns 200 after durable storage. If ingest is unavailable or storage fails, return 5xx for provider retry. The signing format remains subject to P14-01 sandbox confirmation.\n\n```mermaid\nsequenceDiagram\n  participant S as SePay\n  participant G as Gateway\n  participant P as Payment\n  participant I as Receipt ingest (P14-06b)\n  S->>G: POST webhook with signature and timestamp\n  G->>P: Forward body bytes and headers\n  P->>P: Verify HMAC, then parse and validate\n  alt Authenticated, valid incoming transfer\n    opt Receipt ingest is available\n      P->>I: Submit verified transfer\n      I-->>P: Stored, duplicate, or storage failure\n    end\n    P-->>G: 200 after storage or duplicate; otherwise 5xx\n  else Rejected request\n    P-->>G: 4xx\n  end\n  G-->>S: Forward response\n```\n"
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/parameters",
+          "before": [
+            {
+              "in": "header",
+              "name": "X-SePay-Signature",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "in": "header",
+              "name": "X-SePay-Timestamp",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "after": [
+            {
+              "in": "header",
+              "name": "X-SePay-Signature",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^sha256=[0-9a-fA-F]{64}$"
+              }
+            },
+            {
+              "in": "header",
+              "name": "X-SePay-Timestamp",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[0-9]{1,16}$"
+              }
+            }
+          ]
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/accountNumber/pattern",
+          "before": null,
+          "after": "\\S"
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/content",
+          "before": null,
+          "after": {
+            "type": "string"
+          }
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/gateway/pattern",
+          "before": null,
+          "after": "\\S"
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/id/maximum",
+          "before": null,
+          "after": 9007199254740991
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/id/minimum",
+          "before": null,
+          "after": 1
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transactionDate",
+          "before": null,
+          "after": {
+            "type": "string"
+          }
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transferAmount/maximum",
+          "before": null,
+          "after": 9007199254740991
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transferAmount/minimum",
+          "before": null,
+          "after": 1
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/requestBody/content/application~1json/schema/properties/transferType/enum",
+          "before": [
+            "in",
+            "out"
+          ],
+          "after": [
+            "in"
+          ]
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/responses/400",
+          "before": null,
+          "after": {
+            "description": "Malformed JSON or request body"
+          }
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/responses/413",
+          "before": null,
+          "after": {
+            "description": "Body exceeds 16 KiB"
+          }
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/responses/415",
+          "before": null,
+          "after": {
+            "description": "Unsupported content type or content encoding"
+          }
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/responses/422",
+          "before": null,
+          "after": {
+            "description": "Invalid incoming transaction payload"
+          }
+        },
+        {
+          "pointer": "/paths/~1payments~1webhooks~1sepay/post/responses/503",
+          "before": null,
+          "after": {
+            "description": "Webhook secret or receipt ingest is unavailable; SePay should retry."
+          }
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/payments/webhooks/sepay": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "parameters": {
+                      "modified": {
+                        "header": {
+                          "x-sepay-signature": {
+                            "schema": {
+                              "pattern": {
+                                "from": "",
+                                "to": "^sha256=[0-9a-fA-F]{64}$"
+                              }
+                            }
+                          },
+                          "x-sepay-timestamp": {
+                            "schema": {
+                              "pattern": {
+                                "from": "",
+                                "to": "^[0-9]{1,16}$"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "modified": {
+                          "application/json": {
+                            "schema": {
+                              "properties": {
+                                "added": [
+                                  "content",
+                                  "transactionDate"
+                                ],
+                                "modified": {
+                                  "accountNumber": {
+                                    "pattern": {
+                                      "from": "",
+                                      "to": "\\S"
+                                    }
+                                  },
+                                  "gateway": {
+                                    "pattern": {
+                                      "from": "",
+                                      "to": "\\S"
+                                    }
+                                  },
+                                  "id": {
+                                    "min": {
+                                      "from": null,
+                                      "to": 1
+                                    },
+                                    "max": {
+                                      "from": null,
+                                      "to": 9007199254740991
+                                    }
+                                  },
+                                  "transferAmount": {
+                                    "min": {
+                                      "from": null,
+                                      "to": 1
+                                    },
+                                    "max": {
+                                      "from": null,
+                                      "to": 9007199254740991
+                                    }
+                                  },
+                                  "transferType": {
+                                    "enum": {
+                                      "deleted": [
+                                        "out"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "added": [
+                        "413",
+                        "415",
+                        "422",
+                        "503",
+                        "400"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
