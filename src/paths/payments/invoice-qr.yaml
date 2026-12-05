@@ -1,10 +1,30 @@
 get:
   tags: [Billing]
   x-apidog-folder: Payment
-  x-apidog-status: designing
+  x-apidog-status: released
   operationId: getInvoicePaymentQr
   summary: Create or refresh an invoice's SePay Test Mode VietQR
-  description: First request creates one stable invoice payment code. Later requests reuse it and use the current verified account and latest remaining VND. Each shown code-account pair is retained. No new QR for locked actors, void/unissued/fully paid invoices, or missing verified accounts.
+  description: |
+    The first successful GET creates a stable invoice payment code. Each successful GET uses the current verified account and latest positive VND balance and records a QR issuance in Payment's transaction.
+
+    ```mermaid
+    sequenceDiagram
+      participant Client
+      participant Gateway
+      participant Payment
+      participant Tenancy
+      participant DB as Payment PostgreSQL
+      Client->>Gateway: GET /api/v1/payments/invoices/{invoiceId}/qr
+      Gateway->>Payment: Forward authenticated request
+      Payment->>Tenancy: GET /internal/payment/invoices/{invoiceId} (actorId, create_qr)
+      Tenancy-->>Payment: Authorized invoice context
+      Payment->>DB: Lock invoice then landlord, read ledger and active account
+      Payment->>DB: Reuse or insert payment reference, save QR issuance, commit
+      Payment-->>Gateway: 200 PAYMENT_QR_FETCHED
+      Gateway-->>Client: Payment code, account, amount and VietQR URL
+    ```
+
+    Locked actors, non-issued invoices, balances of zero, cancellation reservations and missing verified accounts prevent QR issuance.
   x-error-codes: [ACCOUNT_LOCKED, INVOICE_NOT_FOUND, INVOICE_NOT_ISSUED, INVOICE_FULLY_PAID, INVOICE_PAYMENT_CLOSING, PAYMENT_ACCOUNT_NOT_CONFIGURED, DEPENDENCY_UNAVAILABLE]
   parameters:
     - in: path

@@ -20464,10 +20464,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "getInvoicePaymentQr",
         "summary": "Create or refresh an invoice's SePay Test Mode VietQR",
-        "description": "First request creates one stable invoice payment code. Later requests reuse it and use the current verified account and latest remaining VND. Each shown code-account pair is retained. No new QR for locked actors, void/unissued/fully paid invoices, or missing verified accounts.",
+        "description": "The first successful GET creates a stable invoice payment code. Each successful GET uses the current verified account and latest positive VND balance and records a QR issuance in Payment's transaction.\n\n```mermaid\nsequenceDiagram\n  participant Client\n  participant Gateway\n  participant Payment\n  participant Tenancy\n  participant DB as Payment PostgreSQL\n  Client->>Gateway: GET /api/v1/payments/invoices/{invoiceId}/qr\n  Gateway->>Payment: Forward authenticated request\n  Payment->>Tenancy: GET /internal/payment/invoices/{invoiceId} (actorId, create_qr)\n  Tenancy-->>Payment: Authorized invoice context\n  Payment->>DB: Lock invoice then landlord, read ledger and active account\n  Payment->>DB: Reuse or insert payment reference, save QR issuance, commit\n  Payment-->>Gateway: 200 PAYMENT_QR_FETCHED\n  Gateway-->>Client: Payment code, account, amount and VietQR URL\n```\n\nLocked actors, non-issued invoices, balances of zero, cancellation reservations and missing verified accounts prevent QR issuance.\n",
         "x-error-codes": [
           "ACCOUNT_LOCKED",
           "INVOICE_NOT_FOUND",
@@ -35100,7 +35100,7 @@
           "code": {
             "type": "string",
             "description": "Stable per invoice after the first QR request",
-            "example": "RF0123456789ABCDEF"
+            "example": "RTFABCDEFGH23"
           },
           "amount": {
             "type": "string",
@@ -35110,7 +35110,7 @@
           },
           "bankCode": {
             "type": "string",
-            "example": "VCB"
+            "example": "ACB"
           },
           "accountNumber": {
             "type": "string",
