@@ -20258,11 +20258,16 @@
                       ]
                     },
                     "data": {
-                      "type": "object",
-                      "nullable": true,
-                      "allOf": [
+                      "oneOf": [
                         {
                           "$ref": "#/components/schemas/PaymentReceivingAccountResponseDto"
+                        },
+                        {
+                          "type": "object",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
                         }
                       ]
                     }
