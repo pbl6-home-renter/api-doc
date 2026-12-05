@@ -5,11 +5,39 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **77**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **78**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `a6df5d0287ca41e34066b064bbeaf50273afd1be57e52e009a913be463df3f10`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-05T16:05:30.878Z; commit time: 2026-12-05T23:05:20+07:00
+- Commit nền: 1e3daa154a1e2ca86fd1140aece5d81dcd0e1b09
+- Commit đích/bối cảnh: [d3d9f356a011217f64c921d9d8c4b0dcdfdb54c9](https://github.com/pbl6-home-renter/api-doc/commit/d3d9f356a011217f64c921d9d8c4b0dcdfdb54c9)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/99](https://github.com/pbl6-home-renter/api-doc/pull/99)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | POST /payments/manual-receipts/{receiptId}/adjustments | the `reason` request property's maxLength was set to `500` (`request-property-max-length-set`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/description` | "Active owning landlord only. Original receipt remains immutable. Effective receipt amount cannot become negative. Same idempotency rules as manual receipt creation." | "Active owning landlord only. Original receipt remains immutable. Effective receipt amount cannot become negative (reducing to 0 is allowed). A reduction must keep already-refunded money within the invoice excess. Same idempotency rules as manual receipt creation." |
+| `/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/requestBody/content/application~1json/schema/properties/reason/maxLength` | null | 500 |
+| `/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/responses/409/description` | "RECEIPT_NOT_MANUAL, ADJUSTMENT_EXCEEDS_RECEIPT, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED" | "RECEIPT_NOT_MANUAL, ADJUSTMENT_EXCEEDS_RECEIPT, ADJUSTMENT_CONFLICTS_REFUND (reduction would leave less excess than already refunded), INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED" |
+| `/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/x-apidog-status` | "designing" | "released" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — NEEDS_REVIEW
 

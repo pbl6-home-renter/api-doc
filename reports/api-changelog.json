@@ -89746,6 +89746,122 @@
           }
         }
       }
+    },
+    {
+      "id": "a6df5d0287ca41e34066b064bbeaf50273afd1be57e52e009a913be463df3f10",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "ab3f24164495f1134903f79708325db8f333706bb60b80f6c15e8eae8d5f2127",
+      "headHash": "b82bdb82034f284147430c9af07ef5a050c1a5c435131f748a300878ab03564a",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-05T16:05:30.878Z",
+      "committedAt": "2026-12-05T23:05:20+07:00",
+      "baseCommit": "1e3daa154a1e2ca86fd1140aece5d81dcd0e1b09",
+      "headCommit": "d3d9f356a011217f64c921d9d8c4b0dcdfdb54c9",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/99",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/d3d9f356a011217f64c921d9d8c4b0dcdfdb54c9",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "request-property-max-length-set",
+          "text": "the `reason` request property's maxLength was set to `500`",
+          "comment": "Setting a bound rejects values the previous contract accepted. If your clients are known to stay within the new limit, lower this check with --severity-levels.",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postManualReceiptAdjustment",
+          "path": "/payments/manual-receipts/{receiptId}/adjustments",
+          "section": "paths",
+          "fingerprint": "d2e1f6115517",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/description",
+          "before": "Active owning landlord only. Original receipt remains immutable. Effective receipt amount cannot become negative. Same idempotency rules as manual receipt creation.",
+          "after": "Active owning landlord only. Original receipt remains immutable. Effective receipt amount cannot become negative (reducing to 0 is allowed). A reduction must keep already-refunded money within the invoice excess. Same idempotency rules as manual receipt creation."
+        },
+        {
+          "pointer": "/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/requestBody/content/application~1json/schema/properties/reason/maxLength",
+          "before": null,
+          "after": 500
+        },
+        {
+          "pointer": "/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/responses/409/description",
+          "before": "RECEIPT_NOT_MANUAL, ADJUSTMENT_EXCEEDS_RECEIPT, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED",
+          "after": "RECEIPT_NOT_MANUAL, ADJUSTMENT_EXCEEDS_RECEIPT, ADJUSTMENT_CONFLICTS_REFUND (reduction would leave less excess than already refunded), INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+        },
+        {
+          "pointer": "/paths/~1payments~1manual-receipts~1{receiptId}~1adjustments/post/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/payments/manual-receipts/{receiptId}/adjustments": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "modified": {
+                          "application/json": {
+                            "schema": {
+                              "properties": {
+                                "modified": {
+                                  "reason": {
+                                    "maxLength": {
+                                      "from": null,
+                                      "to": 500
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
