@@ -20783,10 +20783,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "postManualReceiptAdjustment",
         "summary": "Add a signed correction to a manual receipt",
-        "description": "Active owning landlord only. Original receipt remains immutable. Effective receipt amount cannot become negative. Same idempotency rules as manual receipt creation.",
+        "description": "Active owning landlord only. Original receipt remains immutable. Effective receipt amount cannot become negative (reducing to 0 is allowed). A reduction must keep already-refunded money within the invoice excess. Same idempotency rules as manual receipt creation.",
         "parameters": [
           {
             "in": "path",
@@ -20825,7 +20825,8 @@
                   },
                   "reason": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 500
                   }
                 }
               }
@@ -20875,7 +20876,7 @@
             "description": "RECEIPT_NOT_FOUND"
           },
           "409": {
-            "description": "RECEIPT_NOT_MANUAL, ADJUSTMENT_EXCEEDS_RECEIPT, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+            "description": "RECEIPT_NOT_MANUAL, ADJUSTMENT_EXCEEDS_RECEIPT, ADJUSTMENT_CONFLICTS_REFUND (reduction would leave less excess than already refunded), INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
           },
           "422": {
             "description": "VALIDATION_FAILED"
