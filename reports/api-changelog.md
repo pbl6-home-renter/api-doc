@@ -5,11 +5,39 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **73**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **74**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `2fc0796b5a493982490c521356b0c5048259e69169cda602c8ad206790d239c6`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-05T03:55:26.802Z; commit time: 2026-12-05T10:55:14+07:00
+- Commit nền: a4f88cf6c54c3a51cda52a797705c08848fa932b
+- Commit đích/bối cảnh: [69f1f82320064079d7eea9cf84d2d79d2c142a9d](https://github.com/pbl6-home-renter/api-doc/commit/69f1f82320064079d7eea9cf84d2d79d2c142a9d)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/95](https://github.com/pbl6-home-renter/api-doc/pull/95)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | POST /payments/invoices/{invoiceId}/manual-receipts | the `note` request property's maxLength was set to `500` (`request-property-max-length-set`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1payments~1invoices~1{invoiceId}~1manual-receipts/post/description` | "Active owning landlord only. external_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account. Same key and payload returns original result; another payload returns 409 IDEMPOTENCY_KEY_REUSED." | "An active landlord can record money received for their own issued invoice.\nexternal_transfer requires explicit acknowledgement that the transfer was outside the connected SePay account.\nThe same key and normalized payload, including the invoice ID, return the original result.\nA different payload with the same key for that landlord returns 409 IDEMPOTENCY_KEY_REUSED.\n\n```mermaid\nsequenceDiagram\n  actor Landlord\n  participant Payment\n  participant Tenancy\n  participant DB as Payment PostgreSQL\n  Landlord-&gt;&gt;Payment: POST manual-receipts with Idempotency-Key\n  Payment-&gt;&gt;Tenancy: GET invoice context with action=write\n  Tenancy--&gt;&gt;Payment: Authorized invoice context\n  Payment-&gt;&gt;DB: Lock invoice and insert or retrieve receipt by landlord and key\n  alt New receipt for an issued invoice open for collection\n    Payment-&gt;&gt;DB: Append allocation and commit the allocated receipt\n  else Replay with matching payload\n    DB--&gt;&gt;Payment: Original receipt\n  end\n  Payment--&gt;&gt;Landlord: 201 PAYMENT_MANUAL_RECEIPT_RECORDED\n```\n" |
+| `/paths/~1payments~1invoices~1{invoiceId}~1manual-receipts/post/requestBody/content/application~1json/schema/properties/amount/description` | null | "Positive whole VND up to 9007199254740991." |
+| `/paths/~1payments~1invoices~1{invoiceId}~1manual-receipts/post/requestBody/content/application~1json/schema/properties/note/maxLength` | null | 500 |
+| `/paths/~1payments~1invoices~1{invoiceId}~1manual-receipts/post/x-apidog-status` | "designing" | "released" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 
