@@ -90081,6 +90081,560 @@
           }
         }
       }
+    },
+    {
+      "id": "b87b031475b4cdb480f31d4d28240dcd4ac3889248cdea33d755e250d9190c62",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "91a8fd7a56c70c51c706de8a787e78cfbd08ddd43a94a8cf8e6bb50a752e72db",
+      "headHash": "0a3011e628c75c502ba836626c6e24c102954abf1664c73b2cd8eb33719924a0",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-07T13:40:05.561Z",
+      "committedAt": "2026-12-07T20:39:53+07:00",
+      "baseCommit": "8fdf0294535d43dc995e4a343a994d7ef6f6d74e",
+      "headCommit": "97de6ba999d1a011194ddf987b9ffe17e80d774f",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/102",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/97de6ba999d1a011194ddf987b9ffe17e80d774f",
+      "metadataKind": "Git revision thực tế",
+      "reason": "Payment phải quyết định cạnh tranh giữa hủy hóa đơn và tiền về theo thứ tự commit (P14-D111). Contract cần mã lỗi cụ thể để Tenancy (P14-05e/05g) phân biệt được: từ chối vì đã thu tiền, đang có yêu cầu hủy khác, và kết quả xung đột. Payment không tự mở khóa invoice còn `issued`, nên Tenancy bắt buộc gửi `succeeded=false` khi yêu cầu hủy thất bại.\n\nTriển khai: pbl6-home-renter/payment-service#18",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `status` from the response with the `200` status",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidCompletion",
+          "path": "/internal/payments/invoices/{invoiceId}/void-completion",
+          "section": "paths",
+          "fingerprint": "df957a188ab5",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `reservationId` from the response with the `200` status",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "e6a1a17cb53e",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "response-required-property-removed",
+          "text": "removed the required property `status` from the response with the `200` status",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "fe7546607464",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `400`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidCompletion",
+          "path": "/internal/payments/invoices/{invoiceId}/void-completion",
+          "section": "paths",
+          "fingerprint": "c0268df6e1ee",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `422`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidCompletion",
+          "path": "/internal/payments/invoices/{invoiceId}/void-completion",
+          "section": "paths",
+          "fingerprint": "e9b7430459fc",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `code` to the response with the `200` status",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidCompletion",
+          "path": "/internal/payments/invoices/{invoiceId}/void-completion",
+          "section": "paths",
+          "fingerprint": "b9f42c46d275",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới code; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data` to the response with the `200` status",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidCompletion",
+          "path": "/internal/payments/invoices/{invoiceId}/void-completion",
+          "section": "paths",
+          "fingerprint": "31bd44967b55",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `statusCode` to the response with the `200` status",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidCompletion",
+          "path": "/internal/payments/invoices/{invoiceId}/void-completion",
+          "section": "paths",
+          "fingerprint": "55a73f6fb3b5",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới statusCode; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `400`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "07c814241d97",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `404`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "41012d9c33f0",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-non-success-status-added",
+          "text": "added the non-success response with the status `422`",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "8b7ec0759e8b",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `code` to the response with the `200` status",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "c0ee8535c934",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới code; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data` to the response with the `200` status",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "94ab97af6307",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `statusCode` to the response with the `200` status",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postInternalPaymentVoidReservation",
+          "path": "/internal/payments/invoices/{invoiceId}/void-reservation",
+          "section": "paths",
+          "fingerprint": "2f61e5d3a8f3",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới statusCode; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/description",
+          "before": "Tenancy only. Idempotent by invoiceId and cancellationId. When outcome is uncertain, reconciliation checks Tenancy before releasing reservation.",
+          "after": "Tenancy only, authenticated with x-service-token. Idempotent by invoiceId and cancellationId: repeating the same outcome returns the same status without new effects; the opposite outcome is refused. succeeded=true closes collection for the invoice and moves held receipts to review (invoice_void). succeeded=false is applied only after Payment confirms with Tenancy that the invoice is still issued; then collection reopens and held receipts are allocated with their full received amount. Recovery: Payment's worker re-checks reservations pending for more than 10 minutes and finalizes succeeded=true only when Tenancy reports the invoice `void`. It never releases an invoice that is still issued, so Tenancy (P14-05g) must send succeeded=false once its cancel request is known to have failed."
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/allOf",
+          "before": null,
+          "after": [
+            {
+              "$ref": "#/components/schemas/success-single"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "PAYMENT_VOID_COMPLETED"
+                  ]
+                },
+                "data": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "completed",
+                        "released"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/properties",
+          "before": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "completed",
+                "released"
+              ]
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/required",
+          "before": [
+            "status"
+          ],
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/type",
+          "before": "object",
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/description",
+          "before": "Reservation finalized or released.",
+          "after": "Reservation finalized or released (PAYMENT_VOID_COMPLETED)."
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/400",
+          "before": null,
+          "after": {
+            "description": "Invalid invoiceId path parameter (BAD_REQUEST)"
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/401/description",
+          "before": "Invalid service token",
+          "after": "Invalid service token (UNAUTHORIZED)"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/409/description",
+          "before": "CANCELLATION_NOT_RESERVED or outcome conflicts with recorded result",
+          "after": "CANCELLATION_NOT_RESERVED (cancellationId does not hold the invoice) or VOID_OUTCOME_CONFLICT (opposite outcome already recorded, or succeeded=false while Tenancy reports the invoice is not issued)"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/422",
+          "before": null,
+          "after": {
+            "description": "Invalid body (VALIDATION_FAILED)"
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/503/description",
+          "before": "Payment unavailable; Tenancy must retry the same completion",
+          "after": "Payment, or Tenancy confirmation for succeeded=false, unavailable (DEPENDENCY_UNAVAILABLE); reservation stays pending, Tenancy must retry the same completion"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/description",
+          "before": "Tenancy only. Idempotent by invoiceId and cancellationId. Payment serializes this check with receipt allocation. Incoming webhook during reservation is persisted for review, not allocated.",
+          "after": "Tenancy only, authenticated with x-service-token. Call before writing `void`. Payment serializes this check with every receipt allocation on the same per-invoice lock, so commit order (not bank time) decides between the cancellation and incoming money. Effective collection includes manual adjustments; an invoice adjusted back to zero can be reserved. Idempotent by invoiceId and cancellationId: replaying a held or completed cancellation returns the same reservation. A cancellation already released with succeeded=false cannot reserve again (IDEMPOTENCY_KEY_REUSED); Tenancy must use a new cancellationId. While reserved, incoming webhooks are stored and held, not allocated."
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/requestBody/content/application~1json/schema/properties/cancellationId/description",
+          "before": null,
+          "after": "Tenancy cancel requestId (the Web Idempotency-Key)."
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/allOf",
+          "before": null,
+          "after": [
+            {
+              "$ref": "#/components/schemas/success-single"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "PAYMENT_VOID_RESERVED"
+                  ]
+                },
+                "data": {
+                  "type": "object",
+                  "required": [
+                    "reservationId",
+                    "status"
+                  ],
+                  "properties": {
+                    "reservationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "reserved"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/properties",
+          "before": {
+            "reservationId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "reserved"
+              ]
+            }
+          },
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/required",
+          "before": [
+            "reservationId",
+            "status"
+          ],
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/type",
+          "before": "object",
+          "after": null
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/description",
+          "before": "Reservation held or same reservation replayed.",
+          "after": "Reservation held or same reservation replayed (PAYMENT_VOID_RESERVED)."
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/400",
+          "before": null,
+          "after": {
+            "description": "Invalid invoiceId path parameter (BAD_REQUEST)"
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/401/description",
+          "before": "Invalid service token",
+          "after": "Invalid service token (UNAUTHORIZED)"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/404",
+          "before": null,
+          "after": {
+            "description": "Invoice collection belongs to another landlord (INVOICE_NOT_FOUND)"
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/409/description",
+          "before": "INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED",
+          "after": "INVOICE_HAS_RECEIPTS (effective collection > 0), INVOICE_PAYMENT_CLOSING (another cancellation holds it), INVOICE_NOT_ISSUED (already voided by another cancellation), or IDEMPOTENCY_KEY_REUSED (cancellation already released)"
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/422",
+          "before": null,
+          "after": {
+            "description": "Invalid body (VALIDATION_FAILED)"
+          }
+        },
+        {
+          "pointer": "/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/internal/payments/invoices/{invoiceId}/void-completion": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    },
+                    "responses": {
+                      "added": [
+                        "422",
+                        "400"
+                      ],
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "required": {
+                                    "added": [
+                                      "statusCode",
+                                      "code",
+                                      "data"
+                                    ],
+                                    "deleted": [
+                                      "status"
+                                    ]
+                                  },
+                                  "properties": {
+                                    "added": [
+                                      "statusCode",
+                                      "code",
+                                      "data"
+                                    ],
+                                    "deleted": [
+                                      "status"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/internal/payments/invoices/{invoiceId}/void-reservation": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    },
+                    "responses": {
+                      "added": [
+                        "404",
+                        "422",
+                        "400"
+                      ],
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "required": {
+                                    "added": [
+                                      "data",
+                                      "statusCode",
+                                      "code"
+                                    ],
+                                    "deleted": [
+                                      "reservationId",
+                                      "status"
+                                    ]
+                                  },
+                                  "properties": {
+                                    "added": [
+                                      "data",
+                                      "statusCode",
+                                      "code"
+                                    ],
+                                    "deleted": [
+                                      "status",
+                                      "reservationId"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

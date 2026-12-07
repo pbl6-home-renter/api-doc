@@ -5,11 +5,73 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **80**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **81**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `b87b031475b4cdb480f31d4d28240dcd4ac3889248cdea33d755e250d9190c62`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-07T13:40:05.561Z; commit time: 2026-12-07T20:39:53+07:00
+- Commit nền: 8fdf0294535d43dc995e4a343a994d7ef6f6d74e
+- Commit đích/bối cảnh: [97de6ba999d1a011194ddf987b9ffe17e80d774f](https://github.com/pbl6-home-renter/api-doc/commit/97de6ba999d1a011194ddf987b9ffe17e80d774f)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/102](https://github.com/pbl6-home-renter/api-doc/pull/102)
+- Loại metadata: Git revision thực tế
+- Lý do: Payment phải quyết định cạnh tranh giữa hủy hóa đơn và tiền về theo thứ tự commit (P14-D111). Contract cần mã lỗi cụ thể để Tenancy (P14-05e/05g) phân biệt được: từ chối vì đã thu tiền, đang có yêu cầu hủy khác, và kết quả xung đột. Payment không tự mở khóa invoice còn `issued`, nên Tenancy bắt buộc gửi `succeeded=false` khi yêu cầu hủy thất bại.  Triển khai: pbl6-home-renter/payment-service#18
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | POST /internal/payments/invoices/{invoiceId}/void-completion | removed the required property `status` from the response with the `200` status (`response-required-property-removed`) | FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ. |
+| BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | removed the required property `reservationId` from the response with the `200` status (`response-required-property-removed`) | FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ. |
+| BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | removed the required property `status` from the response with the `200` status (`response-required-property-removed`) | FE và Mobile: tìm các lời gọi/DTO đang dùng vị trí bị xóa, chuyển sang contract thay thế và kiểm thử màn hình liên quan; BE xác nhận thời gian duy trì phiên bản cũ. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-completion | added the non-success response with the status `400` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-completion | added the non-success response with the status `422` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-completion | added the required property `code` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới code; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-completion | added the required property `data` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-completion | added the required property `statusCode` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới statusCode; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | added the non-success response with the status `400` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | added the non-success response with the status `404` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | added the non-success response with the status `422` (`response-non-success-status-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | added the required property `code` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới code; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | added the required property `data` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | POST /internal/payments/invoices/{invoiceId}/void-reservation | added the required property `statusCode` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới statusCode; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/description` | "Tenancy only. Idempotent by invoiceId and cancellationId. When outcome is uncertain, reconciliation checks Tenancy before releasing reservation." | "Tenancy only, authenticated with x-service-token. Idempotent by invoiceId and cancellationId: repeating the same outcome returns the same status without new effects; the opposite outcome is refused. succeeded=true closes collection for the invoice and moves held receipts to review (invoice_void). succeeded=false is applied only after Payment confirms with Tenancy that the invoice is still issued; then collection reopens and held receipts are allocated with their full received amount. Recovery: Payment's worker re-checks reservations pending for more than 10 minutes and finalizes succeeded=true only when Tenancy reports the invoice `void`. It never releases an invoice that is still issued, so Tenancy (P14-05g) must send succeeded=false once its cancel request is known to have failed." |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/allOf` | null | [{"$ref":"#/components/schemas/success-single"},{"type":"object","properties":{"code":{"type":"string","enum":["PAYMENT_VOID_COMPLETED"]},"data":{"type":"object","required":["status"],"properties":{"status":{"type":"string","enum":["completed","released"]}}}}}] |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/properties` | {"status":{"type":"string","enum":["completed","released"]}} | null |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/required` | ["status"] | null |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/content/application~1json/schema/type` | "object" | null |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/200/description` | "Reservation finalized or released." | "Reservation finalized or released (PAYMENT_VOID_COMPLETED)." |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/400` | null | {"description":"Invalid invoiceId path parameter (BAD_REQUEST)"} |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/401/description` | "Invalid service token" | "Invalid service token (UNAUTHORIZED)" |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/409/description` | "CANCELLATION_NOT_RESERVED or outcome conflicts with recorded result" | "CANCELLATION_NOT_RESERVED (cancellationId does not hold the invoice) or VOID_OUTCOME_CONFLICT (opposite outcome already recorded, or succeeded=false while Tenancy reports the invoice is not issued)" |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/422` | null | {"description":"Invalid body (VALIDATION_FAILED)"} |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/responses/503/description` | "Payment unavailable; Tenancy must retry the same completion" | "Payment, or Tenancy confirmation for succeeded=false, unavailable (DEPENDENCY_UNAVAILABLE); reservation stays pending, Tenancy must retry the same completion" |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-completion/post/x-apidog-status` | "designing" | "released" |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/description` | "Tenancy only. Idempotent by invoiceId and cancellationId. Payment serializes this check with receipt allocation. Incoming webhook during reservation is persisted for review, not allocated." | "Tenancy only, authenticated with x-service-token. Call before writing `void`. Payment serializes this check with every receipt allocation on the same per-invoice lock, so commit order (not bank time) decides between the cancellation and incoming money. Effective collection includes manual adjustments; an invoice adjusted back to zero can be reserved. Idempotent by invoiceId and cancellationId: replaying a held or completed cancellation returns the same reservation. A cancellation already released with succeeded=false cannot reserve again (IDEMPOTENCY_KEY_REUSED); Tenancy must use a new cancellationId. While reserved, incoming webhooks are stored and held, not allocated." |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/requestBody/content/application~1json/schema/properties/cancellationId/description` | null | "Tenancy cancel requestId (the Web Idempotency-Key)." |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/allOf` | null | [{"$ref":"#/components/schemas/success-single"},{"type":"object","properties":{"code":{"type":"string","enum":["PAYMENT_VOID_RESERVED"]},"data":{"type":"object","required":["reservationId","status"],"properties":{"reservationId":{"type":"string","format":"uuid"},"status":{"type":"string","enum":["reserved"]}}}}}] |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/properties` | {"reservationId":{"type":"string","format":"uuid"},"status":{"type":"string","enum":["reserved"]}} | null |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/required` | ["reservationId","status"] | null |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/content/application~1json/schema/type` | "object" | null |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/200/description` | "Reservation held or same reservation replayed." | "Reservation held or same reservation replayed (PAYMENT_VOID_RESERVED)." |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/400` | null | {"description":"Invalid invoiceId path parameter (BAD_REQUEST)"} |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/401/description` | "Invalid service token" | "Invalid service token (UNAUTHORIZED)" |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/404` | null | {"description":"Invoice collection belongs to another landlord (INVOICE_NOT_FOUND)"} |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/409/description` | "INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED" | "INVOICE_HAS_RECEIPTS (effective collection &gt; 0), INVOICE_PAYMENT_CLOSING (another cancellation holds it), INVOICE_NOT_ISSUED (already voided by another cancellation), or IDEMPOTENCY_KEY_REUSED (cancellation already released)" |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/responses/422` | null | {"description":"Invalid body (VALIDATION_FAILED)"} |
+| `/paths/~1internal~1payments~1invoices~1{invoiceId}~1void-reservation/post/x-apidog-status` | "designing" | "released" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — NEEDS_REVIEW
 
