@@ -89978,6 +89978,109 @@
           }
         }
       }
+    },
+    {
+      "id": "f804d9f033c0a2aa96100fccab328bdbeef02020f3edbf8c93fa4d7b4c538149",
+      "label": "Thay đổi contract từ Git",
+      "classification": "NEEDS_REVIEW",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "8b55b5062a9da529e5dc787e5069f59221feca99a4518344d873254c6811db58",
+      "headHash": "91a8fd7a56c70c51c706de8a787e78cfbd08ddd43a94a8cf8e6bb50a752e72db",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-07T04:03:44.005Z",
+      "committedAt": "2026-12-07T11:03:32+07:00",
+      "baseCommit": "844970afeb3a76140bb65922a6c68cdf6e4e16d8",
+      "headCommit": "d7ca3571cf650722eae76746c8208e9ca21795f6",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/101",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/d7ca3571cf650722eae76746c8208e9ca21795f6",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "unclassified-diff",
+          "level": 2,
+          "section": "specification",
+          "text": "Có khác biệt cấu trúc/metadata nhưng engine không phân loại tác động; xem bảng trước/sau.",
+          "classification": "NEEDS_REVIEW",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/paths/~1payments~1receipts~1review/get/description",
+          "before": "Active or locked landlord may read only receipts on their own connected accounts. Unknown-account quarantine is not exposed. Sorted by occurredAt DESC, id DESC; cursor is opaque.",
+          "after": "Active or locked landlords may read SePay receipts awaiting review on their own receiving connections. The page exposes only the sanitized description when available. It excludes quarantined and allocated receipts and sorts by occurredAt DESC, id DESC with an opaque cursor.\n\nWebhook ingest (P14-06b) can leave valid receipts in needs_review before automatic matching (P14-06c).\n\n```mermaid\nsequenceDiagram\n  participant L as Landlord\n  participant G as Gateway\n  participant P as Payment\n  participant DB as PostgreSQL\n  L->>G: GET /api/v1/payments/receipts/review\n  G->>P: Forward authenticated request\n  P->>P: Check landlord access and decode cursor\n  alt Invalid cursor\n    P-->>L: 422 INVALID_CURSOR via Gateway\n  else Valid page request\n    P->>DB: Read own unallocated SePay review receipts by keyset\n    DB-->>P: Public fields and cursor position\n    P-->>L: 200 items and nextCursor via Gateway\n  end\n```\n"
+        },
+        {
+          "pointer": "/paths/~1payments~1receipts~1review/get/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        },
+        {
+          "pointer": "/paths/~1payments~1receipts~1{receiptId}~1allocations/post/description",
+          "before": "Active owning landlord only. Receipt and invoice must belong to the same landlord. One receipt may be allocated at most once; allocation and audit reason are persisted atomically.",
+          "after": "An active landlord can allocate an unallocated SePay review receipt from their receiving connection to an issued invoice they own. The full received amount, actor and trimmed reason are recorded with the allocation. One receipt may be allocated at most once.\n\n```mermaid\nsequenceDiagram\n  participant L as Landlord\n  participant G as Gateway\n  participant P as Payment\n  participant T as Tenancy\n  participant DB as PostgreSQL\n  L->>G: POST /api/v1/payments/receipts/{receiptId}/allocations\n  G->>P: Forward authenticated request\n  P->>DB: Verify receipt and receiving connection ownership\n  P->>T: Read invoice payment context with action=write\n  T-->>P: Authorized invoice owner and status\n  alt Receipt or invoice not found, or Tenancy unavailable\n    P-->>L: 404 or 503 via Gateway\n  else Ownership verified\n    P->>DB: Begin and lock invoice collection, then receipt\n    alt Receipt already allocated or invoice cannot accept allocations\n      P->>DB: Roll back\n      P-->>L: 409 via Gateway\n    else Receipt and invoice can be allocated\n      P->>DB: Insert REVIEW allocation and mark receipt allocated\n      P->>DB: Commit\n      P-->>L: 201 PAYMENT_RECEIPT_ALLOCATED via Gateway\n    end\n  end\n```\n"
+        },
+        {
+          "pointer": "/paths/~1payments~1receipts~1{receiptId}~1allocations/post/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/payments/receipts/review": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/payments/receipts/{receiptId}/allocations": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

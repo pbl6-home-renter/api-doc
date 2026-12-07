@@ -5,11 +5,38 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **79**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **80**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — NEEDS_REVIEW
+
+- ID: `f804d9f033c0a2aa96100fccab328bdbeef02020f3edbf8c93fa4d7b4c538149`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-07T04:03:44.005Z; commit time: 2026-12-07T11:03:32+07:00
+- Commit nền: 844970afeb3a76140bb65922a6c68cdf6e4e16d8
+- Commit đích/bối cảnh: [d7ca3571cf650722eae76746c8208e9ca21795f6](https://github.com/pbl6-home-renter/api-doc/commit/d7ca3571cf650722eae76746c8208e9ca21795f6)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/101](https://github.com/pbl6-home-renter/api-doc/pull/101)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| NEEDS_REVIEW | specification | Có khác biệt cấu trúc/metadata nhưng engine không phân loại tác động; xem bảng trước/sau. (`unclassified-diff`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1payments~1receipts~1review/get/description` | "Active or locked landlord may read only receipts on their own connected accounts. Unknown-account quarantine is not exposed. Sorted by occurredAt DESC, id DESC; cursor is opaque." | "Active or locked landlords may read SePay receipts awaiting review on their own receiving connections. The page exposes only the sanitized description when available. It excludes quarantined and allocated receipts and sorts by occurredAt DESC, id DESC with an opaque cursor.\n\nWebhook ingest (P14-06b) can leave valid receipts in needs_review before automatic matching (P14-06c).\n\n```mermaid\nsequenceDiagram\n  participant L as Landlord\n  participant G as Gateway\n  participant P as Payment\n  participant DB as PostgreSQL\n  L-&gt;&gt;G: GET /api/v1/payments/receipts/review\n  G-&gt;&gt;P: Forward authenticated request\n  P-&gt;&gt;P: Check landlord access and decode cursor\n  alt Invalid cursor\n    P--&gt;&gt;L: 422 INVALID_CURSOR via Gateway\n  else Valid page request\n    P-&gt;&gt;DB: Read own unallocated SePay review receipts by keyset\n    DB--&gt;&gt;P: Public fields and cursor position\n    P--&gt;&gt;L: 200 items and nextCursor via Gateway\n  end\n```\n" |
+| `/paths/~1payments~1receipts~1review/get/x-apidog-status` | "designing" | "released" |
+| `/paths/~1payments~1receipts~1{receiptId}~1allocations/post/description` | "Active owning landlord only. Receipt and invoice must belong to the same landlord. One receipt may be allocated at most once; allocation and audit reason are persisted atomically." | "An active landlord can allocate an unallocated SePay review receipt from their receiving connection to an issued invoice they own. The full received amount, actor and trimmed reason are recorded with the allocation. One receipt may be allocated at most once.\n\n```mermaid\nsequenceDiagram\n  participant L as Landlord\n  participant G as Gateway\n  participant P as Payment\n  participant T as Tenancy\n  participant DB as PostgreSQL\n  L-&gt;&gt;G: POST /api/v1/payments/receipts/{receiptId}/allocations\n  G-&gt;&gt;P: Forward authenticated request\n  P-&gt;&gt;DB: Verify receipt and receiving connection ownership\n  P-&gt;&gt;T: Read invoice payment context with action=write\n  T--&gt;&gt;P: Authorized invoice owner and status\n  alt Receipt or invoice not found, or Tenancy unavailable\n    P--&gt;&gt;L: 404 or 503 via Gateway\n  else Ownership verified\n    P-&gt;&gt;DB: Begin and lock invoice collection, then receipt\n    alt Receipt already allocated or invoice cannot accept allocations\n      P-&gt;&gt;DB: Roll back\n      P--&gt;&gt;L: 409 via Gateway\n    else Receipt and invoice can be allocated\n      P-&gt;&gt;DB: Insert REVIEW allocation and mark receipt allocated\n      P-&gt;&gt;DB: Commit\n      P--&gt;&gt;L: 201 PAYMENT_RECEIPT_ALLOCATED via Gateway\n    end\n  end\n```\n" |
+| `/paths/~1payments~1receipts~1{receiptId}~1allocations/post/x-apidog-status` | "designing" | "released" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 
