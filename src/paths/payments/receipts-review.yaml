@@ -1,10 +1,31 @@
 get:
   tags: [Billing]
   x-apidog-folder: Payment
-  x-apidog-status: designing
+  x-apidog-status: released
   operationId: getPaymentReceiptsReview
   summary: List unmatched SePay transactions for the owning landlord
-  description: Active or locked landlord may read only receipts on their own connected accounts. Unknown-account quarantine is not exposed. Sorted by occurredAt DESC, id DESC; cursor is opaque.
+  description: |
+    Active or locked landlords may read SePay receipts awaiting review on their own receiving connections. The page exposes only the sanitized description when available. It excludes quarantined and allocated receipts and sorts by occurredAt DESC, id DESC with an opaque cursor.
+
+    Webhook ingest (P14-06b) can leave valid receipts in needs_review before automatic matching (P14-06c).
+
+    ```mermaid
+    sequenceDiagram
+      participant L as Landlord
+      participant G as Gateway
+      participant P as Payment
+      participant DB as PostgreSQL
+      L->>G: GET /api/v1/payments/receipts/review
+      G->>P: Forward authenticated request
+      P->>P: Check landlord access and decode cursor
+      alt Invalid cursor
+        P-->>L: 422 INVALID_CURSOR via Gateway
+      else Valid page request
+        P->>DB: Read own unallocated SePay review receipts by keyset
+        DB-->>P: Public fields and cursor position
+        P-->>L: 200 items and nextCursor via Gateway
+      end
+    ```
   parameters:
     - in: query
       name: cursor
@@ -29,8 +50,10 @@ get:
                 properties:
                   items:
                     type: array
-                    items: { $ref: ../../openapi.yaml#/components/schemas/PaymentReviewItemDto }
+                    items:
+                      $ref: ../../openapi.yaml#/components/schemas/PaymentReviewItemDto
                   nextCursor: { type: string, nullable: true }
-    '422': { description: INVALID_CURSOR (same code and status as other cursor APIs) }
+    '422':
+      description: INVALID_CURSOR (same code and status as other cursor APIs)
     '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
     '403': { description: FORBIDDEN }
