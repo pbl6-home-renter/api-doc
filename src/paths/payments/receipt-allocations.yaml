@@ -1,10 +1,38 @@
 post:
   tags: [Billing]
   x-apidog-folder: Payment
-  x-apidog-status: designing
+  x-apidog-status: released
   operationId: postReviewedReceiptAllocation
   summary: Allocate an unmatched transfer to one issued invoice
-  description: Active owning landlord only. Receipt and invoice must belong to the same landlord. One receipt may be allocated at most once; allocation and audit reason are persisted atomically.
+  description: |
+    An active landlord can allocate an unallocated SePay review receipt from their receiving connection to an issued invoice they own. The full received amount, actor and trimmed reason are recorded with the allocation. One receipt may be allocated at most once.
+
+    ```mermaid
+    sequenceDiagram
+      participant L as Landlord
+      participant G as Gateway
+      participant P as Payment
+      participant T as Tenancy
+      participant DB as PostgreSQL
+      L->>G: POST /api/v1/payments/receipts/{receiptId}/allocations
+      G->>P: Forward authenticated request
+      P->>DB: Verify receipt and receiving connection ownership
+      P->>T: Read invoice payment context with action=write
+      T-->>P: Authorized invoice owner and status
+      alt Receipt or invoice not found, or Tenancy unavailable
+        P-->>L: 404 or 503 via Gateway
+      else Ownership verified
+        P->>DB: Begin and lock invoice collection, then receipt
+        alt Receipt already allocated or invoice cannot accept allocations
+          P->>DB: Roll back
+          P-->>L: 409 via Gateway
+        else Receipt and invoice can be allocated
+          P->>DB: Insert REVIEW allocation and mark receipt allocated
+          P->>DB: Commit
+          P-->>L: 201 PAYMENT_RECEIPT_ALLOCATED via Gateway
+        end
+      end
+    ```
   parameters:
     - in: path
       name: receiptId
@@ -32,7 +60,8 @@ post:
             properties:
               statusCode: { type: integer, enum: [201] }
               code: { type: string, enum: [PAYMENT_RECEIPT_ALLOCATED] }
-              data: { $ref: ../../openapi.yaml#/components/schemas/PaymentReceiptResponseDto }
+              data:
+                $ref: ../../openapi.yaml#/components/schemas/PaymentReceiptResponseDto
     '401': { $ref: ../../openapi.yaml#/components/responses/UnauthorizedError }
     '403': { description: FORBIDDEN or ACCOUNT_LOCKED }
     '404': { description: RECEIPT_NOT_FOUND or INVOICE_NOT_FOUND }

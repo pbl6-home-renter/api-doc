@@ -21008,10 +21008,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "getPaymentReceiptsReview",
         "summary": "List unmatched SePay transactions for the owning landlord",
-        "description": "Active or locked landlord may read only receipts on their own connected accounts. Unknown-account quarantine is not exposed. Sorted by occurredAt DESC, id DESC; cursor is opaque.\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-12-03 | 🟢 NON_BREAKING | added the non-success response with the status `422` | [#92](https://github.com/pbl6-home-renter/api-doc/pull/92) |\n| 2026-12-03 | 🟢 NON_BREAKING | Bỏ response lỗi HTTP 400. | [#92](https://github.com/pbl6-home-renter/api-doc/pull/92) |\n",
+        "description": "Active or locked landlords may read SePay receipts awaiting review on their own receiving connections. The page exposes only the sanitized description when available. It excludes quarantined and allocated receipts and sorts by occurredAt DESC, id DESC with an opaque cursor.\n\nWebhook ingest (P14-06b) can leave valid receipts in needs_review before automatic matching (P14-06c).\n\n```mermaid\nsequenceDiagram\n  participant L as Landlord\n  participant G as Gateway\n  participant P as Payment\n  participant DB as PostgreSQL\n  L->>G: GET /api/v1/payments/receipts/review\n  G->>P: Forward authenticated request\n  P->>P: Check landlord access and decode cursor\n  alt Invalid cursor\n    P-->>L: 422 INVALID_CURSOR via Gateway\n  else Valid page request\n    P->>DB: Read own unallocated SePay review receipts by keyset\n    DB-->>P: Public fields and cursor position\n    P-->>L: 200 items and nextCursor via Gateway\n  end\n```\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-12-03 | 🟢 NON_BREAKING | added the non-success response with the status `422` | [#92](https://github.com/pbl6-home-renter/api-doc/pull/92) |\n| 2026-12-03 | 🟢 NON_BREAKING | Bỏ response lỗi HTTP 400. | [#92](https://github.com/pbl6-home-renter/api-doc/pull/92) |\n",
         "parameters": [
           {
             "in": "query",
@@ -21098,10 +21098,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "postReviewedReceiptAllocation",
         "summary": "Allocate an unmatched transfer to one issued invoice",
-        "description": "Active owning landlord only. Receipt and invoice must belong to the same landlord. One receipt may be allocated at most once; allocation and audit reason are persisted atomically.",
+        "description": "An active landlord can allocate an unallocated SePay review receipt from their receiving connection to an issued invoice they own. The full received amount, actor and trimmed reason are recorded with the allocation. One receipt may be allocated at most once.\n\n```mermaid\nsequenceDiagram\n  participant L as Landlord\n  participant G as Gateway\n  participant P as Payment\n  participant T as Tenancy\n  participant DB as PostgreSQL\n  L->>G: POST /api/v1/payments/receipts/{receiptId}/allocations\n  G->>P: Forward authenticated request\n  P->>DB: Verify receipt and receiving connection ownership\n  P->>T: Read invoice payment context with action=write\n  T-->>P: Authorized invoice owner and status\n  alt Receipt or invoice not found, or Tenancy unavailable\n    P-->>L: 404 or 503 via Gateway\n  else Ownership verified\n    P->>DB: Begin and lock invoice collection, then receipt\n    alt Receipt already allocated or invoice cannot accept allocations\n      P->>DB: Roll back\n      P-->>L: 409 via Gateway\n    else Receipt and invoice can be allocated\n      P->>DB: Insert REVIEW allocation and mark receipt allocated\n      P->>DB: Commit\n      P-->>L: 201 PAYMENT_RECEIPT_ALLOCATED via Gateway\n    end\n  end\n```\n",
         "parameters": [
           {
             "in": "path",
