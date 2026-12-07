@@ -20893,10 +20893,10 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "postInvoiceExcessRefund",
         "summary": "Record an excess refund already made outside Rentify",
-        "description": "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess and does not change collectedAmount or collectionStatus.",
+        "description": "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess (amount <= excessAmount, checked under the invoice lock so concurrent refunds cannot overshoot) and does not change collectedAmount or collectionStatus. Same key and payload replays the stored refund; same key with a different payload is IDEMPOTENCY_KEY_REUSED.",
         "parameters": [
           {
             "in": "path",
@@ -20940,7 +20940,8 @@
                   },
                   "reason": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 500
                   }
                 }
               }
@@ -20990,7 +20991,7 @@
             "description": "INVOICE_NOT_FOUND"
           },
           "409": {
-            "description": "REFUND_EXCEEDS_EXCESS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+            "description": "REFUND_EXCEEDS_EXCESS, INVOICE_NOT_ISSUED, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
           },
           "422": {
             "description": "VALIDATION_FAILED"
