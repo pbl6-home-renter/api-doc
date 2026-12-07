@@ -21436,7 +21436,7 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment/Internal",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "postInternalPaymentVoidReservation",
         "servers": [
           {
@@ -21444,7 +21444,7 @@
           }
         ],
         "summary": "Reserve invoice cancellation while collection is zero",
-        "description": "Tenancy only. Idempotent by invoiceId and cancellationId. Payment serializes this check with receipt allocation. Incoming webhook during reservation is persisted for review, not allocated.",
+        "description": "Tenancy only, authenticated with x-service-token. Call before writing `void`. Payment serializes this check with every receipt allocation on the same per-invoice lock, so commit order (not bank time) decides between the cancellation and incoming money. Effective collection includes manual adjustments; an invoice adjusted back to zero can be reserved. Idempotent by invoiceId and cancellationId: replaying a held or completed cancellation returns the same reservation. A cancellation already released with succeeded=false cannot reserve again (IDEMPOTENCY_KEY_REUSED); Tenancy must use a new cancellationId. While reserved, incoming webhooks are stored and held, not allocated.",
         "security": [
           {
             "ServiceTokenAuth": []
@@ -21479,7 +21479,8 @@
                   },
                   "cancellationId": {
                     "type": "string",
-                    "format": "uuid"
+                    "format": "uuid",
+                    "description": "Tenancy cancel requestId (the Web Idempotency-Key)."
                   }
                 }
               }
@@ -21488,36 +21489,63 @@
         },
         "responses": {
           "200": {
-            "description": "Reservation held or same reservation replayed.",
+            "description": "Reservation held or same reservation replayed (PAYMENT_VOID_RESERVED).",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "reservationId",
-                    "status"
-                  ],
-                  "properties": {
-                    "reservationId": {
-                      "type": "string",
-                      "format": "uuid"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessSingleWrapper"
                     },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "reserved"
-                      ]
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYMENT_VOID_RESERVED"
+                          ]
+                        },
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "reservationId",
+                            "status"
+                          ],
+                          "properties": {
+                            "reservationId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "reserved"
+                              ]
+                            }
+                          }
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid invoiceId path parameter (BAD_REQUEST)"
+          },
           "401": {
-            "description": "Invalid service token"
+            "description": "Invalid service token (UNAUTHORIZED)"
+          },
+          "404": {
+            "description": "Invoice collection belongs to another landlord (INVOICE_NOT_FOUND)"
           },
           "409": {
-            "description": "INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+            "description": "INVOICE_HAS_RECEIPTS (effective collection > 0), INVOICE_PAYMENT_CLOSING (another cancellation holds it), INVOICE_NOT_ISSUED (already voided by another cancellation), or IDEMPOTENCY_KEY_REUSED (cancellation already released)"
+          },
+          "422": {
+            "description": "Invalid body (VALIDATION_FAILED)"
           },
           "503": {
             "description": "Payment unavailable; Tenancy must not void"
@@ -21531,7 +21559,7 @@
           "Billing"
         ],
         "x-apidog-folder": "Payment/Internal",
-        "x-apidog-status": "designing",
+        "x-apidog-status": "released",
         "operationId": "postInternalPaymentVoidCompletion",
         "servers": [
           {
@@ -21539,7 +21567,7 @@
           }
         ],
         "summary": "Finalize or release invoice cancellation reservation",
-        "description": "Tenancy only. Idempotent by invoiceId and cancellationId. When outcome is uncertain, reconciliation checks Tenancy before releasing reservation.",
+        "description": "Tenancy only, authenticated with x-service-token. Idempotent by invoiceId and cancellationId: repeating the same outcome returns the same status without new effects; the opposite outcome is refused. succeeded=true closes collection for the invoice and moves held receipts to review (invoice_void). succeeded=false is applied only after Payment confirms with Tenancy that the invoice is still issued; then collection reopens and held receipts are allocated with their full received amount. Recovery: Payment's worker re-checks reservations pending for more than 10 minutes and finalizes succeeded=true only when Tenancy reports the invoice `void`. It never releases an invoice that is still issued, so Tenancy (P14-05g) must send succeeded=false once its cancel request is known to have failed.",
         "security": [
           {
             "ServiceTokenAuth": []
@@ -21582,35 +21610,59 @@
         },
         "responses": {
           "200": {
-            "description": "Reservation finalized or released.",
+            "description": "Reservation finalized or released (PAYMENT_VOID_COMPLETED).",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "completed",
-                        "released"
-                      ]
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessSingleWrapper"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYMENT_VOID_COMPLETED"
+                          ]
+                        },
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "status"
+                          ],
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "completed",
+                                "released"
+                              ]
+                            }
+                          }
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid invoiceId path parameter (BAD_REQUEST)"
+          },
           "401": {
-            "description": "Invalid service token"
+            "description": "Invalid service token (UNAUTHORIZED)"
           },
           "409": {
-            "description": "CANCELLATION_NOT_RESERVED or outcome conflicts with recorded result"
+            "description": "CANCELLATION_NOT_RESERVED (cancellationId does not hold the invoice) or VOID_OUTCOME_CONFLICT (opposite outcome already recorded, or succeeded=false while Tenancy reports the invoice is not issued)"
+          },
+          "422": {
+            "description": "Invalid body (VALIDATION_FAILED)"
           },
           "503": {
-            "description": "Payment unavailable; Tenancy must retry the same completion"
+            "description": "Payment, or Tenancy confirmation for succeeded=false, unavailable (DEPENDENCY_UNAVAILABLE); reservation stays pending, Tenancy must retry the same completion"
           }
         }
       }
