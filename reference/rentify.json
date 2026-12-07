@@ -20896,7 +20896,7 @@
         "x-apidog-status": "released",
         "operationId": "postInvoiceExcessRefund",
         "summary": "Record an excess refund already made outside Rentify",
-        "description": "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess (amount <= excessAmount, checked under the invoice lock so concurrent refunds cannot overshoot) and does not change collectedAmount or collectionStatus. Same key and payload replays the stored refund; same key with a different payload is IDEMPOTENCY_KEY_REUSED.",
+        "description": "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess (amount <= excessAmount, checked under the invoice lock so concurrent refunds cannot overshoot) and does not change collectedAmount or collectionStatus. Same key and payload replays the stored refund; same key with a different payload is IDEMPOTENCY_KEY_REUSED.\n\n<!-- contract-changelog -->\n**Lịch sử thay đổi contract**\n\n| Ngày | Mức | Thay đổi | PR |\n|---|---|---|---|\n| 2026-12-07 | 🔴 BREAKING | the `reason` request property's maxLength was set to `500` | [#100](https://github.com/pbl6-home-renter/api-doc/pull/100) |\n",
         "parameters": [
           {
             "in": "path",

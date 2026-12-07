@@ -5,11 +5,39 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **78**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **79**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `26dab60236221af1a3a101bd0e8de3298adf45a1a9a1a00e2f943bb5a9860ba9`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-07T03:35:26.845Z; commit time: 2026-12-07T10:35:16+07:00
+- Commit nền: 59148a41a2bf87ceddc6d43d23c1290c22be551f
+- Commit đích/bối cảnh: [605ec0fdbda1873f2bc78fed91d3af33239a45cb](https://github.com/pbl6-home-renter/api-doc/commit/605ec0fdbda1873f2bc78fed91d3af33239a45cb)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/100](https://github.com/pbl6-home-renter/api-doc/pull/100)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | POST /payments/invoices/{invoiceId}/refunds | the `reason` request property's maxLength was set to `500` (`request-property-max-length-set`) | FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/description` | "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess and does not change collectedAmount or collectionStatus." | "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess (amount &lt;= excessAmount, checked under the invoice lock so concurrent refunds cannot overshoot) and does not change collectedAmount or collectionStatus. Same key and payload replays the stored refund; same key with a different payload is IDEMPOTENCY_KEY_REUSED." |
+| `/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/requestBody/content/application~1json/schema/properties/reason/maxLength` | null | 500 |
+| `/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/responses/409/description` | "REFUND_EXCEEDS_EXCESS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED" | "REFUND_EXCEEDS_EXCESS, INVOICE_NOT_ISSUED, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED" |
+| `/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/x-apidog-status` | "designing" | "released" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 

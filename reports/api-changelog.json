@@ -89862,6 +89862,122 @@
           }
         }
       }
+    },
+    {
+      "id": "26dab60236221af1a3a101bd0e8de3298adf45a1a9a1a00e2f943bb5a9860ba9",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "b82bdb82034f284147430c9af07ef5a050c1a5c435131f748a300878ab03564a",
+      "headHash": "8b55b5062a9da529e5dc787e5069f59221feca99a4518344d873254c6811db58",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-07T03:35:26.845Z",
+      "committedAt": "2026-12-07T10:35:16+07:00",
+      "baseCommit": "59148a41a2bf87ceddc6d43d23c1290c22be551f",
+      "headCommit": "605ec0fdbda1873f2bc78fed91d3af33239a45cb",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/100",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/605ec0fdbda1873f2bc78fed91d3af33239a45cb",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "request-property-max-length-set",
+          "text": "the `reason` request property's maxLength was set to `500`",
+          "comment": "Setting a bound rejects values the previous contract accepted. If your clients are known to stay within the new limit, lower this check with --severity-levels.",
+          "level": 3,
+          "operation": "POST",
+          "operationId": "postInvoiceExcessRefund",
+          "path": "/payments/invoices/{invoiceId}/refunds",
+          "section": "paths",
+          "fingerprint": "9bcb43e91fbd",
+          "classification": "BREAKING",
+          "clientImpact": "FE và Mobile: đối chiếu vị trí và thay đổi trước/sau trong entry này với API adapter, DTO, parser và validation; cùng BE xác nhận phương án tương thích trước merge/phát hành."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/description",
+          "before": "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess and does not change collectedAmount or collectionStatus.",
+          "after": "Active owning landlord only. Records an external refund; does not transfer money. No evidence upload in Phase 14. Refund cannot exceed unrefunded excess (amount <= excessAmount, checked under the invoice lock so concurrent refunds cannot overshoot) and does not change collectedAmount or collectionStatus. Same key and payload replays the stored refund; same key with a different payload is IDEMPOTENCY_KEY_REUSED."
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/requestBody/content/application~1json/schema/properties/reason/maxLength",
+          "before": null,
+          "after": 500
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/responses/409/description",
+          "before": "REFUND_EXCEEDS_EXCESS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED",
+          "after": "REFUND_EXCEEDS_EXCESS, INVOICE_NOT_ISSUED, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED"
+        },
+        {
+          "pointer": "/paths/~1payments~1invoices~1{invoiceId}~1refunds/post/x-apidog-status",
+          "before": "designing",
+          "after": "released"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/payments/invoices/{invoiceId}/refunds": {
+              "operations": {
+                "modified": {
+                  "POST": {
+                    "extensions": {
+                      "modified": {
+                        "x-apidog-status": [
+                          {
+                            "oldValue": "designing",
+                            "value": "released",
+                            "op": "replace",
+                            "from": "",
+                            "path": ""
+                          }
+                        ]
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "modified": {
+                          "application/json": {
+                            "schema": {
+                              "properties": {
+                                "modified": {
+                                  "reason": {
+                                    "maxLength": {
+                                      "from": null,
+                                      "to": 500
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
