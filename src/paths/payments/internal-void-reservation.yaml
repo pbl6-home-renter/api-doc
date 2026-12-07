@@ -1,12 +1,19 @@
 post:
   tags: [Billing]
   x-apidog-folder: Payment/Internal
-  x-apidog-status: designing
+  x-apidog-status: released
   operationId: postInternalPaymentVoidReservation
   servers:
     - url: http://localhost:3003
   summary: Reserve invoice cancellation while collection is zero
-  description: Tenancy only. Idempotent by invoiceId and cancellationId. Payment serializes this check with receipt allocation. Incoming webhook during reservation is persisted for review, not allocated.
+  description: >-
+    Tenancy only, authenticated with x-service-token. Call before writing `void`.
+    Payment serializes this check with every receipt allocation on the same per-invoice lock,
+    so commit order (not bank time) decides between the cancellation and incoming money.
+    Effective collection includes manual adjustments; an invoice adjusted back to zero can be reserved.
+    Idempotent by invoiceId and cancellationId: replaying a held or completed cancellation returns the same reservation.
+    A cancellation already released with succeeded=false cannot reserve again (IDEMPOTENCY_KEY_REUSED);
+    Tenancy must use a new cancellationId. While reserved, incoming webhooks are stored and held, not allocated.
   security:
     - ServiceTokenAuth: []
   parameters:
@@ -24,18 +31,33 @@ post:
           required: [landlordId, cancellationId]
           properties:
             landlordId: { type: string, format: uuid }
-            cancellationId: { type: string, format: uuid }
+            cancellationId:
+              type: string
+              format: uuid
+              description: Tenancy cancel requestId (the Web Idempotency-Key).
   responses:
     '200':
-      description: Reservation held or same reservation replayed.
+      description: Reservation held or same reservation replayed (PAYMENT_VOID_RESERVED).
       content:
         application/json:
           schema:
-            type: object
-            required: [reservationId, status]
-            properties:
-              reservationId: { type: string, format: uuid }
-              status: { type: string, enum: [reserved] }
-    '401': { description: Invalid service token }
-    '409': { description: "INVOICE_HAS_RECEIPTS, INVOICE_PAYMENT_CLOSING, or IDEMPOTENCY_KEY_REUSED" }
+            allOf:
+              - $ref: '../../responses/wrappers/success-single.yaml'
+              - type: object
+                properties:
+                  code: { type: string, enum: [PAYMENT_VOID_RESERVED] }
+                  data:
+                    type: object
+                    required: [reservationId, status]
+                    properties:
+                      reservationId: { type: string, format: uuid }
+                      status: { type: string, enum: [reserved] }
+    '400': { description: Invalid invoiceId path parameter (BAD_REQUEST) }
+    '401': { description: Invalid service token (UNAUTHORIZED) }
+    '404': { description: Invoice collection belongs to another landlord (INVOICE_NOT_FOUND) }
+    '409':
+      description: >-
+        INVOICE_HAS_RECEIPTS (effective collection > 0), INVOICE_PAYMENT_CLOSING (another cancellation holds it),
+        INVOICE_NOT_ISSUED (already voided by another cancellation), or IDEMPOTENCY_KEY_REUSED (cancellation already released)
+    '422': { description: Invalid body (VALIDATION_FAILED) }
     '503': { description: Payment unavailable; Tenancy must not void }

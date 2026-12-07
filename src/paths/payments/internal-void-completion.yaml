@@ -1,12 +1,20 @@
 post:
   tags: [Billing]
   x-apidog-folder: Payment/Internal
-  x-apidog-status: designing
+  x-apidog-status: released
   operationId: postInternalPaymentVoidCompletion
   servers:
     - url: http://localhost:3003
   summary: Finalize or release invoice cancellation reservation
-  description: Tenancy only. Idempotent by invoiceId and cancellationId. When outcome is uncertain, reconciliation checks Tenancy before releasing reservation.
+  description: >-
+    Tenancy only, authenticated with x-service-token. Idempotent by invoiceId and cancellationId:
+    repeating the same outcome returns the same status without new effects; the opposite outcome is refused.
+    succeeded=true closes collection for the invoice and moves held receipts to review (invoice_void).
+    succeeded=false is applied only after Payment confirms with Tenancy that the invoice is still issued;
+    then collection reopens and held receipts are allocated with their full received amount.
+    Recovery: Payment's worker re-checks reservations pending for more than 10 minutes and finalizes
+    succeeded=true only when Tenancy reports the invoice `void`. It never releases an invoice that is still
+    issued, so Tenancy (P14-05g) must send succeeded=false once its cancel request is known to have failed.
   security:
     - ServiceTokenAuth: []
   parameters:
@@ -27,14 +35,25 @@ post:
             succeeded: { type: boolean }
   responses:
     '200':
-      description: Reservation finalized or released.
+      description: Reservation finalized or released (PAYMENT_VOID_COMPLETED).
       content:
         application/json:
           schema:
-            type: object
-            required: [status]
-            properties:
-              status: { type: string, enum: [completed, released] }
-    '401': { description: Invalid service token }
-    '409': { description: CANCELLATION_NOT_RESERVED or outcome conflicts with recorded result }
-    '503': { description: Payment unavailable; Tenancy must retry the same completion }
+            allOf:
+              - $ref: '../../responses/wrappers/success-single.yaml'
+              - type: object
+                properties:
+                  code: { type: string, enum: [PAYMENT_VOID_COMPLETED] }
+                  data:
+                    type: object
+                    required: [status]
+                    properties:
+                      status: { type: string, enum: [completed, released] }
+    '400': { description: Invalid invoiceId path parameter (BAD_REQUEST) }
+    '401': { description: Invalid service token (UNAUTHORIZED) }
+    '409':
+      description: >-
+        CANCELLATION_NOT_RESERVED (cancellationId does not hold the invoice) or VOID_OUTCOME_CONFLICT
+        (opposite outcome already recorded, or succeeded=false while Tenancy reports the invoice is not issued)
+    '422': { description: Invalid body (VALIDATION_FAILED) }
+    '503': { description: "Payment, or Tenancy confirmation for succeeded=false, unavailable (DEPENDENCY_UNAVAILABLE); reservation stays pending, Tenancy must retry the same completion" }
