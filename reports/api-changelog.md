@@ -5,11 +5,42 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **81**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **82**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `b54d15ea83704c526a9d405947e1d53903233feee275ec9f1030a4e8ade8c630`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-12T08:04:21.010Z; commit time: 2026-12-12T15:04:01+07:00
+- Commit nền: 5600d8c239cca725016107b32be73827e93fcd77
+- Commit đích/bối cảnh: [21ccb7ed599389f250837bf341728d2e7d57b506](https://github.com/pbl6-home-renter/api-doc/commit/21ccb7ed599389f250837bf341728d2e7d57b506)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/103](https://github.com/pbl6-home-renter/api-doc/pull/103)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | GET /invoices/{invoiceId} | added the new `void` enum value to the `data/anyOf[subschema #2: InvoiceTenantDetailResponseDto]/invoiceStatus` response property for the response status `200` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới void; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| BREAKING | GET /me/invoices | added the new `void` enum value to the `data/items/invoiceStatus` response property for the response status `200` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới void; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/components/schemas/invoice-tenant-detail-response-dto/description` | "Tenant detail contains an issued or paid invoice from a current contract." | "Tenant detail contains an issued, paid or void invoice from an accessible contract. Void invoices cannot receive payments or issue QR codes." |
+| `/components/schemas/invoice-tenant-detail-response-dto/properties/invoiceStatus/enum` | ["issued","paid"] | ["issued","paid","void"] |
+| `/components/schemas/my-invoice-list-response-dto/properties/invoiceStatus/enum` | ["issued","paid"] | ["issued","paid","void"] |
+| `/paths/~1invoices~1{invoiceId}/get/description` | "Landlords can view their own invoices in any status. Tenants can view issued or paid invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User-&gt;&gt;API: GET /invoices/{invoiceId}\n    API-&gt;&gt;API: Apply role-specific ownership and issued-or-paid filter\n    API--&gt;&gt;User: 200 detail or 404 for hidden tenant invoice\n```" | "Landlords can view their own invoices in any status. Tenants can view issued, paid or void invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Void invoices remain read-only: payment creation and QR issuance are rejected. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User-&gt;&gt;API: GET /invoices/{invoiceId}\n    API-&gt;&gt;API: Apply role-specific ownership and issued/paid/void filter\n    API--&gt;&gt;User: 200 detail or 404 for hidden tenant invoice\n```" |
+| `/paths/~1me~1invoices/get/description` | "Tenant-only paginated list of issued or paid invoices. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User-&gt;&gt;API: GET /me/invoices\n    API-&gt;&gt;API: Resolve current tenant from JWT\n    API-&gt;&gt;API: Apply shared my-contracts predicate and issued-or-paid filter\n    API--&gt;&gt;User: 200 INVOICES_MY_FETCHED\n```" | "Tenant-only paginated list of issued, paid or void invoices. Void invoices remain visible for reference but cannot receive payments or issue QR codes. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User-&gt;&gt;API: GET /me/invoices\n    API-&gt;&gt;API: Resolve current tenant from JWT\n    API-&gt;&gt;API: Apply shared my-contracts predicate and issued/paid/void filter\n    API--&gt;&gt;User: 200 INVOICES_MY_FETCHED\n```" |
+| `/paths/~1me~1invoices/get/summary` | "List my issued or paid invoices" | "List my issued, paid or void invoices" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 

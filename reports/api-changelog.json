@@ -90635,6 +90635,274 @@
           }
         }
       }
+    },
+    {
+      "id": "b54d15ea83704c526a9d405947e1d53903233feee275ec9f1030a4e8ade8c630",
+      "label": "Thay đổi contract từ Git",
+      "classification": "BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "0a3011e628c75c502ba836626c6e24c102954abf1664c73b2cd8eb33719924a0",
+      "headHash": "74a0da47ea3d2186157eb1c2ff0d076846594301e0d35cbf0abfdc6da1393201",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-12T08:04:21.010Z",
+      "committedAt": "2026-12-12T15:04:01+07:00",
+      "baseCommit": "5600d8c239cca725016107b32be73827e93fcd77",
+      "headCommit": "21ccb7ed599389f250837bf341728d2e7d57b506",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/103",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/21ccb7ed599389f250837bf341728d2e7d57b506",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `void` enum value to the `data/anyOf[subschema #2: InvoiceTenantDetailResponseDto]/invoiceStatus` response property for the response status `200`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getInvoicesInvoiceid",
+          "path": "/invoices/{invoiceId}",
+          "section": "paths",
+          "fingerprint": "a8cbc825c059",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới void; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-property-enum-value-added",
+          "text": "added the new `void` enum value to the `data/items/invoiceStatus` response property for the response status `200`",
+          "comment": "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.",
+          "level": 3,
+          "operation": "GET",
+          "operationId": "getMeInvoices",
+          "path": "/me/invoices",
+          "section": "paths",
+          "fingerprint": "172743b9da66",
+          "classification": "BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới void; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "api-version-not-bumped",
+          "text": "a breaking change was detected but the version is still `1.0.0`",
+          "level": 1,
+          "section": "info",
+          "fingerprint": "d3f96cd643c1",
+          "classification": "NON_BREAKING",
+          "clientImpact": "BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/components/schemas/invoice-tenant-detail-response-dto/description",
+          "before": "Tenant detail contains an issued or paid invoice from a current contract.",
+          "after": "Tenant detail contains an issued, paid or void invoice from an accessible contract. Void invoices cannot receive payments or issue QR codes."
+        },
+        {
+          "pointer": "/components/schemas/invoice-tenant-detail-response-dto/properties/invoiceStatus/enum",
+          "before": [
+            "issued",
+            "paid"
+          ],
+          "after": [
+            "issued",
+            "paid",
+            "void"
+          ]
+        },
+        {
+          "pointer": "/components/schemas/my-invoice-list-response-dto/properties/invoiceStatus/enum",
+          "before": [
+            "issued",
+            "paid"
+          ],
+          "after": [
+            "issued",
+            "paid",
+            "void"
+          ]
+        },
+        {
+          "pointer": "/paths/~1invoices~1{invoiceId}/get/description",
+          "before": "Landlords can view their own invoices in any status. Tenants can view issued or paid invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, void, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued-or-paid filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```",
+          "after": "Landlords can view their own invoices in any status. Tenants can view issued, paid or void invoices from a contract where they are the representative or a linked member who has not left. For tenants, missing, pending, foreign-contract and departed-member invoices all return 404 INVOICE_NOT_FOUND. Void invoices remain read-only: payment creation and QR issuance are rejected. Tenant detail omits voidReason; neither role receives QR/payment fields.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /invoices/{invoiceId}\n    API->>API: Apply role-specific ownership and issued/paid/void filter\n    API-->>User: 200 detail or 404 for hidden tenant invoice\n```"
+        },
+        {
+          "pointer": "/paths/~1me~1invoices/get/description",
+          "before": "Tenant-only paginated list of issued or paid invoices. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /me/invoices\n    API->>API: Resolve current tenant from JWT\n    API->>API: Apply shared my-contracts predicate and issued-or-paid filter\n    API-->>User: 200 INVOICES_MY_FETCHED\n```",
+          "after": "Tenant-only paginated list of issued, paid or void invoices. Void invoices remain visible for reference but cannot receive payments or issue QR codes. An accessible contract has contracts.tenant_id = current user or a linked, non-deleted contract member with left_at absent or later than today. A foreign contractId filter returns an empty list. The Tenancy endpoint is merged; gateway ownership/routing is tracked separately.\n\nSequence diagram\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant API as Tenancy-Service\n    User->>API: GET /me/invoices\n    API->>API: Resolve current tenant from JWT\n    API->>API: Apply shared my-contracts predicate and issued/paid/void filter\n    API-->>User: 200 INVOICES_MY_FETCHED\n```"
+        },
+        {
+          "pointer": "/paths/~1me~1invoices/get/summary",
+          "before": "List my issued or paid invoices",
+          "after": "List my issued, paid or void invoices"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "modified": {
+            "/invoices/{invoiceId}": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "anyOf": {
+                                          "modified": [
+                                            {
+                                              "base": {
+                                                "index": 1,
+                                                "component": "invoice-tenant-detail-response-dto",
+                                                "title": "InvoiceTenantDetailResponseDto"
+                                              },
+                                              "revision": {
+                                                "index": 1,
+                                                "component": "invoice-tenant-detail-response-dto",
+                                                "title": "InvoiceTenantDetailResponseDto"
+                                              },
+                                              "diff": {
+                                                "properties": {
+                                                  "modified": {
+                                                    "invoiceStatus": {
+                                                      "enum": {
+                                                        "added": [
+                                                          "void"
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/me/invoices": {
+              "operations": {
+                "modified": {
+                  "GET": {
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "items": {
+                                          "properties": {
+                                            "modified": {
+                                              "invoiceStatus": {
+                                                "enum": {
+                                                  "added": [
+                                                    "void"
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "modified": {
+              "InvoiceMyListResponseDto": {
+                "properties": {
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "void"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "InvoiceTenantDetailResponseDto": {
+                "properties": {
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "void"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "invoice-tenant-detail-response-dto": {
+                "properties": {
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "void"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "my-invoice-list-response-dto": {
+                "properties": {
+                  "modified": {
+                    "invoiceStatus": {
+                      "enum": {
+                        "added": [
+                          "void"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
