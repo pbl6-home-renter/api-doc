@@ -1,0 +1,179 @@
+type: object
+title: RevenueStatisticsResponseDto
+additionalProperties: false
+required:
+  - from
+  - to
+  - buildingId
+  - debtPeriod
+  - collectionUnavailable
+  - periods
+  - debts
+properties:
+  from:
+    type: string
+    pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+  to:
+    type: string
+    pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+  buildingId:
+    type: string
+    format: uuid
+    nullable: true
+  debtPeriod:
+    type: string
+    pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+  collectionUnavailable:
+    type: boolean
+  periods:
+    type: array
+    items:
+      type: object
+      title: RevenuePeriodResponseDto
+      additionalProperties: false
+      required:
+        - period
+        - issuedTotal
+        - invoiceCount
+        - collectedAmount
+        - refundedAmount
+        - netCollectedAmount
+        - outstandingAmount
+        - excessAmount
+        - unpaidCount
+        - partialCount
+        - paidCount
+        - overpaidCount
+      properties:
+        period:
+          type: string
+          pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+        issuedTotal:
+          type: string
+          pattern: ^[0-9]+$
+        invoiceCount:
+          type: integer
+          minimum: 0
+        collectedAmount:
+          type: string
+          pattern: ^[0-9]+$
+          nullable: true
+        refundedAmount:
+          type: string
+          pattern: ^[0-9]+$
+          nullable: true
+        netCollectedAmount:
+          type: string
+          pattern: ^[0-9]+$
+          nullable: true
+        outstandingAmount:
+          type: string
+          pattern: ^[0-9]+$
+          nullable: true
+        excessAmount:
+          type: string
+          pattern: ^[0-9]+$
+          nullable: true
+        unpaidCount:
+          type: integer
+          minimum: 0
+          nullable: true
+        partialCount:
+          type: integer
+          minimum: 0
+          nullable: true
+        paidCount:
+          type: integer
+          minimum: 0
+          nullable: true
+        overpaidCount:
+          type: integer
+          minimum: 0
+          nullable: true
+  debts:
+    type: object
+    title: RevenueDebtPageResponseDto
+    additionalProperties: false
+    required:
+      - items
+      - pagination
+    properties:
+      items:
+        type: array
+        items:
+          type: object
+          title: RevenueDebtResponseDto
+          additionalProperties: false
+          required:
+            - invoiceId
+            - buildingId
+            - roomId
+            - invoiceCode
+            - buildingName
+            - roomName
+            - period
+            - totalAmount
+            - collectedAmount
+            - outstandingAmount
+          properties:
+            invoiceId:
+              type: string
+              format: uuid
+            buildingId:
+              type: string
+              format: uuid
+            roomId:
+              type: string
+              format: uuid
+            invoiceCode:
+              type: string
+            buildingName:
+              type: string
+            roomName:
+              type: string
+            period:
+              type: string
+              pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+            totalAmount:
+              type: string
+              pattern: ^[0-9]+$
+            collectedAmount:
+              type: string
+              pattern: ^[0-9]+$
+            outstandingAmount:
+              type: string
+              pattern: ^[0-9]+$
+      pagination:
+        type: object
+        title: RevenueDebtPagination
+        additionalProperties: false
+        required:
+          - type
+          - pageNo
+          - pageSize
+          - totalItems
+          - totalPages
+          - hasNextPage
+          - hasPreviousPage
+        properties:
+          type:
+            type: string
+            enum:
+              - offset
+          pageNo:
+            type: integer
+            minimum: 0
+          pageSize:
+            type: integer
+            minimum: 0
+          totalItems:
+            type: integer
+            minimum: 0
+          totalPages:
+            type: integer
+            minimum: 0
+          hasNextPage:
+            type: boolean
+          hasPreviousPage:
+            type: boolean
+    nullable: true

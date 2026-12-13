@@ -1,0 +1,293 @@
+get:
+  tags:
+    - Statistics
+  x-apidog-folder: Statistics
+  x-apidog-status: released
+  operationId: getStatisticsRevenue
+  security:
+    - BearerAuth: []
+  summary: Get landlord revenue and outstanding balances by invoice period
+  description: >
+    # Revenue statistics contract (P15)
+
+
+    Agreed implementation contract, 2026-12-13. This API adds backend support;
+    the landlord dashboard UI is a separate task.
+
+
+    - `GET /api/v1/statistics/revenue`, landlord only. Identity comes from the
+    verified JWT. A supplied building must belong to the landlord, otherwise 403
+    (including unknown IDs).
+
+    - `from` and `to` are either both supplied or both omitted. Omission selects
+    six invoice periods ending in the current month in Vietnam (UTC+7).
+    Inclusive range, at most 24 months, valid years 0001-9999.
+
+    - `debtPeriod` defaults to `to` and must be in the selected range.
+    `debtPage` defaults to 1; `debtPageSize` defaults to 20, maximum 100.
+
+    - Only non-deleted `issued` invoices are counted, scoped through their
+    contract and building owner. Pending, void and legacy paid invoices are
+    excluded. Historical invoices survive soft deletion of a
+    room/contract/building; archived owned buildings can still be selected.
+
+    - Group by invoice period, not receipt date. Empty periods are included. All
+    VND amounts are integer decimal strings.
+
+    - `issuedTotal` is invoice face value. `collectedAmount` is allocations plus
+    signed adjustments before refunds. `refundedAmount` is declared excess
+    refunds. `netCollectedAmount = collectedAmount - refundedAmount`, including
+    unrefunded excess (UI label: collected after refunds). `outstandingAmount`
+    sums `max(total-collected, 0)` per invoice. `excessAmount` sums
+    `max(collected-total-refunded, 0)` per invoice. Do not offset another
+    invoice's debt with excess.
+
+    - `unpaidCount`, `partialCount`, `paidCount` partition the invoices,
+    following Payment's calculator (`collected >= total` checked first).
+    `overpaidCount` is a subset of paid with unrefunded excess > 0.
+
+    - Debts contain unpaid and partial invoices in `debtPeriod`, sorted by
+    outstanding descending then invoice UUID ascending, with offset pagination.
+
+    - Tenancy reads `GET
+    /internal/payments/invoice-collections?invoiceIds=<comma-separated UUIDs>`
+    directly through the internal HTTP client. Payment returns `{items:
+    [{invoiceId, collectedAmount, refundedAmount}]}` in the standard response
+    envelope. No callback to Tenancy and no cross-database joins. Maximum 100
+    submitted IDs (duplicates normalized and removed); every requested ID
+    returns totals, including zero totals for IDs without ledger entries. The
+    service token is mandatory; this route is outside `/api/v1` and is never
+    routed publicly. Only Tenancy's authorized invoice IDs are submitted.
+
+    - Ledger and refund totals are aggregated separately and joined to the
+    requested IDs in one SQL snapshot per batch. Multiple batches do not promise
+    a global snapshot across services.
+
+    - If any Payment batch fails, times out, or has
+    missing/duplicate/unexpected/malformed items, the whole collection portion
+    is unavailable. Return HTTP 200 with `collectionUnavailable: true`; preserve
+    period invoice counts/issued totals; set collection amounts/counts and
+    `debts` to null. Never use partial totals or missing rows as zero. If no
+    invoices exist, no Payment call is required and all periods have available
+    zero values.
+
+    - Gateway routes `/statistics` to Tenancy, with no new public authentication
+    rule.
+
+    - Validation follows the existing error envelope: 422 `VALIDATION_FAILED`
+    for invalid ranges/pagination/batch IDs, `INVALID_UUID` for a malformed
+    public `buildingId`, and `UNEXPECTED_FIELD` for unrecognized query fields.
+    Internal authentication errors return 401. The internal success code is
+    `INVOICE_COLLECTIONS_FETCHED`.
+
+
+    ## Deployment and verification
+
+
+    Deploy Payment before Tenancy, then gateway. No database migration is
+    required. Local verification covers the agreed arithmetic, exact large sums,
+    periods/pagination, owner/status SQL filtering, batch SQL with multiple
+    receipt/refund rows, protected internal HTTP, public role/ownership
+    validation, real internal HTTP failures (missing items, timeout and stopped
+    peer), and gateway proxy forwarding. The landlord UI and staging deployment
+    are outside this change.
+
+
+    Example: invoice totals 3,000,000 / 2,500,000 / 2,000,000; collections
+    3,000,000 / 1,000,000 / 2,300,000; refunds 0 / 0 / 300,000. Issued
+    7,500,000; collected 6,300,000; refunded 300,000; net collected 6,000,000;
+    outstanding 1,500,000; paid 2, partial 1, unpaid 0, overpaid 0.
+
+
+
+    ```mermaid
+
+    sequenceDiagram
+        actor LL as Landlord
+        participant GW as Gateway
+        participant TEN as Tenancy
+        participant PAY as Payment
+        LL->>GW: GET /api/v1/statistics/revenue
+        GW->>TEN: Forward authenticated request
+        TEN->>TEN: Validate period range and ownership; select issued invoices
+        loop Batches of at most 100 invoice IDs
+            TEN->>PAY: GET /internal/payments/invoice-collections (X-Service-Token)
+            PAY-->>TEN: Per-invoice ledger and refund totals
+        end
+        alt All collection data available
+            TEN-->>LL: 200 periods and paginated debts
+        else Payment unavailable or incomplete
+            TEN-->>LL: 200 issued totals; collections and debts null
+        end
+    ```
+  parameters:
+    - name: from
+      in: query
+      required: false
+      description: First invoice period; supply with to, or omit both for six periods.
+      schema:
+        type: string
+        pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+    - name: to
+      in: query
+      required: false
+      description: Last invoice period, inclusive. At most 24 periods.
+      schema:
+        type: string
+        pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+    - name: buildingId
+      in: query
+      required: false
+      description: Filter to an owned building; otherwise 403.
+      schema:
+        type: string
+        format: uuid
+    - name: debtPeriod
+      in: query
+      required: false
+      description: Debt invoice period, defaults to to; must be within the range.
+      schema:
+        type: string
+        pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+    - name: debtPage
+      in: query
+      required: false
+      description: Debt page number.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 9007199254740991
+        default: 1
+    - name: debtPageSize
+      in: query
+      required: false
+      description: Debt page size.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    "200":
+      description: REVENUE_STATISTICS_FETCHED; issued totals remain available if
+        Payment fails.
+      content:
+        application/json:
+          schema:
+            type: object
+            title: RevenueStatisticsEnvelope
+            additionalProperties: false
+            required:
+              - statusCode
+              - code
+              - data
+            properties:
+              statusCode:
+                type: integer
+                enum:
+                  - 200
+              code:
+                type: string
+                enum:
+                  - REVENUE_STATISTICS_FETCHED
+              data:
+                $ref: ../../openapi.yaml#/components/schemas/RevenueStatisticsResponseDto
+          examples:
+            available:
+              value:
+                statusCode: 200
+                code: REVENUE_STATISTICS_FETCHED
+                data:
+                  from: 2026-11
+                  to: 2026-11
+                  buildingId: null
+                  debtPeriod: 2026-11
+                  collectionUnavailable: false
+                  periods:
+                    - period: 2026-11
+                      issuedTotal: "7500000"
+                      invoiceCount: 3
+                      collectedAmount: "6300000"
+                      refundedAmount: "300000"
+                      netCollectedAmount: "6000000"
+                      outstandingAmount: "1500000"
+                      excessAmount: "0"
+                      unpaidCount: 0
+                      partialCount: 1
+                      paidCount: 2
+                      overpaidCount: 0
+                  debts:
+                    items:
+                      - invoiceId: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+                        buildingId: b3d7f73f-0c9d-4dd5-a99b-21e19f66afa6
+                        roomId: f4c6d414-5e5c-4ce2-9edb-3be36baf8f31
+                        invoiceCode: INV-202611-AB12
+                        buildingName: B1
+                        roomName: P102
+                        period: 2026-11
+                        totalAmount: "2500000"
+                        collectedAmount: "1000000"
+                        outstandingAmount: "1500000"
+                    pagination:
+                      type: offset
+                      pageNo: 1
+                      pageSize: 20
+                      totalItems: 1
+                      totalPages: 1
+                      hasNextPage: false
+                      hasPreviousPage: false
+            paymentUnavailable:
+              value:
+                statusCode: 200
+                code: REVENUE_STATISTICS_FETCHED
+                data:
+                  from: 2026-11
+                  to: 2026-11
+                  buildingId: null
+                  debtPeriod: 2026-11
+                  collectionUnavailable: true
+                  periods:
+                    - period: 2026-11
+                      issuedTotal: "7500000"
+                      invoiceCount: 3
+                      collectedAmount: null
+                      refundedAmount: null
+                      netCollectedAmount: null
+                      outstandingAmount: null
+                      excessAmount: null
+                      unpaidCount: null
+                      partialCount: null
+                      paidCount: null
+                      overpaidCount: null
+                  debts: null
+    "401":
+      $ref: ../../openapi.yaml#/components/responses/UnauthorizedError
+    "403":
+      $ref: ../../openapi.yaml#/components/responses/ForbiddenError
+    "422":
+      description: "VALIDATION_FAILED: invalid period/range/pagination; INVALID_UUID:
+        malformed buildingId; UNEXPECTED_FIELD: unrecognized query field."
+      content:
+        application/json:
+          schema:
+            type: object
+            title: RevenueValidationError
+            additionalProperties: false
+            required:
+              - statusCode
+              - code
+            properties:
+              statusCode:
+                type: integer
+                enum:
+                  - 422
+              code:
+                type: string
+                enum:
+                  - VALIDATION_FAILED
+                  - INVALID_UUID
+                  - UNEXPECTED_FIELD
+    "429":
+      $ref: ../../openapi.yaml#/components/responses/TooManyRequestsError
+    "500":
+      $ref: ../../openapi.yaml#/components/responses/InternalServerError
