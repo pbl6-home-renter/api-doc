@@ -2,7 +2,7 @@ type: object
 x-apidog-folder: "Building/Request"
 title: BuildingUpdateRequestDto
 description: >-
-  Dữ liệu cập nhật một phần name/address của tòa nhà. Body rỗng {} được chấp nhận;
+  Dữ liệu cập nhật một phần name/province/ward/address của tòa nhà. Body rỗng {} được chấp nhận;
   với Building chưa duyệt thuộc người gọi, service vẫn trả 200 và phát BuildingUpdated.
 additionalProperties: false
 
@@ -13,6 +13,18 @@ properties:
     minLength: 1
     maxLength: 254
     example: Tòa nhà Rentify Central Park
+  province:
+    type: string
+    description: Tỉnh/thành phố của tòa nhà.
+    minLength: 1
+    maxLength: 100
+    example: Thành phố Hồ Chí Minh
+  ward:
+    type: string
+    description: Phường/xã của tòa nhà.
+    minLength: 1
+    maxLength: 100
+    example: Phường Bến Nghé
   address:
     type: string
     description: Thông tin address của tài nguyên trong ngữ cảnh DTO.

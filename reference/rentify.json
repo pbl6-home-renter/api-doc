@@ -7006,6 +7006,225 @@
         }
       }
     },
+    "/buildings/validate-address": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "x-apidog-folder": "Building",
+        "x-apidog-status": "released",
+        "operationId": "postBuildingsValidateAddress",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Validate and geocode a building address",
+        "description": "landlord. Kiểm tra địa chỉ tòa nhà qua TrackAsia mà không tạo hay lưu bản ghi tòa nhà.\nChỉ chấp nhận kết quả đủ chi tiết (`address`, `venue`, `street`, `neighbourhood`) nằm trong đúng\n`province` đã chọn và trong tọa độ lãnh thổ Việt Nam.\nLỗi nghiệp vụ: 422 GEOCODING_FAILED · 422 VALIDATION_FAILED · 503 GEOCODING_UNAVAILABLE.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Landlord\n    participant GW as API Gateway\n    participant S as Tenancy-Service\n    participant C as BuildingController\n    participant Bus as CQRS QueryBus\n    participant H as BuildingValidateAddressQueryHandler\n    participant TA as TrackAsia Search API\n    Landlord->>GW: POST /api/v1/buildings/validate-address\n    GW->>S: Proxy original HTTP request\n    S->>C: Invoke validateAddress\n    C->>Bus: Execute BuildingValidateAddressQuery\n    Bus->>H: Dispatch query handler\n    H->>TA: GET /api/v1/search?text=address, ward, province, Vietnam\n    TA-->>H: GeoJSON feature (layer, region, coordinates)\n    H-->>Bus: Return { latitude, longitude }\n    Bus-->>C: Coordinate\n    C-->>S: 200 BUILDING_ADDRESS_VALIDATED\n    S-->>GW: HTTP status and response body\n    GW-->>Landlord: Forward HTTP response\n```",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "province",
+                  "ward",
+                  "address"
+                ],
+                "properties": {
+                  "province": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "example": "Thành phố Đà Nẵng"
+                  },
+                  "ward": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "example": "Phường Hải Châu"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 254,
+                    "example": "12 Nguyễn Văn Linh"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Địa chỉ hợp lệ và đã xác định được tọa độ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "BUILDING_ADDRESS_VALIDATED"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "valid",
+                        "latitude",
+                        "longitude"
+                      ],
+                      "properties": {
+                        "valid": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "latitude": {
+                          "type": "number",
+                          "example": 16.060512
+                        },
+                        "longitude": {
+                          "type": "number",
+                          "example": 108.221401
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "statusCode": 200,
+                  "code": "BUILDING_ADDRESS_VALIDATED",
+                  "data": {
+                    "valid": true,
+                    "latitude": 16.060512,
+                    "longitude": 108.221401
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestBodyError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "x-apidog-name": "Unprocessable Entity",
+            "description": "Địa chỉ không hợp lệ hoặc không thể định vị trên bản đồ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "GEOCODING_FAILED",
+                        "VALIDATION_FAILED"
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "geocoding_failed": {
+                    "summary": "GEOCODING_FAILED — Không tìm thấy tọa độ chính xác trong tỉnh đã chọn.",
+                    "value": {
+                      "statusCode": 422,
+                      "code": "GEOCODING_FAILED"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "VALIDATION_FAILED — Dữ liệu đầu vào sai định dạng hoặc thiếu trường.",
+                    "value": {
+                      "statusCode": 422,
+                      "code": "VALIDATION_FAILED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "x-apidog-name": "Service Unavailable",
+            "description": "Dịch vụ định vị địa chỉ (TrackAsia) tạm thời không khả dụng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        503
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "GEOCODING_UNAVAILABLE",
+                        "AUTH_UNAVAILABLE"
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "geocoding_unavailable": {
+                    "summary": "GEOCODING_UNAVAILABLE — Lỗi kết nối hoặc quota TrackAsia.",
+                    "value": {
+                      "statusCode": 503,
+                      "code": "GEOCODING_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/buildings": {
       "get": {
         "tags": [
@@ -7735,6 +7954,8 @@
                   "data": {
                     "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                     "name": "Tòa nhà Rentify Central Park",
+                    "province": "Thành phố Hồ Chí Minh",
+                    "ward": "Phường Bến Nghé",
                     "address": "123 Nguyễn Thị Minh Khai",
                     "status": "pending"
                   }
@@ -30451,7 +30672,7 @@
         "type": "object",
         "x-apidog-folder": "Building/Request",
         "title": "BuildingUpdateRequestDto",
-        "description": "Dữ liệu cập nhật một phần name/address của tòa nhà. Body rỗng {} được chấp nhận; với Building chưa duyệt thuộc người gọi, service vẫn trả 200 và phát BuildingUpdated.",
+        "description": "Dữ liệu cập nhật một phần name/province/ward/address của tòa nhà. Body rỗng {} được chấp nhận; với Building chưa duyệt thuộc người gọi, service vẫn trả 200 và phát BuildingUpdated.",
         "additionalProperties": false,
         "properties": {
           "name": {
@@ -30460,6 +30681,20 @@
             "minLength": 1,
             "maxLength": 254,
             "example": "Tòa nhà Rentify Central Park"
+          },
+          "province": {
+            "type": "string",
+            "description": "Tỉnh/thành phố của tòa nhà.",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Thành phố Hồ Chí Minh"
+          },
+          "ward": {
+            "type": "string",
+            "description": "Phường/xã của tòa nhà.",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Phường Bến Nghé"
           },
           "address": {
             "type": "string",
@@ -31012,6 +31247,18 @@
             "maxLength": 254,
             "description": "Thông tin name của tài nguyên trong ngữ cảnh DTO."
           },
+          "province": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Tỉnh/thành phố của tòa nhà."
+          },
+          "ward": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Phường/xã của tòa nhà."
+          },
           "address": {
             "type": "string",
             "minLength": 1,
@@ -31031,6 +31278,8 @@
         "required": [
           "id",
           "name",
+          "province",
+          "ward",
           "address",
           "status"
         ]
