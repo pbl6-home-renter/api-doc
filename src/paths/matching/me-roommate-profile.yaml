@@ -64,8 +64,12 @@ put:
   security:
     - BearerAuth: []
   summary: Create or update my roommate profile
-  description: 'tenant. Tạo hoặc cập nhật profile của chính mình. Lỗi nghiệp vụ: 422 BUDGET RANGE INVALID · 422
-    VALIDATION FAILED.'
+  description: >-
+    tenant. Tạo hoặc cập nhật profile của chính mình. Lỗi nghiệp vụ:
+    422 BUDGET_RANGE_INVALID · 422 ROOMMATE_BUDGET_INVALID · 422 ROOMMATE_BIO_REQUIRED ·
+    422 ROOMMATE_BIO_TOO_LONG · 422 ROOMMATE_BIRTH_YEAR_INVALID ·
+    422 ROOMMATE_MOVE_IN_DATE_INVALID · 422 ROOMMATE_OCCUPATION_TOO_LONG ·
+    422 VALIDATION_FAILED.
   requestBody:
     required: true
     content:
@@ -137,18 +141,60 @@ put:
                 type: string
                 enum:
                   - BUDGET_RANGE_INVALID
+                  - ROOMMATE_BUDGET_INVALID
+                  - ROOMMATE_BIO_REQUIRED
+                  - ROOMMATE_BIO_TOO_LONG
+                  - ROOMMATE_BIRTH_YEAR_INVALID
+                  - ROOMMATE_MOVE_IN_DATE_INVALID
+                  - ROOMMATE_OCCUPATION_TOO_LONG
                   - VALIDATION_FAILED
                 description: |-
-                  - BUDGET_RANGE_INVALID: Khoảng ngân sách không hợp lệ.
-                  - VALIDATION_FAILED: Dữ liệu vi phạm ràng buộc schema hoặc quy tắc nghiệp vụ khác chưa có mã riêng.
+                  - BUDGET_RANGE_INVALID: Ngân sách tối thiểu lớn hơn ngân sách tối đa.
+                  - ROOMMATE_BUDGET_INVALID: Ngân sách không phải số nguyên không âm hợp lệ.
+                  - ROOMMATE_BIO_REQUIRED: Hồ sơ công khai yêu cầu có giới thiệu bản thân.
+                  - ROOMMATE_BIO_TOO_LONG: Giới thiệu bản thân vượt quá 1000 ký tự.
+                  - ROOMMATE_BIRTH_YEAR_INVALID: Năm sinh phải là số nguyên trong khoảng 1900–2100.
+                  - ROOMMATE_MOVE_IN_DATE_INVALID: Ngày dự kiến dọn vào không đúng định dạng hoặc không phải ngày hợp lệ.
+                  - ROOMMATE_OCCUPATION_TOO_LONG: Nghề nghiệp vượt quá 100 ký tự.
+                  - VALIDATION_FAILED: Dữ liệu vi phạm ràng buộc schema khác (ví dụ gender, isVisible, lifestyle).
           examples:
             budget_range_invalid:
-              summary: BUDGET_RANGE_INVALID — Khoảng ngân sách không hợp lệ.
+              summary: BUDGET_RANGE_INVALID — Ngân sách tối thiểu lớn hơn ngân sách tối đa.
               value:
                 statusCode: 422
                 code: BUDGET_RANGE_INVALID
+            roommate_budget_invalid:
+              summary: ROOMMATE_BUDGET_INVALID — Ngân sách không hợp lệ.
+              value:
+                statusCode: 422
+                code: ROOMMATE_BUDGET_INVALID
+            roommate_bio_required:
+              summary: ROOMMATE_BIO_REQUIRED — Hồ sơ công khai cần có giới thiệu bản thân.
+              value:
+                statusCode: 422
+                code: ROOMMATE_BIO_REQUIRED
+            roommate_bio_too_long:
+              summary: ROOMMATE_BIO_TOO_LONG — Giới thiệu bản thân vượt quá 1000 ký tự.
+              value:
+                statusCode: 422
+                code: ROOMMATE_BIO_TOO_LONG
+            roommate_birth_year_invalid:
+              summary: ROOMMATE_BIRTH_YEAR_INVALID — Năm sinh ngoài khoảng 1900–2100 hoặc không phải số nguyên.
+              value:
+                statusCode: 422
+                code: ROOMMATE_BIRTH_YEAR_INVALID
+            roommate_move_in_date_invalid:
+              summary: ROOMMATE_MOVE_IN_DATE_INVALID — Ngày dự kiến dọn vào không hợp lệ.
+              value:
+                statusCode: 422
+                code: ROOMMATE_MOVE_IN_DATE_INVALID
+            roommate_occupation_too_long:
+              summary: ROOMMATE_OCCUPATION_TOO_LONG — Nghề nghiệp vượt quá 100 ký tự.
+              value:
+                statusCode: 422
+                code: ROOMMATE_OCCUPATION_TOO_LONG
             validation_failed:
-              summary: VALIDATION_FAILED — Dữ liệu vi phạm ràng buộc schema hoặc quy tắc nghiệp vụ khác chưa có mã riêng.
+              summary: VALIDATION_FAILED — Dữ liệu vi phạm ràng buộc schema khác.
               value:
                 statusCode: 422
                 code: VALIDATION_FAILED
