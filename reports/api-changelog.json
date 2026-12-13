@@ -91717,6 +91717,508 @@
           }
         }
       }
+    },
+    {
+      "id": "eb056c3b4633741ba054b1d4124d41c8fef23285787733302c0238b5d2429dcb",
+      "label": "Thay đổi contract từ Git",
+      "classification": "NON_BREAKING",
+      "contractId": "rentify-public",
+      "repository": "https://github.com/pbl6-home-renter/api-doc",
+      "baseHash": "0e107a1f9f8d5c5b53397824d8c5aafc8f29ca31e825643cfd3e4de2ebb2270c",
+      "headHash": "fa1bc22ca41fc6d82ca30767576bd068061ca3b67d66d3215ed25ea9f2162416",
+      "baseSource": "src/openapi.yaml",
+      "headSource": "src/openapi.yaml",
+      "detectedAt": "2026-12-13T09:18:33.308Z",
+      "committedAt": "2026-12-13T16:18:16+07:00",
+      "baseCommit": "cfc29d81b058677dfaecca6f62f5bdd856a86384",
+      "headCommit": "4680be204fe96368626c831e84eee3b9d3e4b71c",
+      "prUrl": "https://github.com/pbl6-home-renter/api-doc/pull/105",
+      "commitUrl": "https://github.com/pbl6-home-renter/api-doc/commit/4680be204fe96368626c831e84eee3b9d3e4b71c",
+      "metadataKind": "Git revision thực tế",
+      "reason": "CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.",
+      "tools": {
+        "redocly": "2.64.1",
+        "oasdiff": "1.34.1"
+      },
+      "changes": [
+        {
+          "id": "endpoint-added",
+          "text": "endpoint added",
+          "level": 1,
+          "operation": "POST",
+          "operationId": "postBuildingsValidateAddress",
+          "path": "/buildings/validate-address",
+          "section": "paths",
+          "revisionSource": {
+            "file": "/tmp/rentify-contract-FzlQ8d/head-0.json"
+          },
+          "fingerprint": "06e97336d168",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "new-optional-request-property",
+          "text": "added the new optional request property `province`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "patchBuildingsBuildingid",
+          "path": "/buildings/{buildingId}",
+          "section": "paths",
+          "fingerprint": "c533e301446b",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "new-optional-request-property",
+          "text": "added the new optional request property `ward`",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "patchBuildingsBuildingid",
+          "path": "/buildings/{buildingId}",
+          "section": "paths",
+          "fingerprint": "d227e02f3dbe",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data/province` to the response with the `200` status",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "patchBuildingsBuildingid",
+          "path": "/buildings/{buildingId}",
+          "section": "paths",
+          "fingerprint": "c30b70a509c9",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data/province; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        },
+        {
+          "id": "response-required-property-added",
+          "text": "added the required property `data/ward` to the response with the `200` status",
+          "level": 1,
+          "operation": "PATCH",
+          "operationId": "patchBuildingsBuildingid",
+          "path": "/buildings/{buildingId}",
+          "section": "paths",
+          "fingerprint": "6c0dfe960809",
+          "classification": "NON_BREAKING",
+          "clientImpact": "FE: có thể bỏ qua field mới data/ward; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại."
+        }
+      ],
+      "locations": [
+        {
+          "pointer": "/components/schemas/building-update-request-dto/description",
+          "before": "Dữ liệu cập nhật một phần name/address của tòa nhà. Body rỗng {} được chấp nhận; với Building chưa duyệt thuộc người gọi, service vẫn trả 200 và phát BuildingUpdated.",
+          "after": "Dữ liệu cập nhật một phần name/province/ward/address của tòa nhà. Body rỗng {} được chấp nhận; với Building chưa duyệt thuộc người gọi, service vẫn trả 200 và phát BuildingUpdated."
+        },
+        {
+          "pointer": "/components/schemas/building-update-request-dto/properties/province",
+          "before": null,
+          "after": {
+            "type": "string",
+            "description": "Tỉnh/thành phố của tòa nhà.",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Thành phố Hồ Chí Minh"
+          }
+        },
+        {
+          "pointer": "/components/schemas/building-update-request-dto/properties/ward",
+          "before": null,
+          "after": {
+            "type": "string",
+            "description": "Phường/xã của tòa nhà.",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Phường Bến Nghé"
+          }
+        },
+        {
+          "pointer": "/components/schemas/building-update-response-dto/properties/province",
+          "before": null,
+          "after": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Tỉnh/thành phố của tòa nhà."
+          }
+        },
+        {
+          "pointer": "/components/schemas/building-update-response-dto/properties/ward",
+          "before": null,
+          "after": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Phường/xã của tòa nhà."
+          }
+        },
+        {
+          "pointer": "/components/schemas/building-update-response-dto/required",
+          "before": [
+            "id",
+            "name",
+            "address",
+            "status"
+          ],
+          "after": [
+            "id",
+            "name",
+            "province",
+            "ward",
+            "address",
+            "status"
+          ]
+        },
+        {
+          "pointer": "/paths/~1buildings~1validate-address",
+          "before": null,
+          "after": {
+            "post": {
+              "tags": [
+                "Property"
+              ],
+              "x-apidog-folder": "Building",
+              "x-apidog-status": "released",
+              "operationId": "postBuildingsValidateAddress",
+              "security": [
+                {
+                  "BearerAuth": []
+                }
+              ],
+              "summary": "Validate and geocode a building address",
+              "description": "landlord. Kiểm tra địa chỉ tòa nhà qua TrackAsia mà không tạo hay lưu bản ghi tòa nhà.\nChỉ chấp nhận kết quả đủ chi tiết (`address`, `venue`, `street`, `neighbourhood`) nằm trong đúng\n`province` đã chọn và trong tọa độ lãnh thổ Việt Nam.\nLỗi nghiệp vụ: 422 GEOCODING_FAILED · 422 VALIDATION_FAILED · 503 GEOCODING_UNAVAILABLE.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Landlord\n    participant GW as API Gateway\n    participant S as Tenancy-Service\n    participant C as BuildingController\n    participant Bus as CQRS QueryBus\n    participant H as BuildingValidateAddressQueryHandler\n    participant TA as TrackAsia Search API\n    Landlord->>GW: POST /api/v1/buildings/validate-address\n    GW->>S: Proxy original HTTP request\n    S->>C: Invoke validateAddress\n    C->>Bus: Execute BuildingValidateAddressQuery\n    Bus->>H: Dispatch query handler\n    H->>TA: GET /api/v1/search?text=address, ward, province, Vietnam\n    TA-->>H: GeoJSON feature (layer, region, coordinates)\n    H-->>Bus: Return { latitude, longitude }\n    Bus-->>C: Coordinate\n    C-->>S: 200 BUILDING_ADDRESS_VALIDATED\n    S-->>GW: HTTP status and response body\n    GW-->>Landlord: Forward HTTP response\n```",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "province",
+                        "ward",
+                        "address"
+                      ],
+                      "properties": {
+                        "province": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100,
+                          "example": "Thành phố Đà Nẵng"
+                        },
+                        "ward": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100,
+                          "example": "Phường Hải Châu"
+                        },
+                        "address": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 254,
+                          "example": "12 Nguyễn Văn Linh"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Địa chỉ hợp lệ và đã xác định được tọa độ.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "statusCode",
+                          "code",
+                          "data"
+                        ],
+                        "properties": {
+                          "statusCode": {
+                            "type": "integer",
+                            "enum": [
+                              200
+                            ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "BUILDING_ADDRESS_VALIDATED"
+                            ]
+                          },
+                          "data": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "valid",
+                              "latitude",
+                              "longitude"
+                            ],
+                            "properties": {
+                              "valid": {
+                                "type": "boolean",
+                                "example": true
+                              },
+                              "latitude": {
+                                "type": "number",
+                                "example": 16.060512
+                              },
+                              "longitude": {
+                                "type": "number",
+                                "example": 108.221401
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "example": {
+                        "statusCode": 200,
+                        "code": "BUILDING_ADDRESS_VALIDATED",
+                        "data": {
+                          "valid": true,
+                          "latitude": 16.060512,
+                          "longitude": 108.221401
+                        }
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "$ref": "#/components/responses/BadRequestBodyError"
+                },
+                "401": {
+                  "$ref": "#/components/responses/UnauthorizedError"
+                },
+                "403": {
+                  "$ref": "#/components/responses/ForbiddenError"
+                },
+                "422": {
+                  "x-apidog-name": "Unprocessable Entity",
+                  "description": "Địa chỉ không hợp lệ hoặc không thể định vị trên bản đồ.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "statusCode",
+                          "code"
+                        ],
+                        "properties": {
+                          "statusCode": {
+                            "type": "integer",
+                            "enum": [
+                              422
+                            ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "GEOCODING_FAILED",
+                              "VALIDATION_FAILED"
+                            ]
+                          }
+                        }
+                      },
+                      "examples": {
+                        "geocoding_failed": {
+                          "summary": "GEOCODING_FAILED — Không tìm thấy tọa độ chính xác trong tỉnh đã chọn.",
+                          "value": {
+                            "statusCode": 422,
+                            "code": "GEOCODING_FAILED"
+                          }
+                        },
+                        "validation_failed": {
+                          "summary": "VALIDATION_FAILED — Dữ liệu đầu vào sai định dạng hoặc thiếu trường.",
+                          "value": {
+                            "statusCode": 422,
+                            "code": "VALIDATION_FAILED"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "429": {
+                  "$ref": "#/components/responses/TooManyRequestsError"
+                },
+                "500": {
+                  "$ref": "#/components/responses/InternalServerError"
+                },
+                "503": {
+                  "x-apidog-name": "Service Unavailable",
+                  "description": "Dịch vụ định vị địa chỉ (TrackAsia) tạm thời không khả dụng.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "statusCode",
+                          "code"
+                        ],
+                        "properties": {
+                          "statusCode": {
+                            "type": "integer",
+                            "enum": [
+                              503
+                            ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "GEOCODING_UNAVAILABLE",
+                              "AUTH_UNAVAILABLE"
+                            ]
+                          }
+                        }
+                      },
+                      "examples": {
+                        "geocoding_unavailable": {
+                          "summary": "GEOCODING_UNAVAILABLE — Lỗi kết nối hoặc quota TrackAsia.",
+                          "value": {
+                            "statusCode": 503,
+                            "code": "GEOCODING_UNAVAILABLE"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "pointer": "/paths/~1buildings~1{buildingId}/patch/responses/200/content/application~1json/example/data/province",
+          "before": null,
+          "after": "Thành phố Hồ Chí Minh"
+        },
+        {
+          "pointer": "/paths/~1buildings~1{buildingId}/patch/responses/200/content/application~1json/example/data/ward",
+          "before": null,
+          "after": "Phường Bến Nghé"
+        }
+      ],
+      "semanticDiff": {
+        "paths": {
+          "added": [
+            "/buildings/validate-address"
+          ],
+          "modified": {
+            "/buildings/{buildingId}": {
+              "operations": {
+                "modified": {
+                  "PATCH": {
+                    "requestBody": {
+                      "content": {
+                        "modified": {
+                          "application/json": {
+                            "schema": {
+                              "properties": {
+                                "added": [
+                                  "province",
+                                  "ward"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "modified": {
+                        "200": {
+                          "content": {
+                            "modified": {
+                              "application/json": {
+                                "schema": {
+                                  "properties": {
+                                    "modified": {
+                                      "data": {
+                                        "required": {
+                                          "added": [
+                                            "province",
+                                            "ward"
+                                          ]
+                                        },
+                                        "properties": {
+                                          "added": [
+                                            "ward",
+                                            "province"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "modified": {
+              "BuildingUpdateRequestDto": {
+                "properties": {
+                  "added": [
+                    "province",
+                    "ward"
+                  ]
+                }
+              },
+              "BuildingUpdateResponseDto": {
+                "required": {
+                  "added": [
+                    "ward",
+                    "province"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "ward",
+                    "province"
+                  ]
+                }
+              },
+              "building-update-request-dto": {
+                "properties": {
+                  "added": [
+                    "province",
+                    "ward"
+                  ]
+                }
+              },
+              "building-update-response-dto": {
+                "required": {
+                  "added": [
+                    "ward",
+                    "province"
+                  ]
+                },
+                "properties": {
+                  "added": [
+                    "ward",
+                    "province"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
