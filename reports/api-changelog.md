@@ -5,11 +5,51 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **82**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **83**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — BREAKING
+
+- ID: `1ed292a26d0cb9f9514f0f34f28e19445ddcf04a39d2d080cf6e5dd34315930c`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-13T03:43:33.048Z; commit time: 2026-12-13T10:43:22+07:00
+- Commit nền: 517ffc71fa1fdc8bc11e8adb1377e90fbca748e6
+- Commit đích/bối cảnh: [8709d4cb982e1c1a9d4ec2a1f8ed03fdf07bd799](https://github.com/pbl6-home-renter/api-doc/commit/8709d4cb982e1c1a9d4ec2a1f8ed03fdf07bd799)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/104](https://github.com/pbl6-home-renter/api-doc/pull/104)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| BREAKING | PUT /me/roommate-profile | added the new `ROOMMATE_BIO_REQUIRED` enum value to the `code` response property for the response status `422` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới ROOMMATE_BIO_REQUIRED; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| BREAKING | PUT /me/roommate-profile | added the new `ROOMMATE_BIO_TOO_LONG` enum value to the `code` response property for the response status `422` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới ROOMMATE_BIO_TOO_LONG; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| BREAKING | PUT /me/roommate-profile | added the new `ROOMMATE_BIRTH_YEAR_INVALID` enum value to the `code` response property for the response status `422` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới ROOMMATE_BIRTH_YEAR_INVALID; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| BREAKING | PUT /me/roommate-profile | added the new `ROOMMATE_BUDGET_INVALID` enum value to the `code` response property for the response status `422` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới ROOMMATE_BUDGET_INVALID; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| BREAKING | PUT /me/roommate-profile | added the new `ROOMMATE_MOVE_IN_DATE_INVALID` enum value to the `code` response property for the response status `422` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới ROOMMATE_MOVE_IN_DATE_INVALID; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| BREAKING | PUT /me/roommate-profile | added the new `ROOMMATE_OCCUPATION_TOO_LONG` enum value to the `code` response property for the response status `422` (`response-property-enum-value-added`) | FE: có thể bỏ qua field mới ROOMMATE_OCCUPATION_TOO_LONG; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | info | Đã phát hiện breaking change nhưng info.version vẫn là `1.0.0`. (`api-version-not-bumped`) | BE: xem lại quy ước version trước khi chấp nhận breaking change. FE/Mobile: theo kế hoạch chuyển đổi của entry này; version trong OpenAPI chưa chứng minh backend đã triển khai. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/paths/~1me~1roommate-profile/put/description` | "tenant. Tạo hoặc cập nhật profile của chính mình. Lỗi nghiệp vụ: 422 BUDGET RANGE INVALID · 422 VALIDATION FAILED." | "tenant. Tạo hoặc cập nhật profile của chính mình. Lỗi nghiệp vụ: 422 BUDGET_RANGE_INVALID · 422 ROOMMATE_BUDGET_INVALID · 422 ROOMMATE_BIO_REQUIRED · 422 ROOMMATE_BIO_TOO_LONG · 422 ROOMMATE_BIRTH_YEAR_INVALID · 422 ROOMMATE_MOVE_IN_DATE_INVALID · 422 ROOMMATE_OCCUPATION_TOO_LONG · 422 VALIDATION_FAILED." |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/budget_range_invalid/summary` | "BUDGET_RANGE_INVALID — Khoảng ngân sách không hợp lệ." | "BUDGET_RANGE_INVALID — Ngân sách tối thiểu lớn hơn ngân sách tối đa." |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/roommate_bio_required` | null | {"summary":"ROOMMATE_BIO_REQUIRED — Hồ sơ công khai cần có giới thiệu bản thân.","value":{"statusCode":422,"code":"ROOMMATE_BIO_REQUIRED"}} |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/roommate_bio_too_long` | null | {"summary":"ROOMMATE_BIO_TOO_LONG — Giới thiệu bản thân vượt quá 1000 ký tự.","value":{"statusCode":422,"code":"ROOMMATE_BIO_TOO_LONG"}} |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/roommate_birth_year_invalid` | null | {"summary":"ROOMMATE_BIRTH_YEAR_INVALID — Năm sinh ngoài khoảng 1900–2100 hoặc không phải số nguyên.","value":{"statusCode":422,"code":"ROOMMATE_BIRTH_YEAR_INVALID"}} |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/roommate_budget_invalid` | null | {"summary":"ROOMMATE_BUDGET_INVALID — Ngân sách không hợp lệ.","value":{"statusCode":422,"code":"ROOMMATE_BUDGET_INVALID"}} |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/roommate_move_in_date_invalid` | null | {"summary":"ROOMMATE_MOVE_IN_DATE_INVALID — Ngày dự kiến dọn vào không hợp lệ.","value":{"statusCode":422,"code":"ROOMMATE_MOVE_IN_DATE_INVALID"}} |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/roommate_occupation_too_long` | null | {"summary":"ROOMMATE_OCCUPATION_TOO_LONG — Nghề nghiệp vượt quá 100 ký tự.","value":{"statusCode":422,"code":"ROOMMATE_OCCUPATION_TOO_LONG"}} |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/examples/validation_failed/summary` | "VALIDATION_FAILED — Dữ liệu vi phạm ràng buộc schema hoặc quy tắc nghiệp vụ khác chưa có mã riêng." | "VALIDATION_FAILED — Dữ liệu vi phạm ràng buộc schema khác." |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/schema/properties/code/description` | "- BUDGET_RANGE_INVALID: Khoảng ngân sách không hợp lệ.\n- VALIDATION_FAILED: Dữ liệu vi phạm ràng buộc schema hoặc quy tắc nghiệp vụ khác chưa có mã riêng." | "- BUDGET_RANGE_INVALID: Ngân sách tối thiểu lớn hơn ngân sách tối đa.\n- ROOMMATE_BUDGET_INVALID: Ngân sách không phải số nguyên không âm hợp lệ.\n- ROOMMATE_BIO_REQUIRED: Hồ sơ công khai yêu cầu có giới thiệu bản thân.\n- ROOMMATE_BIO_TOO_LONG: Giới thiệu bản thân vượt quá 1000 ký tự.\n- ROOMMATE_BIRTH_YEAR_INVALID: Năm sinh phải là số nguyên trong khoảng 1900–2100.\n- ROOMMATE_MOVE_IN_DATE_INVALID: Ngày dự kiến dọn vào không đúng định dạng hoặc không phải ngày hợp lệ.\n- ROOMMATE_OCCUPATION_TOO_LONG: Nghề nghiệp vượt quá 100 ký tự.\n- VALIDATION_FAILED: Dữ liệu vi phạm ràng buộc schema khác (ví dụ gender, isVisible, lifestyle)." |
+| `/paths/~1me~1roommate-profile/put/responses/422/content/application~1json/schema/properties/code/enum` | ["BUDGET_RANGE_INVALID","VALIDATION_FAILED"] | ["BUDGET_RANGE_INVALID","ROOMMATE_BUDGET_INVALID","ROOMMATE_BIO_REQUIRED","ROOMMATE_BIO_TOO_LONG","ROOMMATE_BIRTH_YEAR_INVALID","ROOMMATE_MOVE_IN_DATE_INVALID","ROOMMATE_OCCUPATION_TOO_LONG","VALIDATION_FAILED"] |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — BREAKING
 
