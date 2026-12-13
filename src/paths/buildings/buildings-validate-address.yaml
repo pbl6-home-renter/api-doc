@@ -1,0 +1,164 @@
+post:
+  tags:
+  - Property
+  x-apidog-folder: Building
+  x-apidog-status: released
+  operationId: postBuildingsValidateAddress
+  security:
+    - BearerAuth: []
+  summary: Validate and geocode a building address
+  description: |-
+    landlord. Kiểm tra địa chỉ tòa nhà qua TrackAsia mà không tạo hay lưu bản ghi tòa nhà.
+    Chỉ chấp nhận kết quả đủ chi tiết (`address`, `venue`, `street`, `neighbourhood`) nằm trong đúng
+    `province` đã chọn và trong tọa độ lãnh thổ Việt Nam.
+    Lỗi nghiệp vụ: 422 GEOCODING_FAILED · 422 VALIDATION_FAILED · 503 GEOCODING_UNAVAILABLE.
+
+    **Sequence diagram**
+
+    ```mermaid
+    sequenceDiagram
+        autonumber
+        actor Landlord
+        participant GW as API Gateway
+        participant S as Tenancy-Service
+        participant C as BuildingController
+        participant Bus as CQRS QueryBus
+        participant H as BuildingValidateAddressQueryHandler
+        participant TA as TrackAsia Search API
+        Landlord->>GW: POST /api/v1/buildings/validate-address
+        GW->>S: Proxy original HTTP request
+        S->>C: Invoke validateAddress
+        C->>Bus: Execute BuildingValidateAddressQuery
+        Bus->>H: Dispatch query handler
+        H->>TA: GET /api/v1/search?text=address, ward, province, Vietnam
+        TA-->>H: GeoJSON feature (layer, region, coordinates)
+        H-->>Bus: Return { latitude, longitude }
+        Bus-->>C: Coordinate
+        C-->>S: 200 BUILDING_ADDRESS_VALIDATED
+        S-->>GW: HTTP status and response body
+        GW-->>Landlord: Forward HTTP response
+    ```
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [province, ward, address]
+          properties:
+            province:
+              type: string
+              minLength: 1
+              maxLength: 100
+              example: Thành phố Đà Nẵng
+            ward:
+              type: string
+              minLength: 1
+              maxLength: 100
+              example: Phường Hải Châu
+            address:
+              type: string
+              minLength: 1
+              maxLength: 254
+              example: 12 Nguyễn Văn Linh
+  responses:
+    '200':
+      description: Địa chỉ hợp lệ và đã xác định được tọa độ.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [statusCode, code, data]
+            properties:
+              statusCode:
+                type: integer
+                enum: [200]
+              code:
+                type: string
+                enum: [BUILDING_ADDRESS_VALIDATED]
+              data:
+                type: object
+                additionalProperties: false
+                required: [valid, latitude, longitude]
+                properties:
+                  valid:
+                    type: boolean
+                    example: true
+                  latitude:
+                    type: number
+                    example: 16.060512
+                  longitude:
+                    type: number
+                    example: 108.221401
+          example:
+            statusCode: 200
+            code: BUILDING_ADDRESS_VALIDATED
+            data:
+              valid: true
+              latitude: 16.060512
+              longitude: 108.221401
+    '400':
+      $ref: ../../openapi.yaml#/components/responses/BadRequestBodyError
+    '401':
+      $ref: ../../openapi.yaml#/components/responses/UnauthorizedError
+    '403':
+      $ref: ../../openapi.yaml#/components/responses/ForbiddenError
+    '422':
+      x-apidog-name: Unprocessable Entity
+      description: Địa chỉ không hợp lệ hoặc không thể định vị trên bản đồ.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [statusCode, code]
+            properties:
+              statusCode:
+                type: integer
+                enum: [422]
+              code:
+                type: string
+                enum:
+                  - GEOCODING_FAILED
+                  - VALIDATION_FAILED
+          examples:
+            geocoding_failed:
+              summary: GEOCODING_FAILED — Không tìm thấy tọa độ chính xác trong tỉnh đã chọn.
+              value:
+                statusCode: 422
+                code: GEOCODING_FAILED
+            validation_failed:
+              summary: VALIDATION_FAILED — Dữ liệu đầu vào sai định dạng hoặc thiếu trường.
+              value:
+                statusCode: 422
+                code: VALIDATION_FAILED
+    '429':
+      $ref: ../../openapi.yaml#/components/responses/TooManyRequestsError
+    '503':
+      x-apidog-name: Service Unavailable
+      description: Dịch vụ định vị địa chỉ (TrackAsia) tạm thời không khả dụng.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [statusCode, code]
+            properties:
+              statusCode:
+                type: integer
+                enum: [503]
+              code:
+                type: string
+                enum:
+                  - GEOCODING_UNAVAILABLE
+                  - AUTH_UNAVAILABLE
+          examples:
+            geocoding_unavailable:
+              summary: GEOCODING_UNAVAILABLE — Lỗi kết nối hoặc quota TrackAsia.
+              value:
+                statusCode: 503
+                code: GEOCODING_UNAVAILABLE
+    '500':
+      $ref: ../../openapi.yaml#/components/responses/InternalServerError
