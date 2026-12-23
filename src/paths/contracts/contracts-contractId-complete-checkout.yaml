@@ -22,8 +22,12 @@ post:
     completedOn must also be on or after joinedAt for every member who has not left;
     a violation returns 422 LEFT_DATE_INVALID, the same domain error used by leave-contract.
     Checkout may take place after the contract end date; the end-date restriction belongs to leave-contract only.
-    The invoice period is completedOn sliced to YYYY-MM. At least one non-deleted invoice for that contract/period
-    must be issued, and none may be pending; otherwise 409 SETTLEMENT_NOT_READY. Voided invoices do not satisfy readiness.
+    Active contracts stay in status `active` after `endDate` until checkout completes (`terminated`);
+    `status` is never transitioned automatically to `expired` by calendar date.
+    The settlement invoice period is `min(completedOn YYYY-MM, endDate YYYY-MM)`: when checkout happens in a month
+    after `endDate`, readiness is checked against the final billable contract period (`endDate` sliced to `YYYY-MM`).
+    At least one non-deleted invoice for that contract/period must be issued, and none may be pending;
+    otherwise 409 SETTLEMENT_NOT_READY. Voided invoices do not satisfy readiness.
     In one transaction, lock the contract, check invoices, set remaining members' left_at to completedOn,
     terminate the contract, move the room from occupied to maintenance, and persist all corresponding outbox events.
     Each member marked left produces a contract_member.left outbox event in that transaction.

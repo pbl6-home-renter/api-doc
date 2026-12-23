@@ -10,7 +10,7 @@ properties:
   roomName: { type: string, description: "Tên phòng trọ (VD: P.201)." }
   buildingId: { type: string, format: uuid, description: "Định danh duy nhất của tòa nhà liên quan." }
   buildingName: { type: string, description: "Tên tòa nhà chứa phòng thuộc hợp đồng." }
-  status: { type: string, enum: [draft, signed, active, expired, terminated] , description: "Trạng thái hiện tại của tài nguyên trong quy trình nghiệp vụ." }
+  status: { type: string, enum: [draft, signed, active, expired, terminated] , description: "Trạng thái vòng đời hợp đồng. Hợp đồng quá endDate chưa trả phòng vẫn giữ active cho tới khi complete-checkout chuyển sang terminated; giá trị expired chỉ giữ để tương thích lược đồ." }
   templateKey: { type: string, nullable: true, maxLength: 100, description: "Mẫu đã áp dụng; null nếu chưa chọn mẫu." }
   tenantId: { type: string, format: uuid, nullable: true , description: "Thông tin tenant id của tài nguyên trong ngữ cảnh DTO." }
   tenantName: { type: string, nullable: true, minLength: 1, maxLength: 254 , description: "Thông tin tenant name của tài nguyên trong ngữ cảnh DTO." }
