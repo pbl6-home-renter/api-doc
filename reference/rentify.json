@@ -16053,6 +16053,172 @@
         }
       }
     },
+    "/contracts/{contractId}/extend": {
+      "post": {
+        "tags": [
+          "Contract"
+        ],
+        "x-apidog-folder": "Contract",
+        "x-apidog-status": "released",
+        "operationId": "postContractsContractidExtend",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Extend an active contract end date",
+        "description": "Cho phép chủ nhà gia hạn ngày kết thúc (`endDate`) cho hợp đồng đang `active` mà không gián đoạn phòng, thành viên, nhóm chat hay lịch sử hóa đơn.\nChỉ cho phép kéo dài (`newEndDate > endDate` hiện tại), không cho rút ngắn hạn và không thay đổi giá thuê/tiền cọc (nếu đổi giá thuê hoặc tiền cọc thì kết thúc hợp đồng cũ và tạo hợp đồng mới).\nHợp đồng không ở trạng thái `active` trả `409 CONTRACT_NOT_ACTIVE`.\nNếu truyền `addendumMediaIds`, hệ thống xác minh từng tệp thuộc hợp đồng (`ownerType=contract`, `ownerId=contractId`, `purpose=contract_signed`, `status=uploaded`) và nối thêm vào `signedContractMediaIds` (giữ nguyên bản ký gốc); thiếu/sai trả `409 SIGNED_FILE_MISSING`.\nLưu hợp đồng và ghi Outbox (`contract.extended`, `notification.requested` với `messageKey=contract.extended`) trong cùng 1 transaction.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Tenancy-Service\n    participant Guard as JWT/access guards\n    participant C as ContractController\n    participant Bus as CQRS CommandBus\n    participant H as Application handler\n    Client->>GW: POST /api/v1/contracts/{contractId}/extend\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke postContractsContractidExtend\n    C->>Bus: Execute command for postContractsContractidExtend\n    Bus->>H: Dispatch command handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```",
+        "parameters": [
+          {
+            "name": "contractId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractExtendRequestDto"
+              },
+              "example": {
+                "newEndDate": "2027-06-30",
+                "description": "Gia hạn thêm 6 tháng giữ nguyên giá thuê"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: Gia hạn hợp đồng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "CONTRACT_EXTENDED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ContractExtendResponseDto"
+                    }
+                  }
+                },
+                "example": {
+                  "statusCode": 200,
+                  "code": "CONTRACT_EXTENDED",
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "status": "active",
+                    "startDate": "2026-09-01",
+                    "endDate": "2027-06-30",
+                    "description": "Gia hạn thêm 6 tháng giữ nguyên giá thuê",
+                    "signedContractMediaIds": [
+                      "3fa85f64-5717-4562-b3fc-2c963f66afa9"
+                    ],
+                    "signedContractMediaUrls": [
+                      "/api/v1/media/3fa85f64-5717-4562-b3fc-2c963f66afa9"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestBodyPathError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "x-apidog-name": "Conflict",
+            "description": "Yêu cầu xung đột với trạng thái hợp đồng hoặc tệp phụ lục chưa sẵn sàng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "CONTRACT_NOT_ACTIVE",
+                        "SIGNED_FILE_MISSING"
+                      ],
+                      "description": "- CONTRACT_NOT_ACTIVE: Hợp đồng không ở trạng thái đang hiệu lực.\n- SIGNED_FILE_MISSING: Tệp phụ lục không tồn tại, sai đối tượng hoặc chưa upload hoàn tất."
+                    }
+                  }
+                },
+                "examples": {
+                  "contract_not_active": {
+                    "summary": "CONTRACT_NOT_ACTIVE — Hợp đồng không ở trạng thái đang hiệu lực.",
+                    "value": {
+                      "statusCode": 409,
+                      "code": "CONTRACT_NOT_ACTIVE"
+                    }
+                  },
+                  "signed_file_missing": {
+                    "summary": "SIGNED_FILE_MISSING — Tệp phụ lục chưa hợp lệ.",
+                    "value": {
+                      "statusCode": 409,
+                      "code": "SIGNED_FILE_MISSING"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AuthUnavailableError"
+          }
+        }
+      }
+    },
     "/contracts/{contractId}/complete-checkout": {
       "post": {
         "tags": [
@@ -33526,6 +33692,40 @@
           "signedContractMediaId"
         ]
       },
+      "ContractExtendRequestDto": {
+        "type": "object",
+        "x-apidog-folder": "Contract/Request",
+        "title": "ContractExtendRequestDto",
+        "description": "Dữ liệu đầu vào để gia hạn thời hạn hợp đồng đang hiệu lực",
+        "additionalProperties": false,
+        "properties": {
+          "newEndDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30",
+            "description": "Ngày kết thúc mới (YYYY-MM-DD); bắt buộc lớn hơn endDate hiện tại của hợp đồng."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "Gia hạn thêm 6 tháng giữ nguyên giá thuê",
+            "description": "Ghi chú gia hạn tùy chọn; truyền null để xóa ghi chú hiện tại."
+          },
+          "addendumMediaIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Danh sách UUID tệp phụ lục đã ký (purpose=contract_signed, status=uploaded); nối thêm vào signedContractMediaIds, không ghi đè bản ký gốc."
+          }
+        },
+        "required": [
+          "newEndDate"
+        ]
+      },
       "ContractCompleteCheckoutRequestDto": {
         "type": "object",
         "x-apidog-folder": "Contract/Request",
@@ -34231,6 +34431,69 @@
           "id",
           "status",
           "activatedAt"
+        ]
+      },
+      "ContractExtendResponseDto": {
+        "type": "object",
+        "x-apidog-folder": "Contract/Response",
+        "title": "ContractExtendResponseDto",
+        "description": "Phản hồi khi gia hạn hợp đồng thành công",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Định danh duy nhất của hợp đồng."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active"
+            ],
+            "example": "active",
+            "description": "Trạng thái hợp đồng (vẫn giữ active)."
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-09-01",
+            "description": "Ngày bắt đầu hợp đồng."
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30",
+            "description": "Ngày kết thúc mới của hợp đồng sau khi gia hạn."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Ghi chú hợp đồng."
+          },
+          "signedContractMediaIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Danh sách UUID tệp hợp đồng đã ký (gồm bản ký gốc và các phụ lục gia hạn nếu có)."
+          },
+          "signedContractMediaUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Đường dẫn tệp media hợp đồng đã ký."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "startDate",
+          "endDate",
+          "description",
+          "signedContractMediaIds",
+          "signedContractMediaUrls"
         ]
       },
       "ContractCompleteCheckoutResponseDto": {
