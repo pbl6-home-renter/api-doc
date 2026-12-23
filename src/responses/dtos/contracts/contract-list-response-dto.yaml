@@ -15,7 +15,7 @@ properties:
   status:
     type: string
     enum: [draft, signed, active, expired, terminated]
-    description: "Trạng thái hợp đồng (draft: nháp, signed: đã ký, active: đang hiệu lực, expired: hết hạn, terminated: đã thanh lý)."
+    description: "Trạng thái vòng đời hợp đồng (draft: nháp, signed: đã ký, active: đang hiệu lực kể cả khi quá endDate nhưng chưa trả phòng, terminated: đã thanh lý/trả phòng; expired: giá trị legacy giữ tương thích lược đồ, không tự chuyển theo ngày)."
   rentPrice: { type: number, minimum: 0, description: "Giá thuê dài hạn (VNĐ)." }
   depositAmount: { type: number, minimum: 0, description: "Tiền đặt cọc phòng (VNĐ)." }
   startDate: { type: string, format: date, description: "Thời điểm bắt đầu hợp đồng." }
