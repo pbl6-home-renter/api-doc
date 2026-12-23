@@ -5,11 +5,39 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **85**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **86**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — NON_BREAKING
+
+- ID: `a6b11d9b06a958f3934de1de84ccbb333e7578fc73876d025303b08b55829c49`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-23T01:52:41.886Z; commit time: 2026-12-23T08:52:26+07:00
+- Commit nền: 4cf36eb9b8e85e890d29c8bd49ae475aa58747c2
+- Commit đích/bối cảnh: [bd67135931d3f8802749260999fa9d330d637354](https://github.com/pbl6-home-renter/api-doc/commit/bd67135931d3f8802749260999fa9d330d637354)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/106](https://github.com/pbl6-home-renter/api-doc/pull/106)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| NON_BREAKING | PATCH /rooms/{roomId}/status | Thêm endpoint mới. (`endpoint-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/components/schemas/RoomStatusUpdateRequestDto` | null | {"$ref":"#/components/schemas/room-status-update-request-dto"} |
+| `/components/schemas/RoomStatusUpdateResponseDto` | null | {"$ref":"#/components/schemas/room-status-update-response-dto"} |
+| `/components/schemas/room-status-update-request-dto` | null | {"type":"object","x-apidog-folder":"Room/Request","title":"RoomStatusUpdateRequestDto","description":"Dữ liệu đầu vào để cập nhật trạng thái phòng thủ công (available ↔ maintenance)","additionalProperties":false,"properties":{"status":{"type":"string","enum":["available","maintenance"],"example":"maintenance","description":"Trạng thái mục tiêu của phòng. Không cho phép đặt thủ công sang occupied."}},"required":["status"]} |
+| `/components/schemas/room-status-update-response-dto` | null | {"type":"object","x-apidog-folder":"Room/Response","title":"RoomStatusUpdateResponseDto","description":"Phản hồi khi cập nhật trạng thái phòng thành công","properties":{"id":{"type":"string","format":"uuid","description":"Định danh duy nhất của tài nguyên."},"status":{"type":"string","enum":["available","maintenance"],"example":"maintenance","description":"Trạng thái hiện tại của phòng sau khi cập nhật."}},"required":["id","status"]} |
+| `/paths/~1rooms~1{roomId}~1status` | null | {"patch":{"tags":["Property"],"x-apidog-folder":"Room","x-apidog-status":"released","operationId":"patchRoomsRoomidStatus","security":[{"BearerAuth":[]}],"summary":"Update room status (available ↔ maintenance)","description":"Cho phép chủ nhà chủ động chuyển trạng thái phòng giữa `available` và `maintenance`.\nTrạng thái `occupied` chỉ suy ra từ hợp đồng đang hiệu lực và không thể đặt thủ công.\nTrả về 409 ROOM_HAS_ACTIVE_CONTRACT khi phòng đang có hợp đồng active hoặc hợp đồng chấm dứt chờ bàn giao.\nLỗi nghiệp vụ: 404 NOT FOUND · 403 FORBIDDEN · 409 INVALID ROOM TRANSITION · 422 VALIDATION FAILED.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Tenancy-Service\n    participant Guard as JWT/access guards\n    participant C as RoomController\n    participant Bus as CQRS CommandBus\n    participant H as Application handler\n    Client-&gt;&gt;GW: PATCH /api/v1/rooms/{roomId}/status\n    GW-&gt;&gt;GW: Validate bearer token for protected route\n    GW-&gt;&gt;S: Proxy original HTTP request\n    S-&gt;&gt;Guard: Validate JWT, account state and route access\n    Guard--&gt;&gt;C: Continue with authenticated context\n    S-&gt;&gt;C: Invoke patchRoomsRoomidStatus\n    C-&gt;&gt;Bus: Execute command for patchRoomsRoomidStatus\n    Bus-&gt;&gt;H: Dispatch command handler\n    H--&gt;&gt;Bus: Return use-case result\n    Bus--&gt;&gt;C: Result\n    C--&gt;&gt;S: Return documented response\n    S--&gt;&gt;GW: HTTP status and response body\n    GW--&gt;&gt;Client: Forward HTTP response\n```","parameters":[{"name":"roomId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/room-status-update-request-dto"}}}},"responses":{"200":{"description":"Thành công: Cập nhật trạng thái phòng.","content":{"application/json":{"schema":{"type":"object","additionalProperties":false,"required":["statusCode","code","data"],"properties":{"statusCode":{"type":"integer","enum":[200]},"code":{"type":"string","enum":["ROOM_STATUS_UPDATED"]},"data":{"$ref":"#/components/schemas/room-status-update-response-dto"}}},"example":{"statusCode":200,"code":"ROOM_STATUS_UPDATED","data":{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","status":"maintenance"}}}}},"400":{"$ref":"#/components/responses/BadRequestPathError"},"401":{"$ref":"#/components/responses/UnauthorizedError"},"403":{"$ref":"#/components/responses/ForbiddenError"},"404":{"$ref":"#/components/responses/NotFoundError"},"409":{"x-apidog-name":"Conflict","description":"Yêu cầu xung đột với trạng thái hiện tại hoặc hợp đồng đang hiệu lực.","content":{"application/json":{"schema":{"type":"object","additionalProperties":false,"required":["statusCode","code"],"properties":{"statusCode":{"type":"integer","enum":[409]},"code":{"type":"string","enum":["INVALID_ROOM_TRANSITION","ROOM_HAS_ACTIVE_CONTRACT"],"description":"- INVALID_ROOM_TRANSITION: Không thể chuyển phòng sang trạng thái yêu cầu.\n- ROOM_HAS_ACTIVE_CONTRACT: Phòng đang có hợp đồng hoạt động hoặc chờ bàn giao."}}},"examples":{"invalid_room_transition":{"summary":"INVALID_ROOM_TRANSITION — Không thể chuyển phòng sang trạng thái yêu cầu.","value":{"statusCode":409,"code":"INVALID_ROOM_TRANSITION"}},"room_has_active_contract":{"summary":"ROOM_HAS_ACTIVE_CONTRACT — Phòng đang có hợp đồng hoạt động hoặc chờ bàn giao.","value":{"statusCode":409,"code":"ROOM_HAS_ACTIVE_CONTRACT"}}}}}},"422":{"$ref":"#/components/responses/ValidationError"},"429":{"$ref":"#/components/responses/TooManyRequestsError"},"500":{"$ref":"#/components/responses/InternalServerError"},"503":{"$ref":"#/components/responses/AuthUnavailableError"}}}} |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — NON_BREAKING
 
