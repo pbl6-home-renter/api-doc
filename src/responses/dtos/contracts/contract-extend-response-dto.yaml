@@ -1,0 +1,50 @@
+type: object
+x-apidog-folder: "Contract/Response"
+title: ContractExtendResponseDto
+description: Phản hồi khi gia hạn hợp đồng thành công
+
+properties:
+  id:
+    type: string
+    format: uuid
+    description: "Định danh duy nhất của hợp đồng."
+  status:
+    type: string
+    enum: [active]
+    example: active
+    description: "Trạng thái hợp đồng (vẫn giữ active)."
+  startDate:
+    type: string
+    format: date
+    example: "2026-09-01"
+    description: "Ngày bắt đầu hợp đồng."
+  endDate:
+    type: string
+    format: date
+    example: "2027-06-30"
+    description: "Ngày kết thúc mới của hợp đồng sau khi gia hạn."
+  description:
+    type: string
+    nullable: true
+    maxLength: 500
+    description: "Ghi chú hợp đồng."
+  signedContractMediaIds:
+    type: array
+    items:
+      type: string
+      format: uuid
+    description: "Danh sách UUID tệp hợp đồng đã ký (gồm bản ký gốc và các phụ lục gia hạn nếu có)."
+  signedContractMediaUrls:
+    type: array
+    items:
+      type: string
+    description: "Đường dẫn tệp media hợp đồng đã ký."
+
+required:
+  - id
+  - status
+  - startDate
+  - endDate
+  - description
+  - signedContractMediaIds
+  - signedContractMediaUrls

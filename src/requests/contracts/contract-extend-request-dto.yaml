@@ -1,0 +1,28 @@
+type: object
+x-apidog-folder: "Contract/Request"
+title: ContractExtendRequestDto
+description: Dữ liệu đầu vào để gia hạn thời hạn hợp đồng đang hiệu lực
+additionalProperties: false
+
+properties:
+  newEndDate:
+    type: string
+    format: date
+    example: "2027-06-30"
+    description: Ngày kết thúc mới (YYYY-MM-DD); bắt buộc lớn hơn endDate hiện tại của hợp đồng.
+  description:
+    type: string
+    nullable: true
+    minLength: 1
+    maxLength: 500
+    example: "Gia hạn thêm 6 tháng giữ nguyên giá thuê"
+    description: Ghi chú gia hạn tùy chọn; truyền null để xóa ghi chú hiện tại.
+  addendumMediaIds:
+    type: array
+    items:
+      type: string
+      format: uuid
+    description: Danh sách UUID tệp phụ lục đã ký (purpose=contract_signed, status=uploaded); nối thêm vào signedContractMediaIds, không ghi đè bản ký gốc.
+
+required:
+  - newEndDate

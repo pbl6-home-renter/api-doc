@@ -1,0 +1,142 @@
+post:
+  tags:
+  - Contract
+  x-apidog-folder: Contract
+  x-apidog-status: released
+  operationId: postContractsContractidExtend
+  security:
+    - BearerAuth: []
+  summary: Extend an active contract end date
+  description: |-
+    Cho phép chủ nhà gia hạn ngày kết thúc (`endDate`) cho hợp đồng đang `active` mà không gián đoạn phòng, thành viên, nhóm chat hay lịch sử hóa đơn.
+    Chỉ cho phép kéo dài (`newEndDate > endDate` hiện tại), không cho rút ngắn hạn và không thay đổi giá thuê/tiền cọc (nếu đổi giá thuê hoặc tiền cọc thì kết thúc hợp đồng cũ và tạo hợp đồng mới).
+    Hợp đồng không ở trạng thái `active` trả `409 CONTRACT_NOT_ACTIVE`.
+    Nếu truyền `addendumMediaIds`, hệ thống xác minh từng tệp thuộc hợp đồng (`ownerType=contract`, `ownerId=contractId`, `purpose=contract_signed`, `status=uploaded`) và nối thêm vào `signedContractMediaIds` (giữ nguyên bản ký gốc); thiếu/sai trả `409 SIGNED_FILE_MISSING`.
+    Lưu hợp đồng và ghi Outbox (`contract.extended`, `notification.requested` với `messageKey=contract.extended`) trong cùng 1 transaction.
+
+    **Sequence diagram**
+
+    ```mermaid
+    sequenceDiagram
+        autonumber
+        actor Client
+        participant GW as API Gateway
+        participant S as Tenancy-Service
+        participant Guard as JWT/access guards
+        participant C as ContractController
+        participant Bus as CQRS CommandBus
+        participant H as Application handler
+        Client->>GW: POST /api/v1/contracts/{contractId}/extend
+        GW->>GW: Validate bearer token for protected route
+        GW->>S: Proxy original HTTP request
+        S->>Guard: Validate JWT, account state and route access
+        Guard-->>C: Continue with authenticated context
+        S->>C: Invoke postContractsContractidExtend
+        C->>Bus: Execute command for postContractsContractidExtend
+        Bus->>H: Dispatch command handler
+        H-->>Bus: Return use-case result
+        Bus-->>C: Result
+        C-->>S: Return documented response
+        S-->>GW: HTTP status and response body
+        GW-->>Client: Forward HTTP response
+    ```
+  parameters:
+  - name: contractId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../openapi.yaml#/components/schemas/ContractExtendRequestDto
+        example:
+          newEndDate: '2027-06-30'
+          description: Gia hạn thêm 6 tháng giữ nguyên giá thuê
+  responses:
+    '200':
+      description: 'Thành công: Gia hạn hợp đồng.'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+            - statusCode
+            - code
+            - data
+            properties:
+              statusCode:
+                type: integer
+                enum:
+                - 200
+              code:
+                type: string
+                enum:
+                - CONTRACT_EXTENDED
+              data:
+                $ref: ../../openapi.yaml#/components/schemas/ContractExtendResponseDto
+          example:
+            statusCode: 200
+            code: CONTRACT_EXTENDED
+            data:
+              id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              status: active
+              startDate: '2026-09-01'
+              endDate: '2027-06-30'
+              description: Gia hạn thêm 6 tháng giữ nguyên giá thuê
+              signedContractMediaIds:
+              - 3fa85f64-5717-4562-b3fc-2c963f66afa9
+              signedContractMediaUrls:
+              - /api/v1/media/3fa85f64-5717-4562-b3fc-2c963f66afa9
+    '400':
+      $ref: ../../openapi.yaml#/components/responses/BadRequestBodyPathError
+    '401':
+      $ref: ../../openapi.yaml#/components/responses/UnauthorizedError
+    '503':
+      $ref: ../../openapi.yaml#/components/responses/AuthUnavailableError
+    '403':
+      $ref: ../../openapi.yaml#/components/responses/ForbiddenError
+    '404':
+      $ref: ../../openapi.yaml#/components/responses/NotFoundError
+    '409':
+      x-apidog-name: Conflict
+      description: Yêu cầu xung đột với trạng thái hợp đồng hoặc tệp phụ lục chưa sẵn sàng.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [statusCode, code]
+            properties:
+              statusCode:
+                type: integer
+                enum: [409]
+              code:
+                type: string
+                enum:
+                  - CONTRACT_NOT_ACTIVE
+                  - SIGNED_FILE_MISSING
+                description: |-
+                  - CONTRACT_NOT_ACTIVE: Hợp đồng không ở trạng thái đang hiệu lực.
+                  - SIGNED_FILE_MISSING: Tệp phụ lục không tồn tại, sai đối tượng hoặc chưa upload hoàn tất.
+          examples:
+            contract_not_active:
+              summary: CONTRACT_NOT_ACTIVE — Hợp đồng không ở trạng thái đang hiệu lực.
+              value:
+                statusCode: 409
+                code: CONTRACT_NOT_ACTIVE
+            signed_file_missing:
+              summary: SIGNED_FILE_MISSING — Tệp phụ lục chưa hợp lệ.
+              value:
+                statusCode: 409
+                code: SIGNED_FILE_MISSING
+    '422':
+      $ref: ../../openapi.yaml#/components/responses/ValidationError
+    '429':
+      $ref: ../../openapi.yaml#/components/responses/TooManyRequestsError
+    '500':
+      $ref: ../../openapi.yaml#/components/responses/InternalServerError
