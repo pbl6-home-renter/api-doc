@@ -1,0 +1,131 @@
+patch:
+  tags:
+  - Property
+  x-apidog-folder: Room
+  x-apidog-status: released
+  operationId: patchRoomsRoomidStatus
+  security:
+    - BearerAuth: []
+  summary: Update room status (available ↔ maintenance)
+  description: |-
+    Cho phép chủ nhà chủ động chuyển trạng thái phòng giữa `available` và `maintenance`.
+    Trạng thái `occupied` chỉ suy ra từ hợp đồng đang hiệu lực và không thể đặt thủ công.
+    Trả về 409 ROOM_HAS_ACTIVE_CONTRACT khi phòng đang có hợp đồng active hoặc hợp đồng chấm dứt chờ bàn giao.
+    Lỗi nghiệp vụ: 404 NOT FOUND · 403 FORBIDDEN · 409 INVALID ROOM TRANSITION · 422 VALIDATION FAILED.
+
+    **Sequence diagram**
+
+    ```mermaid
+    sequenceDiagram
+        autonumber
+        actor Client
+        participant GW as API Gateway
+        participant S as Tenancy-Service
+        participant Guard as JWT/access guards
+        participant C as RoomController
+        participant Bus as CQRS CommandBus
+        participant H as Application handler
+        Client->>GW: PATCH /api/v1/rooms/{roomId}/status
+        GW->>GW: Validate bearer token for protected route
+        GW->>S: Proxy original HTTP request
+        S->>Guard: Validate JWT, account state and route access
+        Guard-->>C: Continue with authenticated context
+        S->>C: Invoke patchRoomsRoomidStatus
+        C->>Bus: Execute command for patchRoomsRoomidStatus
+        Bus->>H: Dispatch command handler
+        H-->>Bus: Return use-case result
+        Bus-->>C: Result
+        C-->>S: Return documented response
+        S-->>GW: HTTP status and response body
+        GW-->>Client: Forward HTTP response
+    ```
+  parameters:
+  - name: roomId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../openapi.yaml#/components/schemas/RoomStatusUpdateRequestDto
+  responses:
+    '200':
+      description: 'Thành công: Cập nhật trạng thái phòng.'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+            - statusCode
+            - code
+            - data
+            properties:
+              statusCode:
+                type: integer
+                enum:
+                - 200
+              code:
+                type: string
+                enum:
+                - ROOM_STATUS_UPDATED
+              data:
+                $ref: ../../openapi.yaml#/components/schemas/RoomStatusUpdateResponseDto
+          example:
+            statusCode: 200
+            code: ROOM_STATUS_UPDATED
+            data:
+              id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              status: maintenance
+    '400':
+      $ref: ../../openapi.yaml#/components/responses/BadRequestPathError
+    '401':
+      $ref: ../../openapi.yaml#/components/responses/UnauthorizedError
+    '503':
+      $ref: ../../openapi.yaml#/components/responses/AuthUnavailableError
+    '403':
+      $ref: ../../openapi.yaml#/components/responses/ForbiddenError
+    '404':
+      $ref: ../../openapi.yaml#/components/responses/NotFoundError
+    '409':
+      x-apidog-name: Conflict
+      description: Yêu cầu xung đột với trạng thái hiện tại hoặc hợp đồng đang hiệu lực.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [statusCode, code]
+            properties:
+              statusCode:
+                type: integer
+                enum: [409]
+              code:
+                type: string
+                enum:
+                  - INVALID_ROOM_TRANSITION
+                  - ROOM_HAS_ACTIVE_CONTRACT
+                description: |-
+                  - INVALID_ROOM_TRANSITION: Không thể chuyển phòng sang trạng thái yêu cầu.
+                  - ROOM_HAS_ACTIVE_CONTRACT: Phòng đang có hợp đồng hoạt động hoặc chờ bàn giao.
+          examples:
+            invalid_room_transition:
+              summary: INVALID_ROOM_TRANSITION — Không thể chuyển phòng sang trạng thái yêu cầu.
+              value:
+                statusCode: 409
+                code: INVALID_ROOM_TRANSITION
+            room_has_active_contract:
+              summary: ROOM_HAS_ACTIVE_CONTRACT — Phòng đang có hợp đồng hoạt động hoặc chờ bàn giao.
+              value:
+                statusCode: 409
+                code: ROOM_HAS_ACTIVE_CONTRACT
+    '422':
+      $ref: ../../openapi.yaml#/components/responses/ValidationError
+    '429':
+      $ref: ../../openapi.yaml#/components/responses/TooManyRequestsError
+    '500':
+      $ref: ../../openapi.yaml#/components/responses/InternalServerError

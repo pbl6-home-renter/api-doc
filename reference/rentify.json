@@ -10488,6 +10488,159 @@
         }
       }
     },
+    "/rooms/{roomId}/status": {
+      "patch": {
+        "tags": [
+          "Property"
+        ],
+        "x-apidog-folder": "Room",
+        "x-apidog-status": "released",
+        "operationId": "patchRoomsRoomidStatus",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Update room status (available ↔ maintenance)",
+        "description": "Cho phép chủ nhà chủ động chuyển trạng thái phòng giữa `available` và `maintenance`.\nTrạng thái `occupied` chỉ suy ra từ hợp đồng đang hiệu lực và không thể đặt thủ công.\nTrả về 409 ROOM_HAS_ACTIVE_CONTRACT khi phòng đang có hợp đồng active hoặc hợp đồng chấm dứt chờ bàn giao.\nLỗi nghiệp vụ: 404 NOT FOUND · 403 FORBIDDEN · 409 INVALID ROOM TRANSITION · 422 VALIDATION FAILED.\n\n**Sequence diagram**\n\n```mermaid\nsequenceDiagram\n    autonumber\n    actor Client\n    participant GW as API Gateway\n    participant S as Tenancy-Service\n    participant Guard as JWT/access guards\n    participant C as RoomController\n    participant Bus as CQRS CommandBus\n    participant H as Application handler\n    Client->>GW: PATCH /api/v1/rooms/{roomId}/status\n    GW->>GW: Validate bearer token for protected route\n    GW->>S: Proxy original HTTP request\n    S->>Guard: Validate JWT, account state and route access\n    Guard-->>C: Continue with authenticated context\n    S->>C: Invoke patchRoomsRoomidStatus\n    C->>Bus: Execute command for patchRoomsRoomidStatus\n    Bus->>H: Dispatch command handler\n    H-->>Bus: Return use-case result\n    Bus-->>C: Result\n    C-->>S: Return documented response\n    S-->>GW: HTTP status and response body\n    GW-->>Client: Forward HTTP response\n```",
+        "parameters": [
+          {
+            "name": "roomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomStatusUpdateRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công: Cập nhật trạng thái phòng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "ROOM_STATUS_UPDATED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RoomStatusUpdateResponseDto"
+                    }
+                  }
+                },
+                "example": {
+                  "statusCode": 200,
+                  "code": "ROOM_STATUS_UPDATED",
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "status": "maintenance"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestPathError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "x-apidog-name": "Conflict",
+            "description": "Yêu cầu xung đột với trạng thái hiện tại hoặc hợp đồng đang hiệu lực.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_ROOM_TRANSITION",
+                        "ROOM_HAS_ACTIVE_CONTRACT"
+                      ],
+                      "description": "- INVALID_ROOM_TRANSITION: Không thể chuyển phòng sang trạng thái yêu cầu.\n- ROOM_HAS_ACTIVE_CONTRACT: Phòng đang có hợp đồng hoạt động hoặc chờ bàn giao."
+                    }
+                  }
+                },
+                "examples": {
+                  "invalid_room_transition": {
+                    "summary": "INVALID_ROOM_TRANSITION — Không thể chuyển phòng sang trạng thái yêu cầu.",
+                    "value": {
+                      "statusCode": 409,
+                      "code": "INVALID_ROOM_TRANSITION"
+                    }
+                  },
+                  "room_has_active_contract": {
+                    "summary": "ROOM_HAS_ACTIVE_CONTRACT — Phòng đang có hợp đồng hoạt động hoặc chờ bàn giao.",
+                    "value": {
+                      "statusCode": 409,
+                      "code": "ROOM_HAS_ACTIVE_CONTRACT"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AuthUnavailableError"
+          }
+        }
+      }
+    },
     "/me/favorite-rooms": {
       "get": {
         "tags": [
@@ -31712,6 +31865,27 @@
           }
         }
       },
+      "RoomStatusUpdateRequestDto": {
+        "type": "object",
+        "x-apidog-folder": "Room/Request",
+        "title": "RoomStatusUpdateRequestDto",
+        "description": "Dữ liệu đầu vào để cập nhật trạng thái phòng thủ công (available ↔ maintenance)",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "maintenance"
+            ],
+            "example": "maintenance",
+            "description": "Trạng thái mục tiêu của phòng. Không cho phép đặt thủ công sang occupied."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
       "RoomPublicListResponseDto": {
         "type": "object",
         "x-apidog-folder": "Room/Response",
@@ -32284,6 +32458,32 @@
             ],
             "example": "available",
             "description": "Trạng thái hiện tại của tài nguyên trong quy trình nghiệp vụ."
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "RoomStatusUpdateResponseDto": {
+        "type": "object",
+        "x-apidog-folder": "Room/Response",
+        "title": "RoomStatusUpdateResponseDto",
+        "description": "Phản hồi khi cập nhật trạng thái phòng thành công",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Định danh duy nhất của tài nguyên."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "maintenance"
+            ],
+            "example": "maintenance",
+            "description": "Trạng thái hiện tại của phòng sau khi cập nhật."
           }
         },
         "required": [

@@ -1,0 +1,17 @@
+type: object
+x-apidog-folder: "Room/Request"
+title: RoomStatusUpdateRequestDto
+description: Dữ liệu đầu vào để cập nhật trạng thái phòng thủ công (available ↔ maintenance)
+additionalProperties: false
+
+properties:
+  status:
+    type: string
+    enum:
+      - available
+      - maintenance
+    example: maintenance
+    description: Trạng thái mục tiêu của phòng. Không cho phép đặt thủ công sang occupied.
+
+required:
+  - status
