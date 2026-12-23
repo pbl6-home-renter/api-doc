@@ -5,11 +5,55 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **86**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **87**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — NON_BREAKING
+
+- ID: `86a36c8c2f6bbe55f9f836dbe68c1f9296ac8e1303a38e5e16a53975ba016972`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-23T02:09:19.908Z; commit time: 2026-12-23T09:09:01+07:00
+- Commit nền: f0b143a97122c673790a0abed1477965e83d9311
+- Commit đích/bối cảnh: [cea7a92717036b5fbc9a0927dfacbb7fbb88a1a4](https://github.com/pbl6-home-renter/api-doc/commit/cea7a92717036b5fbc9a0927dfacbb7fbb88a1a4)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/107](https://github.com/pbl6-home-renter/api-doc/pull/107)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| NON_BREAKING | GET /contracts | added the required property `data/items/buildingId` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/items/buildingId; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | GET /contracts | added the required property `data/items/buildingName` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/items/buildingName; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | GET /contracts/{contractId} | added the required property `data/buildingId` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/buildingId; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | GET /contracts/{contractId} | added the required property `data/buildingName` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/buildingName; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | GET /contracts/{contractId} | added the required property `data/roomName` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/roomName; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | PUT /contracts/{contractId}/apply-template | added the required property `data/buildingId` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/buildingId; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | PUT /contracts/{contractId}/apply-template | added the required property `data/buildingName` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/buildingName; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+| NON_BREAKING | PUT /contracts/{contractId}/apply-template | added the required property `data/roomName` to the response with the `200` status (`response-required-property-added`) | FE: có thể bỏ qua field mới data/roomName; chỉ thêm UI khi cần. Mobile: giữ decoder chấp nhận field lạ; khi thêm DTO, field optional phải có giá trị mặc định/null. Không bắt buộc nâng cấp đồng loạt; kiểm thử parser hiện tại. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/components/schemas/contract-detail-response-dto/properties/buildingId` | null | {"type":"string","format":"uuid","description":"Định danh duy nhất của tòa nhà liên quan."} |
+| `/components/schemas/contract-detail-response-dto/properties/buildingName` | null | {"type":"string","description":"Tên tòa nhà chứa phòng thuộc hợp đồng."} |
+| `/components/schemas/contract-detail-response-dto/properties/roomName` | null | {"type":"string","description":"Tên phòng trọ (VD: P.201)."} |
+| `/components/schemas/contract-detail-response-dto/required` | ["handoverRequired","handoverCompletedOn","id","roomId","status","templateKey","tenantId","tenantName","tenantPhone","rentPrice","depositAmount","startDate","endDate","vehicleCount","description"] | ["handoverRequired","handoverCompletedOn","id","roomId","roomName","buildingId","buildingName","status","templateKey","tenantId","tenantName","tenantPhone","rentPrice","depositAmount","startDate","endDate","vehicleCount","description"] |
+| `/components/schemas/contract-list-response-dto/properties/buildingId` | null | {"type":"string","format":"uuid","description":"Định danh duy nhất của tòa nhà liên quan."} |
+| `/components/schemas/contract-list-response-dto/properties/buildingName` | null | {"type":"string","description":"Tên tòa nhà chứa phòng thuộc hợp đồng."} |
+| `/components/schemas/contract-list-response-dto/required` | ["id","contractCode","roomId","roomName","tenantName","tenantPhone","status","rentPrice","depositAmount","startDate","endDate"] | ["id","contractCode","roomId","roomName","buildingId","buildingName","tenantName","tenantPhone","status","rentPrice","depositAmount","startDate","endDate"] |
+| `/paths/~1contracts/get/responses/200/content/application~1json/example/data` | [{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","roomId":"3fa85f64-5717-4562-b3fc-2c963f66afa6","status":"draft","rentPrice":3500000,"depositAmount":7000000,"contractCode":"HD-3fa85f","roomName":"P.201","tenantName":"Trần Văn B","tenantPhone":"0901234567","startDate":"2026-09-01","endDate":"2027-08-31"}] | [{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","roomId":"3fa85f64-5717-4562-b3fc-2c963f66afa6","buildingId":"3fa85f64-5717-4562-b3fc-2c963f66afa8","buildingName":"Nhà trọ Bình Minh","status":"draft","rentPrice":3500000,"depositAmount":7000000,"contractCode":"HD-3fa85f","roomName":"P.201","tenantName":"Trần Văn B","tenantPhone":"0901234567","startDate":"2026-09-01","endDate":"2027-08-31"}] |
+| `/paths/~1contracts~1{contractId}/get/responses/200/content/application~1json/example/data/buildingId` | null | "3fa85f64-5717-4562-b3fc-2c963f66afa8" |
+| `/paths/~1contracts~1{contractId}/get/responses/200/content/application~1json/example/data/buildingName` | null | "Nhà trọ Bình Minh" |
+| `/paths/~1contracts~1{contractId}/get/responses/200/content/application~1json/example/data/roomName` | null | "P.201" |
+| `/paths/~1contracts~1{contractId}~1apply-template/put/responses/200/content/application~1json/example/data/buildingId` | null | "3fa85f64-5717-4562-b3fc-2c963f66afa8" |
+| `/paths/~1contracts~1{contractId}~1apply-template/put/responses/200/content/application~1json/example/data/buildingName` | null | "Nhà trọ Bình Minh" |
+| `/paths/~1contracts~1{contractId}~1apply-template/put/responses/200/content/application~1json/example/data/roomName` | null | "P.201" |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — NON_BREAKING
 
