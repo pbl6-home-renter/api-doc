@@ -8,6 +8,8 @@ properties:
   contractCode: { type: string, example: "HD-3fa85f", description: "Mã hiển thị HD-<6 ký tự đầu id>, được suy ra từ id; không phải cột lưu riêng hoặc mã bảo đảm duy nhất." }
   roomId: { type: string, format: uuid, description: "Định danh duy nhất của phòng liên quan." }
   roomName: { type: string, description: "Tên phòng trọ (VD: P.201)." }
+  buildingId: { type: string, format: uuid, description: "Định danh duy nhất của tòa nhà liên quan." }
+  buildingName: { type: string, description: "Tên tòa nhà chứa phòng thuộc hợp đồng." }
   tenantName: { type: string, nullable: true, description: "Họ tên người thuê; có thể null khi liên kết tenantId và chưa lưu thông tin liên hệ." }
   tenantPhone: { type: string, nullable: true, description: "Số điện thoại người thuê; có thể null khi liên kết tenantId và chưa lưu thông tin liên hệ." }
   status:
@@ -24,6 +26,8 @@ required:
   - contractCode
   - roomId
   - roomName
+  - buildingId
+  - buildingName
   - tenantName
   - tenantPhone
   - status
