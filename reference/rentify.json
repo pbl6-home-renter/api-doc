@@ -9113,6 +9113,179 @@
         }
       }
     },
+    "/buildings/{buildingId}/resubmit": {
+      "post": {
+        "tags": [
+          "Property"
+        ],
+        "x-apidog-folder": "Building",
+        "x-apidog-status": "released",
+        "operationId": "postBuildingsBuildingidResubmit",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Resubmit rejected building for approval",
+        "description": "Cho phép chủ trọ (LANDLORD) gửi duyệt lại tòa nhà đang ở trạng thái rejected về pending, đồng thời xóa note/reviewedBy/reviewedAt cũ và gửi lại thông báo chờ duyệt cho toàn bộ Admin.\nYêu cầu tòa nhà đã có cập nhật thông tin (updatedAt > reviewedAt) hoặc có minh chứng quyền sở hữu (ownership_proof) mới upload sau reviewedAt; nếu chưa có thay đổi trả 422 BUILDING_RESUBMIT_NO_CHANGES.\nBuilding không tồn tại/đã xóa trả 404 RESOURCE_NOT_FOUND; không thuộc chủ trọ trả 403 FORBIDDEN; không ở trạng thái rejected trả 409 BUILDING_NOT_REJECTED.\nCập nhật Building và ghi outbox building.resubmitted cùng notification.requested (messageKey building.pending_review) trong cùng transaction.",
+        "parameters": [
+          {
+            "name": "buildingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công: Gửi duyệt lại tòa nhà.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "BUILDING_RESUBMITTED"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BuildingResubmitResponseDto"
+                    }
+                  }
+                },
+                "example": {
+                  "statusCode": 200,
+                  "code": "BUILDING_RESUBMITTED",
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "status": "pending",
+                    "updatedAt": "2026-09-23T12:15:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestBodyPathError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "x-apidog-name": "Conflict",
+            "description": "Yêu cầu xung đột với trạng thái hiện tại của tòa nhà.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "BUILDING_NOT_REJECTED"
+                      ],
+                      "description": "- BUILDING_NOT_REJECTED: Tòa nhà không ở trạng thái bị từ chối."
+                    }
+                  }
+                },
+                "examples": {
+                  "building_not_rejected": {
+                    "summary": "BUILDING_NOT_REJECTED — Tòa nhà không ở trạng thái bị từ chối.",
+                    "value": {
+                      "statusCode": 409,
+                      "code": "BUILDING_NOT_REJECTED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "x-apidog-name": "Unprocessable Entity",
+            "description": "Tòa nhà chưa có thay đổi mới sau lần bị từ chối gần nhất.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statusCode",
+                    "code"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "BUILDING_RESUBMIT_NO_CHANGES"
+                      ],
+                      "description": "- BUILDING_RESUBMIT_NO_CHANGES: Cần cập nhật thông tin tòa nhà hoặc tải lên minh chứng sở hữu mới trước khi gửi duyệt lại."
+                    }
+                  }
+                },
+                "examples": {
+                  "building_resubmit_no_changes": {
+                    "summary": "BUILDING_RESUBMIT_NO_CHANGES — Chưa có cập nhật mới so với thời điểm bị từ chối.",
+                    "value": {
+                      "statusCode": 422,
+                      "code": "BUILDING_RESUBMIT_NO_CHANGES"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AuthUnavailableError"
+          }
+        }
+      }
+    },
     "/admin/buildings/{buildingId}": {
       "get": {
         "tags": [
@@ -31678,6 +31851,37 @@
           "status",
           "reviewNote",
           "reviewedAt"
+        ]
+      },
+      "BuildingResubmitResponseDto": {
+        "type": "object",
+        "x-apidog-folder": "Building/Response",
+        "title": "BuildingResubmitResponseDto",
+        "description": "Phản hồi khi gửi duyệt lại tòa nhà bị từ chối thành công",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Định danh duy nhất của tài nguyên."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ],
+            "example": "pending",
+            "description": "Trạng thái hiện tại của tòa nhà sau khi gửi duyệt lại."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Thời điểm cập nhật gần nhất của tòa nhà."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "updatedAt"
         ]
       },
       "BuildingAdminDetailResponseDto": {
