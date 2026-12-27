@@ -16,3 +16,62 @@ properties:
   rentPrice: { type: number, minimum: 0, description: Rent from the contract. }
   startDate: { type: string, format: date }
   endDate: { type: string, format: date }
+  coverPhotoUrl:
+    type: string
+    format: uri
+    nullable: true
+  landlord:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        type: string
+      phone:
+        type: string
+        nullable: true
+      avatarUrl:
+        type: string
+        format: uri
+        nullable: true
+    nullable: true
+  currentInvoice:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid
+      code:
+        type: string
+      period:
+        type: string
+      totalAmount:
+        type: string
+      invoiceStatus:
+        type: string
+        enum:
+        - issued
+        - paid
+        - void
+      dueDate:
+        type: string
+        format: date
+        nullable: true
+      remainingAmount:
+        type: string
+        pattern: ^[0-9]+$
+        description: Outstanding balance from Payment; null when collection data is unavailable.
+        nullable: true
+      paidAt:
+        type: string
+        format: date-time
+        nullable: true
+    nullable: true
+  activeIssuesCount:
+    type: integer
+    minimum: 0
+    nullable: true
+  roommatesCount:
+    type: integer
+    minimum: 0

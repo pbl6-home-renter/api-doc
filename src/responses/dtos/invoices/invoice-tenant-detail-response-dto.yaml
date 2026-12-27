@@ -150,7 +150,6 @@ properties:
     type: string
     format: date-time
     nullable: true
-    description: Server time of the P13-07 manual collection acknowledgement; null until paid.
   issuedAt:
     type: string
     format: date-time
@@ -161,6 +160,15 @@ properties:
     nullable: true
   note:
     type: string
+    nullable: true
+  dueDate:
+    type: string
+    format: date
+    nullable: true
+  remainingAmount:
+    type: string
+    pattern: ^[0-9]+$
+    description: Outstanding balance from Payment; null when collection data is unavailable.
     nullable: true
 description: Tenant detail contains an issued, paid or void invoice from an accessible contract. Void invoices cannot receive payments or issue QR codes.
 required:

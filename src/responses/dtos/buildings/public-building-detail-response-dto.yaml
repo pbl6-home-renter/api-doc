@@ -10,6 +10,25 @@ properties:
   ward: { type: string, minLength: 1, maxLength: 100 , description: "Thông tin ward của tài nguyên trong ngữ cảnh DTO." }
   address: { type: string, minLength: 1, maxLength: 254 , description: "Thông tin address của tài nguyên trong ngữ cảnh DTO." }
   status: { type: string, enum: [approved], example: approved , description: "Trạng thái hiện tại của tài nguyên trong quy trình nghiệp vụ." }
+  availableRoomCount:
+    type: integer
+    minimum: 0
+  minRentPrice:
+    type: number
+    minimum: 0
+    nullable: true
+  coverUrl:
+    type: string
+    format: uri
+    nullable: true
+  latitude:
+    type: number
+    minimum: -90
+    maximum: 90
+  longitude:
+    type: number
+    minimum: -180
+    maximum: 180
 
 required:
   - id

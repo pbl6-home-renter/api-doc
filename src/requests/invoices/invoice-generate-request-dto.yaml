@@ -8,6 +8,24 @@ properties:
   period:
     type: string
     pattern: ^\d{4}-(0[1-9]|1[0-2])$
+  roomId:
+    type: string
+    format: uuid
+  contractId:
+    type: string
+    format: uuid
 required:
 - buildingId
 - period
+not:
+  type: object
+  required:
+  - roomId
+  - contractId
+  properties:
+    roomId:
+      type: string
+      format: uuid
+    contractId:
+      type: string
+      format: uuid

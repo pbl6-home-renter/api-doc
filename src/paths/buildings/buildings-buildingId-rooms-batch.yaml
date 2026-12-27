@@ -1,0 +1,212 @@
+post:
+  tags:
+    - Room
+  operationId: postBuildingRoomsBatch
+  summary: Create rooms in one building
+  security:
+    - BearerAuth: []
+  description: Creates up to 20 rooms. Upload shared listing photos once with the target building as
+    owner and reuse their IDs for all rooms. Results are ordered by request index. Each room and its
+    domain event commit in one transaction.
+  parameters:
+    - name: buildingId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            rooms:
+              type: array
+              items:
+                type: object
+                x-apidog-folder: Room/Request
+                description: Dữ liệu tạo phòng mới trong tòa nhà
+                additionalProperties: false
+                properties:
+                  name:
+                    type: string
+                    description: "Tên hoặc số phòng (VD: P.201)."
+                    minLength: 1
+                    maxLength: 254
+                    example: P.201
+                  floorNumber:
+                    type: integer
+                    description: Số tầng vị trí phòng.
+                    minimum: 1
+                    example: 2
+                  area:
+                    type: string
+                    description: Diện tích sử dụng của phòng (m2), lưu dạng chuỗi thập phân chính xác.
+                    example: "25.0"
+                  rentPrice:
+                    type: integer
+                    description: Giá thuê phòng theo tháng (VNĐ).
+                    minimum: 0
+                    example: 3500000
+                  depositAmount:
+                    type: integer
+                    description: Số tiền đặt cọc quy định cho phòng (VNĐ).
+                    minimum: 0
+                    example: 3500000
+                  maxOccupancy:
+                    type: integer
+                    minimum: 1
+                    nullable: true
+                    description: Số người ở tối đa quy định. Nếu để trống hoặc null thì phòng không giới hạn số người
+                      ghép.
+                    example: null
+                  genderPolicy:
+                    type: string
+                    description: Quy định giới tính của phòng.
+                    enum:
+                      - any
+                      - male
+                      - female
+                    example: any
+                  amenities:
+                    type: object
+                    description: Tiện ích và nội thất có sẵn trong phòng.
+                    additionalProperties: false
+                    properties:
+                      aircon:
+                        type: boolean
+                      fridge:
+                        type: boolean
+                      wcInside:
+                        type: boolean
+                      waterHeater:
+                        type: boolean
+                      mezzanine:
+                        type: boolean
+                      table:
+                        type: boolean
+                      chair:
+                        type: boolean
+                    example:
+                      aircon: true
+                      fridge: false
+                      wcInside: true
+                      waterHeater: true
+                      mezzanine: false
+                      table: true
+                      chair: true
+                required:
+                  - name
+                  - floorNumber
+                  - area
+                  - rentPrice
+                  - depositAmount
+                  - genderPolicy
+              minItems: 1
+              maxItems: 20
+            photoMediaIds:
+              type: array
+              items:
+                type: string
+                format: uuid
+              maxItems: 20
+              uniqueItems: true
+          required:
+            - rooms
+          additionalProperties: false
+  responses:
+    "200":
+      description: ROOMS_BATCH_PROCESSED
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                minimum: 0
+                enum:
+                  - 200
+              code:
+                type: string
+                enum:
+                  - ROOMS_BATCH_PROCESSED
+              data:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        index:
+                          type: integer
+                          minimum: 0
+                        room:
+                          type: object
+                          nullable: true
+                          allOf:
+                            - $ref: ../../openapi.yaml#/components/schemas/RoomCreateResponseDto
+                        errorCode:
+                          type: string
+                          nullable: true
+                      required:
+                        - index
+                        - room
+                        - errorCode
+                required:
+                  - items
+            required:
+              - statusCode
+              - code
+              - data
+    "400":
+      $ref: ../../openapi.yaml#/components/responses/BadRequestPathError
+    "401":
+      $ref: ../../openapi.yaml#/components/responses/UnauthorizedError
+    "403":
+      $ref: ../../openapi.yaml#/components/responses/ForbiddenError
+    "404":
+      description: BUILDING_NOT_FOUND
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                minimum: 0
+              code:
+                type: string
+                enum:
+                  - BUILDING_NOT_FOUND
+    "409":
+      description: BUILDING_NOT_APPROVED
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                minimum: 0
+              code:
+                type: string
+                enum:
+                  - BUILDING_NOT_APPROVED
+    "422":
+      description: VALIDATION_FAILED
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                minimum: 0
+              code:
+                type: string
+                enum:
+                  - VALIDATION_FAILED

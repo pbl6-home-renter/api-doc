@@ -65,6 +65,15 @@ get:
         tenantId:
           type: string
           format: uuid
+        search:
+          type: string
+          maxLength: 200
+          description: Matches contract ID, HD- code, room, tenant name or tenant phone.
+        expiringWithinDays:
+          type: integer
+          minimum: 0
+          maximum: 365
+          description: Active contracts ending within this many days, inclusive, in Vietnam.
   - name: sort
     in: query
     schema:

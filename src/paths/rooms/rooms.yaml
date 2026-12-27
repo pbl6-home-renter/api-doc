@@ -62,12 +62,24 @@ get:
           - any
           - male
           - female
+        buildingId:
+          type: string
+          format: uuid
+        q:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Case- and accent-insensitive substring across room, building and address fields.
   - name: sort
     in: query
     description: Một trường sắp xếp được endpoint hỗ trợ.
     schema:
       type: string
       default: rentPrice
+      enum:
+      - rentPrice
+      - createdAt
+      - area
   - name: order
     in: query
     schema:

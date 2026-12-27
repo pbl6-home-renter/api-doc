@@ -5,14 +5,20 @@ get:
   x-apidog-status: released
   operationId: getRoomsRoomid
   summary: Get room details
-  description: |-
-    Trả address/ward/province của tòa và landlord gồm id/name/phone qua Identity nội bộ, không lộ email.
+  description: >-
+    Trả address/ward/province của tòa và landlord gồm id/name/phone qua Identity nội bộ, không lộ
+    email.
+
     Chủ trọ không còn tồn tại/đã xóa hoặc sai role làm phòng không hợp lệ: trả 404 RESOURCE_NOT_FOUND.
+
     Identity không khả dụng trả 503 SERVICE_UNAVAILABLE, không trả landlord=null để che lỗi.
 
+
     **Sequence diagram**
-    
+
+
     ```mermaid
+
     sequenceDiagram
         autonumber
         actor Client
@@ -32,7 +38,14 @@ get:
         S-->>GW: HTTP status and response body
         GW-->>Client: Forward HTTP response
     ```
-  security: []
+
+
+    Authentication is optional. Anonymous viewers receive isFavorited false. Room rate policy includes
+    electricity, water and recurring service rates. Effective billing settings are available to the
+    owner or an administrator.
+  security:
+  - {}
+  - BearerAuth: []
   parameters:
   - name: roomId
     in: path
@@ -111,9 +124,9 @@ patch:
   summary: Update room
   description: |-
     Lỗi nghiệp vụ: 404 NOT FOUND · 403 FORBIDDEN · 422 VALIDATION FAILED.
-    
+
     **Sequence diagram**
-    
+
     ```mermaid
     sequenceDiagram
         autonumber
@@ -224,9 +237,9 @@ delete:
   summary: Delete room
   description: |-
     Lỗi nghiệp vụ: 404 NOT FOUND · 403 FORBIDDEN · 409 ROOM_HAS_ACTIVE_CONTRACT.
-    
+
     **Sequence diagram**
-    
+
     ```mermaid
     sequenceDiagram
         autonumber

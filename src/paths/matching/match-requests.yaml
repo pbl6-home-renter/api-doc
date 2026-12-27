@@ -6,10 +6,15 @@ get:
   security:
     - BearerAuth: []
   summary: List my match requests
-  description: |
-    Active tenant only. Returns requests involving the caller, newest first with ID as a tie breaker. No phone, AI data or conversation is disclosed. Existing limitation: missing active participant summaries still return 404 MATCH_REQUEST_PARTICIPANT_UNAVAILABLE; requests remain stored and can be listed again once active summaries are available after unlock.
+  description: >-
+    Active tenant only. Returns requests involving the caller, newest first with ID as a tie breaker.
+    No phone, AI data or conversation is disclosed. Existing limitation: missing active participant
+    summaries still return 404 MATCH_REQUEST_PARTICIPANT_UNAVAILABLE; requests remain stored and can
+    be listed again once active summaries are available after unlock.
+
 
     ```mermaid
+
     sequenceDiagram
       participant T as Tenant
       participant TEN as Tenancy
@@ -24,6 +29,10 @@ get:
       ID-->>TEN: Active requester and target summaries
       TEN-->>T: 200 MATCH_REQUESTS_FETCHED with summaries
     ```
+
+
+    Unavailable counterparts are indicated per item with counterpartUnavailable and a fallback
+    participant summary.
   parameters:
     - name: filter
       in: query

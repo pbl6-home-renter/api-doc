@@ -10,6 +10,19 @@ properties:
   ward: { type: string, minLength: 1, maxLength: 100 , description: "Phường/xã của tòa nhà." }
   address: { type: string, minLength: 1, maxLength: 254 , description: "Thông tin address của tài nguyên trong ngữ cảnh DTO." }
   status: { type: string, enum: [pending, approved, rejected] , description: "Trạng thái hiện tại của tài nguyên trong quy trình nghiệp vụ." }
+  amenities:
+    type: object
+    nullable: true
+    additionalProperties: true
+  description:
+    type: string
+    maxLength: 500
+    nullable: true
+  totalFloors:
+    type: integer
+    minimum: 1
+    maximum: 2147483647
+    nullable: true
 
 required:
   - id

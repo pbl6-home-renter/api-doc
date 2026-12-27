@@ -7,12 +7,16 @@ get:
   security:
   - BearerAuth: []
   summary: List meter readings
-  description: |
-    Landlord-only manual meter readings. Images are optional evidence. The first-period non-baseline reading uses the baseline in the same period. No OCR fields are accepted.
+  description: >-
+    Landlord-only manual meter readings. Images are optional evidence. The first-period non-baseline
+    reading uses the baseline in the same period. No OCR fields are accepted.
+
 
     **Sequence diagram**
 
+
     ```mermaid
+
     sequenceDiagram
         autonumber
         actor Client
@@ -37,6 +41,10 @@ get:
         S-->>GW: HTTP status and response body
         GW-->>Client: Forward HTTP response
     ```
+
+
+    filter[buildingId] restricts the result to an owned building before pagination. Unknown and
+    unowned buildings return 403.
   parameters:
   - name: filter
     in: query
@@ -56,6 +64,9 @@ get:
         period:
           type: string
           pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        buildingId:
+          type: string
+          format: uuid
   - name: pageSize
     in: query
     schema:

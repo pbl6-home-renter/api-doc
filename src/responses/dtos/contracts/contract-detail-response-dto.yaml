@@ -21,6 +21,25 @@ properties:
   endDate: { type: string, format: date , description: "Thông tin end date của tài nguyên trong ngữ cảnh DTO." }
   vehicleCount: { type: integer, minimum: 0, maximum: 2147483647, nullable: true, description: "Số xe đã khai báo; null khi chưa khai báo." }
   description: { type: string, nullable: true, minLength: 1, maxLength: 500, description: "Ghi chú hợp đồng; chỉ sửa khi còn draft." }
+  signedContractMediaIds:
+    type: array
+    items:
+      type: string
+      format: uuid
+  signedContractMediaId:
+    type: string
+    format: uuid
+    nullable: true
+  signedContractMediaUrls:
+    type: array
+    items:
+      type: string
+  addendumMediaIds:
+    type: array
+    items:
+      type: string
+      format: uuid
+    description: Separately tracked extension attachments. Earlier addenda remain in signedContractMediaIds.
 
 required:
   - handoverRequired

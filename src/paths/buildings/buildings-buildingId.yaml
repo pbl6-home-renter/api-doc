@@ -101,44 +101,9 @@ patch:
   security:
     - BearerAuth: []
   summary: Update building
-  description: |-
-    Building không tồn tại hoặc đã xóa trả 404 RESOURCE_NOT_FOUND.
-    Building thuộc landlord khác trả 403 FORBIDDEN.
-    Building approved trả 409 APPROVED_BUILDING_LOCKED.
-    Khi có address, backend geocode lại latitude/longitude từ address mới + ward + province hiện tại
-    qua TrackAsia trong transaction, sau khi đọc Building bằng FOR UPDATE và kiểm tra
-    tồn tại/ownership/trạng thái một lần trong handler. Transaction giữ row lock trong lúc
-    chờ geocoding. Geocode lỗi trả 422 GEOCODING_FAILED hoặc 503 GEOCODING_UNAVAILABLE,
-    rollback transaction và không ghi Building/outbox.
-    Body rỗng {} được chấp nhận: Building chưa duyệt thuộc người gọi vẫn phát BuildingUpdated
-    và trả 200. Trường ngoài name/address trả 422 UNEXPECTED_FIELD.
-    
-    **Sequence diagram**
-    
-    ```mermaid
-    sequenceDiagram
-        autonumber
-        actor Client
-        participant GW as API Gateway
-        participant S as Tenancy-Service
-        participant Guard as JWT/access guards
-        participant C as BuildingController
-        participant Bus as CQRS CommandBus
-        participant H as Application handler
-        Client->>GW: PATCH /api/v1/buildings/{buildingId}
-        GW->>GW: Validate bearer token for protected route
-        GW->>S: Proxy original HTTP request
-        S->>Guard: Validate JWT, account state and route access
-        Guard-->>C: Continue with authenticated context
-        S->>C: Invoke patchBuildingsBuildingid
-        C->>Bus: Execute command for patchBuildingsBuildingid
-        Bus->>H: Dispatch command handler
-        H-->>Bus: Return use-case result
-        Bus-->>C: Result
-        C-->>S: Return documented response
-        S-->>GW: HTTP status and response body
-        GW-->>Client: Forward HTTP response
-    ```
+  description: Approved buildings permit updates to amenities, description and totalFloors without
+    reapproval. The reviewed name and location fields remain locked. Pending and rejected buildings
+    accept existing location edits.
   parameters:
   - name: buildingId
     in: path

@@ -6,6 +6,12 @@ properties:
   id: { type: string, format: uuid }
   invoiceId: { type: string, format: uuid }
   amount: { type: string, pattern: '^[1-9][0-9]*$' }
-  method: { type: string, enum: [sepay, cash, external_transfer] }
+  method:
+    type: string
+    enum:
+    - sepay
+    - cash
+    - external_transfer
+    - manual_unspecified
   occurredAt: { type: string, format: date-time }
   status: { type: string, enum: [allocated] }

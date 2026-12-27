@@ -5,43 +5,13 @@ post:
   operationId: postInvoicesInvoiceidMarkPaid
   security:
     - BearerAuth: []
-  summary: Record full invoice collection outside the app (P13-07)
-  description: |
-    Tenancy-Service implementation of P13-07 / P13-D104. Owning landlord only.
-    No body and no Idempotency-Key. Money has already been received outside the app.
-    issued becomes paid, retaining issuedAt; server sets paidAt and private paidBy from JWT.
-    Repeating on paid returns 200 with the existing invoice, without changing paidAt,
-    paidBy or updatedAt, saving again, or emitting another event. Ownership is checked first.
-    pending/void return 409 INVOICE_NOT_ISSUED. No tenant notification or Payment call.
-    Existing authentication, role and account-lock guard order is unchanged.
-    Payment P14 contracts remain designs; see docs/p13-07-invoice-mark-paid.md for migration needs.
-
-    ```mermaid
-    sequenceDiagram
-      actor Landlord
-      participant API as Tenancy-Service
-      participant DB as PostgreSQL
-      Landlord->>API: POST /invoices/{invoiceId}/mark-paid
-      API->>API: Existing auth, role and account-lock guards
-      API->>DB: BEGIN; SELECT invoice FOR UPDATE
-      alt Invoice missing
-        API-->>Landlord: 404 INVOICE_NOT_FOUND
-      else Invoice found
-        API->>API: Check landlord ownership before status
-        alt Foreign landlord
-          API-->>Landlord: 403 FORBIDDEN
-        else Already paid
-          API->>DB: COMMIT without save/event
-          API-->>Landlord: 200 INVOICE_MARKED_PAID, existing detail
-        else Pending or void
-          API-->>Landlord: 409 INVOICE_NOT_ISSUED (rollback)
-        else Issued
-          API->>DB: Update status, paid_at, paid_by; append domain event
-          API->>DB: COMMIT
-          API-->>Landlord: 200 INVOICE_MARKED_PAID, detail
-        end
-      end
-    ```
+  summary: Record the remaining amount as a manual payment receipt
+  description: Owning landlord only. The request has no body. Payment records and allocates a manual
+    receipt for the outstanding balance under an invoice lock. The receipt method is
+    manual_unspecified because the legacy request supplies no method. An already settled invoice and a
+    legacy paid invoice return 200 without a second receipt. Newly settled invoices retain
+    invoiceStatus issued and appear in revenue statistics. Use the invoice payment summary to display
+    the ledger collection status.
   parameters:
     - name: invoiceId
       in: path
@@ -83,15 +53,34 @@ post:
               statusCode: { type: integer, enum: [404] }
               code: { type: string, enum: [INVOICE_NOT_FOUND] }
     '409':
-      description: INVOICE_NOT_ISSUED (pending or void).
+      description: INVOICE_NOT_ISSUED, INVOICE_PAYMENT_CLOSING
       content:
         application/json:
           schema:
             type: object
-            required: [statusCode, code]
             properties:
-              statusCode: { type: integer, enum: [409] }
-              code: { type: string, enum: [INVOICE_NOT_ISSUED] }
+              statusCode:
+                type: integer
+                minimum: 0
+              code:
+                type: string
+                enum:
+                - INVOICE_NOT_ISSUED
+                - INVOICE_CLOSING
+                - INVOICE_VOIDED
     '429': { $ref: ../../openapi.yaml#/components/responses/TooManyRequestsError }
     '500': { $ref: ../../openapi.yaml#/components/responses/InternalServerError }
-    '503': { $ref: ../../openapi.yaml#/components/responses/AuthUnavailableError }
+    "503":
+      description: DEPENDENCY_UNAVAILABLE
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                minimum: 0
+              code:
+                type: string
+                enum:
+                - DEPENDENCY_UNAVAILABLE
