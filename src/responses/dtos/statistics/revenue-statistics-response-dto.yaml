@@ -34,6 +34,8 @@ properties:
       required:
         - period
         - issuedTotal
+        - rentIssuedTotal
+        - serviceIssuedTotal
         - invoiceCount
         - collectedAmount
         - refundedAmount
@@ -51,6 +53,14 @@ properties:
         issuedTotal:
           type: string
           pattern: ^[0-9]+$
+        rentIssuedTotal:
+          type: string
+          pattern: '^[0-9]+(\.[0-9]{1,4})?$'
+          description: Sum of invoice rent amounts.
+        serviceIssuedTotal:
+          type: string
+          pattern: '^-?[0-9]+(\.[0-9]{1,4})?$'
+          description: Issued total minus rent issued total.
         invoiceCount:
           type: integer
           minimum: 0
@@ -111,6 +121,11 @@ properties:
             - invoiceCode
             - buildingName
             - roomName
+            - issuedAt
+            - dueDate
+            - isOverdue
+            - tenantName
+            - tenantPhone
             - period
             - totalAmount
             - collectedAmount
@@ -131,6 +146,22 @@ properties:
               type: string
             roomName:
               type: string
+            issuedAt:
+              type: string
+              format: date-time
+              nullable: true
+            dueDate:
+              type: string
+              format: date
+              nullable: true
+            isOverdue:
+              type: boolean
+            tenantName:
+              type: string
+              nullable: true
+            tenantPhone:
+              type: string
+              nullable: true
             period:
               type: string
               pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
