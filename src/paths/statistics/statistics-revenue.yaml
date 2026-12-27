@@ -23,7 +23,9 @@ get:
     six invoice periods ending in the current month in Vietnam (UTC+7).
     Inclusive range, at most 24 months, valid years 0001-9999.
 
-    - `debtPeriod` defaults to `to` and must be in the selected range.
+    - `debtScope` defaults to `period`. `debtPeriod` defaults to `to` and must
+    be in the selected range. With `debtScope=range`, debts span `from` through
+    `to` inclusive.
     `debtPage` defaults to 1; `debtPageSize` defaults to 20, maximum 100.
 
     - Only non-deleted `issued` invoices are counted, scoped through their
@@ -32,9 +34,11 @@ get:
     room/contract/building; archived owned buildings can still be selected.
 
     - Group by invoice period, not receipt date. Empty periods are included. All
-    VND amounts are integer decimal strings.
+    VND amounts are decimal strings. The rent and service split retains up to
+    four decimal places.
 
-    - `issuedTotal` is invoice face value. `collectedAmount` is allocations plus
+    - `issuedTotal` is invoice face value. `rentIssuedTotal` sums stored rent,
+    and `serviceIssuedTotal` is issued total minus rent. `collectedAmount` is allocations plus
     signed adjustments before refunds. `refundedAmount` is declared excess
     refunds. `netCollectedAmount = collectedAmount - refundedAmount`, including
     unrefunded excess (UI label: collected after refunds). `outstandingAmount`
@@ -46,8 +50,12 @@ get:
     following Payment's calculator (`collected >= total` checked first).
     `overpaidCount` is a subset of paid with unrefunded excess > 0.
 
-    - Debts contain unpaid and partial invoices in `debtPeriod`, sorted by
+    - Debts contain unpaid and partial invoices in the selected scope, sorted by
     outstanding descending then invoice UUID ascending, with offset pagination.
+    The due date uses the active room setting, then the active building setting,
+    and is null when neither is available. An outstanding invoice is overdue
+    starting the day after its due date in Vietnam. Tenant details come from the
+    contract, with a phone fallback from the linked tenant profile.
 
     - Tenancy reads `GET
     /internal/payments/invoice-collections?invoiceIds=<comma-separated UUIDs>`
@@ -145,10 +153,20 @@ get:
     - name: debtPeriod
       in: query
       required: false
-      description: Debt invoice period, defaults to to; must be within the range.
+      description: Period used for period scope. Defaults to to and must be within the range.
       schema:
         type: string
         pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+    - name: debtScope
+      in: query
+      required: false
+      description: Select the debt period or the full inclusive report range.
+      schema:
+        type: string
+        enum:
+          - period
+          - range
+        default: period
     - name: debtPage
       in: query
       required: false
@@ -206,6 +224,8 @@ get:
                   periods:
                     - period: 2026-11
                       issuedTotal: "7500000"
+                      rentIssuedTotal: "6000000"
+                      serviceIssuedTotal: "1500000"
                       invoiceCount: 3
                       collectedAmount: "6300000"
                       refundedAmount: "300000"
@@ -224,6 +244,11 @@ get:
                         invoiceCode: INV-202611-AB12
                         buildingName: B1
                         roomName: P102
+                        issuedAt: "2026-11-01T02:00:00.000Z"
+                        dueDate: "2026-11-05"
+                        isOverdue: true
+                        tenantName: Nguyen Van A
+                        tenantPhone: null
                         period: 2026-11
                         totalAmount: "2500000"
                         collectedAmount: "1000000"
@@ -249,6 +274,8 @@ get:
                   periods:
                     - period: 2026-11
                       issuedTotal: "7500000"
+                      rentIssuedTotal: "6000000"
+                      serviceIssuedTotal: "1500000"
                       invoiceCount: 3
                       collectedAmount: null
                       refundedAmount: null
@@ -265,7 +292,7 @@ get:
     "403":
       $ref: ../../openapi.yaml#/components/responses/ForbiddenError
     "422":
-      description: "VALIDATION_FAILED: invalid period/range/pagination; INVALID_UUID:
+      description: "VALIDATION_FAILED: invalid period/range/debt scope/pagination; INVALID_UUID:
         malformed buildingId; UNEXPECTED_FIELD: unrecognized query field."
       content:
         application/json:
