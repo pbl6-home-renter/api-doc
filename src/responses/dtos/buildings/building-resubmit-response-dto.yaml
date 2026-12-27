@@ -1,0 +1,14 @@
+type: object
+x-apidog-folder: "Building/Response"
+title: BuildingResubmitResponseDto
+description: Phản hồi khi gửi duyệt lại tòa nhà bị từ chối thành công
+
+properties:
+  id: { type: string, format: uuid , description: "Định danh duy nhất của tài nguyên." }
+  status: { type: string, enum: [pending], example: pending , description: "Trạng thái hiện tại của tòa nhà sau khi gửi duyệt lại." }
+  updatedAt: { type: string, format: date-time , description: "Thời điểm cập nhật gần nhất của tòa nhà." }
+
+required:
+  - id
+  - status
+  - updatedAt
