@@ -5,11 +5,37 @@
 
 Báo cáo lưu lịch sử các entry đã phát hiện, mới nhất ở trên. `NO_CHANGE` không xóa entry cũ; exit code chỉ phản ánh lần chạy hiện tại.
 
-Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **88**.
+Công cụ: Redocly 2.64.1; oasdiff 1.34.1. Số entry: **89**.
 
 Phân loại: **BREAKING** = client cũ có thể hỏng; **NON_BREAKING** = tương thích theo contract; **NEEDS_REVIEW** = chưa đủ bằng chứng.
 
 Các vị trí dùng JSON Pointer trên bundle tạm (`~1` là `/`). JSON đi kèm giữ toàn bộ semantic diff, fingerprint và hash phục vụ truy vết.
+
+## Thay đổi contract từ Git — NON_BREAKING
+
+- ID: `8733754513d23f85764e57598c3a0ed198621c4bfb08f52a5a9ec3ca05c50b03`
+- Contract: rentify-public; repository: https://github.com/pbl6-home-renter/api-doc
+- Nguồn: `src/openapi.yaml` → `src/openapi.yaml`
+- Phát hiện (UTC): 2026-12-27T09:49:11.996Z; commit time: 2026-12-27T16:48:58+07:00
+- Commit nền: dcfa507de4073b0801f557312c6246112b434c68
+- Commit đích/bối cảnh: [1c61be2e1a7f8cdb7aff738821516ba36865f621](https://github.com/pbl6-home-renter/api-doc/commit/1c61be2e1a7f8cdb7aff738821516ba36865f621)
+- PR: [https://github.com/pbl6-home-renter/api-doc/pull/110](https://github.com/pbl6-home-renter/api-doc/pull/110)
+- Loại metadata: Git revision thực tế
+- Lý do: CHƯA CUNG CẤP — tác giả PR phải bổ sung lý do nghiệp vụ; không thể suy ra từ OpenAPI diff.
+
+| Mức ảnh hưởng | Endpoint / vùng | Thay đổi | Hành động FE / Mobile |
+|---|---|---|---|
+| NON_BREAKING | POST /buildings/{buildingId}/resubmit | Thêm endpoint mới. (`endpoint-added`) | FE và Mobile: kiểm tra vị trí thay đổi với DTO/parser hiện tại; chưa thấy yêu cầu sửa bắt buộc theo engine. BE xác nhận không có thay đổi hành vi ngoài OpenAPI. |
+
+### Vị trí và giá trị trước/sau
+
+| Path / schema / field (JSON Pointer) | Trước | Sau |
+|---|---|---|
+| `/components/schemas/BuildingResubmitResponseDto` | null | {"$ref":"#/components/schemas/building-resubmit-response-dto"} |
+| `/components/schemas/building-resubmit-response-dto` | null | {"type":"object","x-apidog-folder":"Building/Response","title":"BuildingResubmitResponseDto","description":"Phản hồi khi gửi duyệt lại tòa nhà bị từ chối thành công","properties":{"id":{"type":"string","format":"uuid","description":"Định danh duy nhất của tài nguyên."},"status":{"type":"string","enum":["pending"],"example":"pending","description":"Trạng thái hiện tại của tòa nhà sau khi gửi duyệt lại."},"updatedAt":{"type":"string","format":"date-time","description":"Thời điểm cập nhật gần nhất của tòa nhà."}},"required":["id","status","updatedAt"]} |
+| `/paths/~1buildings~1{buildingId}~1resubmit` | null | {"post":{"tags":["Property"],"x-apidog-folder":"Building","x-apidog-status":"released","operationId":"postBuildingsBuildingidResubmit","security":[{"BearerAuth":[]}],"summary":"Resubmit rejected building for approval","description":"Cho phép chủ trọ (LANDLORD) gửi duyệt lại tòa nhà đang ở trạng thái rejected về pending, đồng thời xóa note/reviewedBy/reviewedAt cũ và gửi lại thông báo chờ duyệt cho toàn bộ Admin.\nYêu cầu tòa nhà đã có cập nhật thông tin (updatedAt &gt; reviewedAt) hoặc có minh chứng quyền sở hữu (ownership_proof) mới upload sau reviewedAt; nếu chưa có thay đổi trả 422 BUILDING_RESUBMIT_NO_CHANGES.\nBuilding không tồn tại/đã xóa trả 404 RESOURCE_NOT_FOUND; không thuộc chủ trọ trả 403 FORBIDDEN; không ở trạng thái rejected trả 409 BUILDING_NOT_REJECTED.\nCập nhật Building và ghi outbox building.resubmitted cùng notification.requested (messageKey building.pending_review) trong cùng transaction.","parameters":[{"name":"buildingId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"Thành công: Gửi duyệt lại tòa nhà.","content":{"application/json":{"schema":{"type":"object","additionalProperties":false,"required":["statusCode","code","data"],"properties":{"statusCode":{"type":"integer","enum":[200]},"code":{"type":"string","enum":["BUILDING_RESUBMITTED"]},"data":{"$ref":"#/components/schemas/building-resubmit-response-dto"}}},"example":{"statusCode":200,"code":"BUILDING_RESUBMITTED","data":{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","status":"pending","updatedAt":"2026-09-23T12:15:00.000Z"}}}}},"400":{"$ref":"#/components/responses/BadRequestBodyPathError"},"401":{"$ref":"#/components/responses/UnauthorizedError"},"403":{"$ref":"#/components/responses/ForbiddenError"},"404":{"$ref":"#/components/responses/NotFoundError"},"409":{"x-apidog-name":"Conflict","description":"Yêu cầu xung đột với trạng thái hiện tại của tòa nhà.","content":{"application/json":{"schema":{"type":"object","additionalProperties":false,"required":["statusCode","code"],"properties":{"statusCode":{"type":"integer","enum":[409]},"code":{"type":"string","enum":["BUILDING_NOT_REJECTED"],"description":"- BUILDING_NOT_REJECTED: Tòa nhà không ở trạng thái bị từ chối."}}},"examples":{"building_not_rejected":{"summary":"BUILDING_NOT_REJECTED — Tòa nhà không ở trạng thái bị từ chối.","value":{"statusCode":409,"code":"BUILDING_NOT_REJECTED"}}}}}},"422":{"x-apidog-name":"Unprocessable Entity","description":"Tòa nhà chưa có thay đổi mới sau lần bị từ chối gần nhất.","content":{"application/json":{"schema":{"type":"object","additionalProperties":false,"required":["statusCode","code"],"properties":{"statusCode":{"type":"integer","enum":[422]},"code":{"type":"string","enum":["BUILDING_RESUBMIT_NO_CHANGES"],"description":"- BUILDING_RESUBMIT_NO_CHANGES: Cần cập nhật thông tin tòa nhà hoặc tải lên minh chứng sở hữu mới trước khi gửi duyệt lại."}}},"examples":{"building_resubmit_no_changes":{"summary":"BUILDING_RESUBMIT_NO_CHANGES — Chưa có cập nhật mới so với thời điểm bị từ chối.","value":{"statusCode":422,"code":"BUILDING_RESUBMIT_NO_CHANGES"}}}}}},"429":{"$ref":"#/components/responses/TooManyRequestsError"},"500":{"$ref":"#/components/responses/InternalServerError"},"503":{"$ref":"#/components/responses/AuthUnavailableError"}}}} |
+
+**Kiểm tra thủ công:** BE xác nhận lý do, endpoint dùng schema chung, thay đổi role/ownership mô tả bằng văn bản và thời điểm triển khai. FE/Mobile xác nhận tác động với parser và phiên bản client đang hỗ trợ.
 
 ## Thay đổi contract từ Git — NON_BREAKING
 
