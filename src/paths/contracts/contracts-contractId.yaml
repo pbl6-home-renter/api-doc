@@ -120,45 +120,8 @@ patch:
   security:
     - BearerAuth: []
   summary: Update draft or active contract
-  description: |-
-    Draft contracts retain the existing description-only update flow; description is required and vehicleCount is rejected.
-    Active contracts accept vehicleCount and/or description. An empty update is invalid.
-    vehicleCount must be null or an integer between 0 and 2147483647. Omitted fields keep their existing value.
-    description may be null to clear the note; otherwise it must contain 1-500 characters and not be whitespace-only.
-    Vehicle-count changes are used when pending invoices are regenerated; issued invoice snapshots remain unchanged.
-    Hợp đồng không tồn tại hoặc đã xóa mềm trả 404 RESOURCE_NOT_FOUND; khác chủ trả 403 FORBIDDEN;
-    statuses other than draft/active return 409 CONTRACT_NOT_DRAFT. A draft vehicleCount update also returns this conflict.
-    contractId không phải UUID trả 400 BAD_REQUEST.
-    Field ngoài DTO trả 422 UNEXPECTED_FIELD; giá trị không hợp lệ trả 422 VALIDATION_FAILED.
-    Contract và outbox contract.updated được lưu trong cùng transaction; relay publish sau commit.
-    Service chưa có rate limiter.
-    
-    **Sequence diagram**
-    
-    ```mermaid
-    sequenceDiagram
-        autonumber
-        actor Client
-        participant GW as API Gateway
-        participant S as Tenancy-Service
-        participant Guard as JWT/access guards
-        participant C as ContractController
-        participant Bus as CQRS CommandBus
-        participant H as Application handler
-        Client->>GW: PATCH /api/v1/contracts/{contractId}
-        GW->>GW: Validate bearer token for protected route
-        GW->>S: Proxy original HTTP request
-        S->>Guard: Validate JWT, account state and route access
-        Guard-->>C: Continue with authenticated context
-        S->>C: Invoke patchContractsContractid
-        C->>Bus: Execute command for patchContractsContractid
-        Bus->>H: Dispatch command handler
-        H-->>Bus: Return use-case result
-        Bus-->>C: Result
-        C-->>S: Return documented response
-        S-->>GW: HTTP status and response body
-        GW-->>Client: Forward HTTP response
-    ```
+  description: Drafts can change rent, deposit, date and tenant fields as well as description and
+    vehicle count. Active contracts retain the existing description and vehicle count rules.
   parameters:
   - name: contractId
     in: path
@@ -256,3 +219,54 @@ patch:
                 enum: [VALIDATION_FAILED, UNEXPECTED_FIELD]
     '500':
       $ref: ../../openapi.yaml#/components/responses/InternalServerError
+delete:
+  tags:
+  - Contracts
+  operationId: deleteContractsContractid
+  summary: Soft-delete a draft contract
+  security:
+  - BearerAuth: []
+  parameters:
+  - name: contractId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  responses:
+    "204":
+      description: Draft contract deleted
+    "400":
+      $ref: ../../openapi.yaml#/components/responses/BadRequestPathError
+    "401":
+      $ref: ../../openapi.yaml#/components/responses/UnauthorizedError
+    "403":
+      $ref: ../../openapi.yaml#/components/responses/ForbiddenError
+    "404":
+      description: CONTRACT_NOT_FOUND
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                minimum: 0
+              code:
+                type: string
+                enum:
+                - CONTRACT_NOT_FOUND
+    "409":
+      description: CONTRACT_NOT_DRAFT
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                minimum: 0
+              code:
+                type: string
+                enum:
+                - CONTRACT_NOT_DRAFT

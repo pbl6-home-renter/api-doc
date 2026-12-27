@@ -9,4 +9,23 @@ properties:
   province: { type: string, minLength: 1, maxLength: 100 , description: "Thông tin province của tài nguyên trong ngữ cảnh DTO." }
   ward: { type: string, minLength: 1, maxLength: 100 , description: "Thông tin ward của tài nguyên trong ngữ cảnh DTO." }
   address: { type: string, minLength: 1, maxLength: 254 , description: "Thông tin address của tài nguyên trong ngữ cảnh DTO." }
+  availableRoomCount:
+    type: integer
+    minimum: 0
+  minRentPrice:
+    type: number
+    minimum: 0
+    nullable: true
+  coverUrl:
+    type: string
+    format: uri
+    nullable: true
+  latitude:
+    type: number
+    minimum: -90
+    maximum: 90
+  longitude:
+    type: number
+    minimum: -180
+    maximum: 180
 required: [id, name, province, ward, address]

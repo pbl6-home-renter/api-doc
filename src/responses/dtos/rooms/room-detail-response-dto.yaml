@@ -87,6 +87,52 @@ properties:
     properties:
       electricity: { type: string, example: "flat" }
       water: { type: string, example: "flat" }
+  createdAt:
+    type: string
+    format: date-time
+  isFavorited:
+    type: boolean
+  effectiveRatePolicy:
+    type: object
+    properties:
+      source:
+        type: string
+        enum:
+        - room
+        - building
+      rates:
+        type: array
+        items:
+          $ref: ../../../openapi.yaml#/components/schemas/RateItem
+    required:
+    - source
+    - rates
+    nullable: true
+  effectiveBillingSetting:
+    type: object
+    properties:
+      source:
+        type: string
+        enum:
+        - room
+        - building
+      paymentDueDay:
+        type: integer
+        minimum: 1
+        maximum: 28
+      remindDay:
+        type: integer
+        minimum: 1
+        maximum: 28
+        nullable: true
+      botEnabled:
+        type: boolean
+    required:
+    - source
+    - paymentDueDay
+    - remindDay
+    - botEnabled
+    nullable: true
 
 required:
   - id

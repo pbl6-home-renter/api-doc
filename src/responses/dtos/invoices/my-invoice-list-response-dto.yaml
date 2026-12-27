@@ -20,7 +20,6 @@ properties:
     type: string
     format: date-time
     nullable: true
-    description: Server time of the P13-07 manual collection acknowledgement; null until paid.
   issuedAt:
     type: string
     format: date-time
@@ -31,6 +30,15 @@ properties:
     - issued
     - paid
     - void
+  dueDate:
+    type: string
+    format: date
+    nullable: true
+  remainingAmount:
+    type: string
+    pattern: ^[0-9]+$
+    description: Outstanding balance from Payment; null when collection data is unavailable.
+    nullable: true
 required:
 - id
 - code
